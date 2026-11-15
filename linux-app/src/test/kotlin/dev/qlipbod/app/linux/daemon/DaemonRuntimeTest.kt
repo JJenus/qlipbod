@@ -22,6 +22,31 @@ import kotlin.test.assertTrue
 class DaemonRuntimeTest {
 
     @Test
+    fun `a stalled inbound handshake does not block another trusted peer`() {
+        val a = wireIdentity("alpha")
+        val b = wireIdentity("beta")
+        val laptop = newWireDaemon(a, FakeClipboard(), wireTrust(a, b))
+        val phone = newWireDaemon(b, FakeClipboard(), wireTrust(a, b))
+        DaemonRuntime(laptop, FakeDiscovery(), port = 0).use { runtime ->
+            runtime.start()
+            java.net.Socket("127.0.0.1", runtime.boundPort).use {
+                val connected = java.util.concurrent.CompletableFuture<Boolean>()
+                val dial = thread(name = "test-parallel-handshake", isDaemon = true) {
+                    runCatching { phone.connectTo("127.0.0.1", runtime.boundPort) }
+                        .fold({ connected.complete(true) }, { connected.completeExceptionally(it) })
+                }
+                try {
+                    assertTrue(connected.get(3, java.util.concurrent.TimeUnit.SECONDS))
+                } finally {
+                    it.close()
+                    phone.close()
+                    dial.join(2_000)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `the poll and accept loops sync a manual dial both directions`() {
         val laptopId = wireIdentity("laptop")
         val phoneId = wireIdentity("phone")
@@ -81,6 +106,7 @@ class DaemonRuntimeTest {
 
             phoneAccept.join(5_000)
             assertEquals(emptyList<Throwable>(), phoneAcceptErrors, "the phone-side handshake must succeed")
+            await { laptop.isConnected(phoneId.fingerprint) }
 
             laptopClip.value = "found by discovery"
             await { phoneClip.value == "found by discovery" }
@@ -119,6 +145,7 @@ class DaemonRuntimeTest {
         try {
             phoneAccept.join(5_000)
             assertEquals(emptyList<Throwable>(), phoneAcceptErrors, "the §9 fallback dial must connect")
+            await { laptop.isConnected(phoneId.fingerprint) }
 
             laptopClip.value = "added by ip"
             await { phoneClip.value == "added by ip" }

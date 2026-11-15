@@ -10,4 +10,12 @@ interface ClipboardAdapter {
 
     /** Replace the clipboard with [text]. May throw when the platform refuses. */
     fun write(text: String)
+
+    /** Native change notifications when available; null requests the polling fallback (§8). */
+    fun watch(onChange: () -> Unit): ClipboardWatch? = null
+}
+
+/** A failed native subscription reports inactive so the host can resume polling (§8). */
+interface ClipboardWatch : AutoCloseable {
+    val active: Boolean
 }

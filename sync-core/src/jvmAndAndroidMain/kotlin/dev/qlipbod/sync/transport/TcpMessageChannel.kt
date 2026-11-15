@@ -5,25 +5,32 @@ import dev.qlipbod.sync.protocol.FrameDecoder
 import dev.qlipbod.sync.protocol.SyncEvent
 import java.io.BufferedInputStream
 import java.io.OutputStream
+import java.io.InputStream
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.ArrayBlockingQueue
 
 /**
  * Blocking TCP channel with length-prefixed framing. One daemon reader thread per
- * connection; sends are serialized under a lock. TLS wraps this in a later phase —
- * identity and trust are already pinned by [dev.qlipbod.sync.trust.TrustStore].
+ * connection. Bounded queues isolate slow peers from the engine; a write deadline closes
+ * stalled sockets. Production attaches only sockets authenticated by pinned TLS (§6/§9).
  */
 class TcpMessageChannel private constructor(
     private val socket: Socket,
     private val receiver: (SyncEvent) -> Unit,
+    private val input: InputStream = BufferedInputStream(socket.getInputStream(), 8192),
 ) : AutoCloseable {
 
     private val closed = AtomicBoolean(false)
-    private val writeLock = Any()
+    private val outbound = ArrayBlockingQueue<ByteArray>(16)
     private val output: OutputStream = socket.getOutputStream()
+    val isOpen: Boolean get() = !closed.get()
+
+    private val writer = Thread({ writeLoop() }, "qlipbod-sync-writer").apply { isDaemon = true }
 
     init {
+        writer.start()
         Thread({ readLoop() }, "qlipbod-sync-reader").apply {
             isDaemon = true
             start()
@@ -32,7 +39,6 @@ class TcpMessageChannel private constructor(
 
     private fun readLoop() {
         try {
-            val input = BufferedInputStream(socket.getInputStream(), 8192)
             val decoder = FrameDecoder()
             val buffer = ByteArray(8192)
             while (true) {
@@ -40,6 +46,7 @@ class TcpMessageChannel private constructor(
                 if (n == -1) break
                 decoder.push(buffer.copyOf(n)).forEach(receiver)
             }
+            decoder.finish().forEach(receiver)
         } catch (_: Exception) {
             // Connection reset or malformed frame kills this channel only; the daemon
             // layer decides whether to reconnect. Framing defects are already rejected.
@@ -51,9 +58,28 @@ class TcpMessageChannel private constructor(
     fun send(event: SyncEvent) {
         check(!closed.get()) { "channel is closed" }
         val frame = FrameCodec.encodeFrame(event)
-        synchronized(writeLock) {
-            output.write(frame)
-            output.flush()
+        if (!outbound.offer(frame)) {
+            closeInternal()
+            error("peer outbound queue is full")
+        }
+    }
+
+    private fun writeLoop() {
+        try {
+            while (!closed.get()) {
+                val frame = outbound.take()
+                val deadline = SocketDeadlines.closeAfter(socket, 5_000)
+                try {
+                    output.write(frame)
+                    output.flush()
+                } finally {
+                    deadline.cancel(false)
+                }
+            }
+        } catch (_: Exception) {
+            // A disconnected or slow peer is isolated; discovery will reconnect it.
+        } finally {
+            closeInternal()
         }
     }
 
@@ -62,6 +88,8 @@ class TcpMessageChannel private constructor(
     private fun closeInternal() {
         if (closed.compareAndSet(false, true)) {
             runCatching { socket.close() }
+            writer.interrupt()
+            outbound.clear()
         }
     }
 
@@ -76,5 +104,8 @@ class TcpMessageChannel private constructor(
         /** Wrap an already-connected socket — used after a successful handshake. */
         fun attach(socket: Socket, receiver: (SyncEvent) -> Unit): TcpMessageChannel =
             TcpMessageChannel(socket, receiver)
+
+        internal fun attach(socket: Socket, input: InputStream, receiver: (SyncEvent) -> Unit): TcpMessageChannel =
+            TcpMessageChannel(socket, receiver, input)
     }
 }

@@ -1,6 +1,7 @@
 package dev.qlipbod.app.linux.cli
 
-import dev.qlipbod.app.linux.clipboard.XClipClipboard
+import dev.qlipbod.app.linux.clipboard.linuxClipboard
+import dev.qlipbod.app.linux.clipboard.linuxDiagnostics
 import dev.qlipbod.sync.discovery.DiscoveryListener
 import dev.qlipbod.sync.discovery.DiscoveryService
 import dev.qlipbod.sync.discovery.JmDnsDiscovery
@@ -18,7 +19,9 @@ fun main(args: Array<String>) {
     val platform = object : QlipbodPlatform {
         private var jmdns: JmDNS? = null
 
-        override fun newClipboard() = XClipClipboard()
+        override fun newClipboard() = linuxClipboard()
+
+        override fun diagnostics() = linuxDiagnostics()
 
         override fun newDiscovery(): DiscoveryService =
             runCatching {

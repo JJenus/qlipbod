@@ -56,6 +56,7 @@ class DiscoverConnectFlowTest {
 
         accept.join(5_000)
         assertEquals(emptyList<Throwable>(), acceptErrors, "the phone-side handshake must succeed")
+        await { laptop.isConnected(phoneId.fingerprint) }
 
         // Auto-connect dialed it: a user copy crosses to the phone.
         laptopClip.value = "found you on the network"
@@ -149,6 +150,7 @@ class DiscoverConnectFlowTest {
         )
 
         // Paired by advertisement, then re-classified unpaired when the handshake refused.
+        await { statuses.size == 2 }
         assertEquals(2, statuses.size, "Paired then fallback Unpaired")
         assertIs<DiscoveryStatus.Paired>(statuses[0])
         assertIs<DiscoveryStatus.Unpaired>(statuses[1])

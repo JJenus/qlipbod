@@ -11,6 +11,10 @@ import java.io.OutputStream
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
+import java.net.InetSocketAddress
+import dev.qlipbod.sync.transport.SocketDeadlines
+import dev.qlipbod.sync.crypto.Fingerprint
+import dev.qlipbod.sync.crypto.Hex
 
 /**
  * The one-time PIN exchange over a short-lived TCP connection (plan §4, §11.1, §9 "add by
@@ -29,35 +33,59 @@ object PairingTransport {
      * Initiator side: dial [host]:[port] and present the PIN. Blocks until the exchange
      * settles; throws [PairingFailedException] on mismatch, timeout, or a vanished peer.
      */
-    fun initiator(host: String, port: Int, identity: LocalIdentity, pin: String): PairingPeer =
-        onSocket(Socket(host, port)) { socket -> exchange(socket, PairingSession(PairingRole.INITIATOR, identity, pin)) }
+    fun initiator(host: String, port: Int, identity: LocalIdentity, pin: String): PairingPeer {
+        val socket = Socket()
+        try {
+            socket.connect(InetSocketAddress(host, port), 5_000)
+            return onSocket(socket) { exchange(it, PairingRole.INITIATOR, identity, pin) }
+        } catch (error: PairingFailedException) {
+            throw error
+        } catch (error: Exception) {
+            throw PairingFailedException("could not connect for pairing", error)
+        } finally {
+            runCatching { socket.close() }
+        }
+    }
 
     /**
      * Responder side: block until a device connects on [serverSocket], then run the same
      * exchange. Call on a dedicated thread.
      */
     fun responder(serverSocket: ServerSocket, identity: LocalIdentity, pin: String): PairingPeer =
-        onSocket(serverSocket.accept()) { socket -> exchange(socket, PairingSession(PairingRole.RESPONDER, identity, pin)) }
+        onSocket(serverSocket.accept()) { socket -> exchange(socket, PairingRole.RESPONDER, identity, pin) }
 
-    private inline fun onSocket(socket: Socket, block: (Socket) -> PairingPeer): PairingPeer =
-        try {
+    private inline fun onSocket(socket: Socket, block: (Socket) -> PairingPeer): PairingPeer {
+        val deadline = SocketDeadlines.closeAfter(socket, 60_000)
+        return try {
             socket.soTimeout = EXCHANGE_TIMEOUT_MS
             block(socket)
         } finally {
+            deadline.cancel(false)
             runCatching { socket.close() }
         }
+    }
 
-    private fun exchange(socket: Socket, session: PairingSession): PairingPeer {
+    private fun exchange(socket: Socket, role: PairingRole, identity: LocalIdentity, pin: String): PairingPeer {
         val input = DataInputStream(BufferedInputStream(socket.getInputStream(), 8192))
         val output = socket.getOutputStream()
         try {
+            val sessionKey = PakeExchange.establish(input, output, pin)
+            val session = PairingSession(role, identity, sessionKey)
             return when (
                 val outcome = session.drive(
                     send = { write(output, it) },
                     receive = { read(input) },
                 )
             ) {
-                is PairingOutcome.Confirmed -> outcome.peer
+                is PairingOutcome.Confirmed -> {
+                    val certificate = Hex.decode(checkNotNull(outcome.peer.certDerHex) { "peer has no certificate" })
+                    require(Fingerprint.of(certificate) == outcome.peer.fingerprint) { "certificate fingerprint mismatch" }
+                    val parsed = java.security.cert.CertificateFactory.getInstance("X.509")
+                        .generateCertificate(certificate.inputStream()) as java.security.cert.X509Certificate
+                    parsed.checkValidity()
+                    parsed.verify(parsed.publicKey)
+                    outcome.peer
+                }
                 is PairingOutcome.Failed -> throw PairingFailedException(outcome.reason)
                 is PairingOutcome.Send -> error("exchange settled with an undelivered message")
             }
@@ -65,6 +93,10 @@ object PairingTransport {
             throw PairingFailedException("pairing timed out waiting for the other side", e)
         } catch (e: StreamFrameException) {
             throw PairingFailedException(e.message ?: "pairing read failed", e)
+        } catch (e: PairingFailedException) {
+            throw e
+        } catch (e: Exception) {
+            throw PairingFailedException("pairing authentication failed", e)
         }
     }
 

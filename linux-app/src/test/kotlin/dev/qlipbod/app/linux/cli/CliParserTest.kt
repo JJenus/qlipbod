@@ -11,6 +11,16 @@ import kotlin.test.assertNull
 class CliParserTest {
 
     @Test
+    fun `operational commands and explicit pairing listener parse`() {
+        listOf("status", "devices", "doctor", "pause", "resume").forEach { action ->
+            kotlin.test.assertFalse(parseCli(arrayOf(action, "--data-dir", "/tmp/state")) is CliCommand.Error)
+        }
+        kotlin.test.assertFalse(parseCli(arrayOf("unpair", "ab".repeat(32))) is CliCommand.Error)
+        kotlin.test.assertFalse(parseCli(arrayOf("pair", "--listen", "--pin", "2468")) is CliCommand.Error)
+        kotlin.test.assertTrue(parseCli(arrayOf("unpair", "not-a-fingerprint")) is CliCommand.Error)
+    }
+
+    @Test
     fun `no arguments is help`() {
         assertIs<CliCommand.Help>(parseCli(arrayOf()))
     }

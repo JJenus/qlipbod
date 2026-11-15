@@ -23,6 +23,55 @@ import kotlin.test.assertTrue
 /** The `qlipbod` command surface, exercised end to end (pairing, state, daemon wiring). */
 class QlipbodCliTest {
 
+    @Test
+    fun `explicit pairing listener and CLI initiator persist both identity bindings`() {
+        val listenerDir = tempDir()
+        val initiatorDir = tempDir()
+        val port = java.util.concurrent.CompletableFuture<Int>()
+        val result = java.util.concurrent.CompletableFuture<Int>()
+        val listener = thread(name = "test-cli-pair-listener") {
+            try {
+                result.complete(QlipbodCli.runListen(CliCommand.PairListen("482913", 0, listenerDir)) { line ->
+                    Regex("pairing port (\\d+)").find(line)?.let { port.complete(it.groupValues[1].toInt()) }
+                })
+            } catch (error: Throwable) { result.completeExceptionally(error); port.completeExceptionally(error) }
+        }
+        try {
+            assertEquals(0, QlipbodCli.run(arrayOf("pair", "127.0.0.1", "--pin", "482913",
+                "--pairing-port", port.get(10, java.util.concurrent.TimeUnit.SECONDS).toString(),
+                "--data-dir", initiatorDir.path), FakePlatform(), {}))
+            assertEquals(0, result.get(10, java.util.concurrent.TimeUnit.SECONDS))
+            val a = QlipbodState.at(listenerDir)
+            val b = QlipbodState.at(initiatorDir)
+            assertEquals(b.identity.deviceId, a.trust.find(b.identity.fingerprint)?.deviceId)
+            assertEquals(a.identity.deviceId, b.trust.find(a.identity.fingerprint)?.deviceId)
+        } finally { listener.join(15_000) }
+    }
+
+    @Test
+    fun `devices and unpair manage persisted trust without platform resources`() {
+        val dir = tempDir()
+        val phone = wireIdentity("phone")
+        QlipbodState.at(dir).trust.add(phone.fingerprint, "phone")
+        val output = mutableListOf<String>()
+        assertEquals(0, QlipbodCli.run(arrayOf("devices", "--data-dir", dir.path), FakePlatform(), { output += it }))
+        assertTrue(output.joinToString().contains(phone.fingerprint.hex))
+        assertEquals(0, QlipbodCli.run(arrayOf("unpair", phone.fingerprint.hex, "--data-dir", dir.path), FakePlatform(), {}))
+        assertTrue(QlipbodState.at(dir).trust.all().isEmpty())
+    }
+
+    @Test
+    fun `pause and resume persist an explicit sync policy`() {
+        val dir = tempDir()
+        assertEquals(0, QlipbodCli.run(arrayOf("pause", "--data-dir", dir.path), FakePlatform(), {}))
+        assertTrue(File(dir, "paused").exists())
+        val output = mutableListOf<String>()
+        assertEquals(0, QlipbodCli.run(arrayOf("status", "--data-dir", dir.path), FakePlatform(), { output += it }))
+        assertTrue(output.joinToString().contains("paused"))
+        assertEquals(0, QlipbodCli.run(arrayOf("resume", "--data-dir", dir.path), FakePlatform(), {}))
+        assertTrue(!File(dir, "paused").exists())
+    }
+
     private fun tempDir(): File = createTempDirectory("qlipbod-cli").toFile()
 
     private class FakePlatform(
@@ -185,6 +234,7 @@ class QlipbodCliTest {
         )
         accept.join(5_000)
         assertEquals(emptyList<Throwable>(), acceptErrors, "the phone-side handshake must succeed")
+        await { runtime.daemon.isConnected(phoneId.fingerprint) }
 
         laptopClip.value = "via the cli"
         await { phoneClip.value == "via the cli" }

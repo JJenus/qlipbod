@@ -4,6 +4,11 @@ import org.junit.Assume.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Real X11 CLIPBOARD round-trip via `xclip`. Skipped when xclip is absent or there is
@@ -39,5 +44,19 @@ class XClipClipboardTest {
 
         clipboard.write("")
         assertNull(clipboard.read(), "empty CLIPBOARD selection must map to null, not \"\"")
+    }
+
+    @Test
+    fun `XFixes reports clipboard ownership changes and shuts down cleanly`() {
+        skipUnlessRunnable()
+        val clipboard = XClipClipboard()
+        val changed = CountDownLatch(1)
+        val subscription = assertNotNull(clipboard.watch { changed.countDown() })
+        subscription.use {
+            assertTrue(it.active)
+            clipboard.write("qlipbod-native-event-${System.nanoTime()}")
+            assertTrue(changed.await(5, TimeUnit.SECONDS), "XFixes must signal without polling")
+        }
+        assertFalse(subscription.active)
     }
 }

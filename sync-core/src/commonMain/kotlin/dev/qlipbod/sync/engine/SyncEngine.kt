@@ -14,7 +14,7 @@ import dev.qlipbod.sync.trust.TrustStore
  * - Only locally originated clips are broadcast; received clips are never rebroadcast.
  * - A returning event whose [SyncEvent.origin] is us is an echo: ignored.
  * - Sensitive clips never leave the device.
- * - Conflicts resolve by total order on (origin, sequence); the loser stays in history.
+ * - Conflicts resolve by total order on (sequence, origin); the loser stays in history.
  * - Untrusted peers are refused before any state changes.
  *
  * The host drives this class with platform events (clipboard change, peer message);
@@ -30,9 +30,14 @@ class SyncEngine(
     private val listener: EngineListener? = null,
 ) {
 
-    /** Canonical winner of all seen clips under the (origin, sequence) total order. */
-    var appliedWinner: SyncEvent? = null
+    /** Restoring the winner also prevents older history from re-applying after restart (§7). */
+    var appliedWinner: SyncEvent? = history.recent().maxByOrNull { it.totalOrderKey() }
         private set
+
+    init {
+        history.recent().filter { it.sequence in 1 until Long.MAX_VALUE }.maxOfOrNull { it.sequence }
+            ?.let(clock::observe)
+    }
 
     /**
      * Local clipboard changed on this device.
@@ -58,7 +63,13 @@ class SyncEngine(
             listener?.onRejected(peer, "untrusted fingerprint ${peer.fingerprint.hex.take(12)}…")
             return
         }
+        if (event.sensitive || event.sequence !in 1 until Long.MAX_VALUE ||
+            (peer.deviceId != null && peer.deviceId != event.origin)) {
+            listener?.onRejected(peer, "invalid origin, sequence, or sensitive clip")
+            return
+        }
         if (event.origin == identity.deviceId) return // our own clip bounced back: ignore
+        clock.observe(event.sequence)
         if (history.contains(event.origin, event.sequence)) return // already known: dedupe
 
         history.record(event)

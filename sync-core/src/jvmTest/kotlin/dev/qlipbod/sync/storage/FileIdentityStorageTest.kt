@@ -86,4 +86,31 @@ class FileIdentityStorageTest {
         val permissions = java.nio.file.Files.getPosixFilePermissions(File(dir, "identity-key.der").toPath())
         assertEquals(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"), permissions)
     }
+
+    @Test
+    fun `existing permissive private key files are hardened on load`() {
+        val dir = tempDir()
+        val storage = FileIdentityStorage(dir)
+        val fingerprint = storage.loadOrCreate().fingerprint
+        val key = File(dir, "identity-key.der").toPath()
+        java.nio.file.Files.setPosixFilePermissions(key, java.nio.file.attribute.PosixFilePermissions.fromString("rw-r--r--"))
+        assertEquals(fingerprint, storage.loadOrCreate().fingerprint)
+        assertEquals(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"), java.nio.file.Files.getPosixFilePermissions(key))
+    }
+
+    @Test
+    fun `a private key that does not match the certificate is corrupt state`() {
+        val dir = tempDir()
+        val storage = FileIdentityStorage(dir)
+        storage.loadOrCreate()
+        val other = GeneratedIdentity.generate()
+        storage.save(other)
+        // Copy a different key into the persisted identity without replacing its certificate.
+        val differentDir = tempDir()
+        val different = FileIdentityStorage(differentDir).loadOrCreate()
+        File(dir, "identity-key.der").writeBytes(File(differentDir, "identity-key.der").readBytes())
+        assertNotEquals(other.fingerprint, different.fingerprint)
+        assertNull(storage.load())
+        assertFailsWith<IllegalStateException> { storage.loadOrCreate() }
+    }
 }

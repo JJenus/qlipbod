@@ -9,11 +9,22 @@ import dev.qlipbod.sync.protocol.SyncEvent
  */
 fun interface MonotonicClock {
     fun next(): Long
+
+    /** Advance logical time after a valid receive, without creating a local event (§7). */
+    fun observe(sequence: Long) {}
 }
 
 /** Simple in-memory counter; persists via the host if sequences must survive restarts. */
 class InMemoryMonotonicClock(private var nextValue: Long = 1L) : MonotonicClock {
-    override fun next(): Long = nextValue++
+    override fun next(): Long {
+        check(nextValue in 1 until Long.MAX_VALUE) { "logical clock exhausted" }
+        return nextValue++
+    }
+
+    override fun observe(sequence: Long) {
+        require(sequence in 1 until Long.MAX_VALUE) { "invalid logical sequence" }
+        nextValue = maxOf(nextValue, sequence + 1)
+    }
 }
 
 /** Outbound path for locally originated events; wired to the transport by the host. */

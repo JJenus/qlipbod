@@ -15,6 +15,10 @@ import dev.qlipbod.sync.storage.JsonHistoryStorage
 import dev.qlipbod.sync.storage.JsonTrustStorage
 import dev.qlipbod.sync.trust.TrustStore
 import java.io.File
+import java.net.ServerSocket
+import dev.qlipbod.sync.storage.SecureFiles
+import dev.qlipbod.sync.storage.StateDirectoryLock
+import dev.qlipbod.sync.trust.TrustedPeer
 
 /**
  * The platform halves the CLI cannot mock on its own: the clipboard and discovery
@@ -26,6 +30,8 @@ interface QlipbodPlatform {
 
     /** Release platform resources (e.g. the shared JmDNS instance); called at shutdown. */
     fun close() = Unit
+
+    fun diagnostics(): List<String> = listOf("clipboard: platform adapter", "discovery: platform adapter")
 }
 
 /**
@@ -58,7 +64,7 @@ object QlipbodCli {
         platform: QlipbodPlatform,
         out: (String) -> Unit = ::println,
         readPin: () -> String? = defaultPinPrompt,
-    ): Int = when (val command = parseCli(args)) {
+    ): Int = try { when (val command = parseCli(args)) {
         is CliCommand.Help -> {
             out(CliUsage)
             EXIT_OK
@@ -72,6 +78,11 @@ object QlipbodCli {
 
         is CliCommand.Start -> runStart(command, platform, out)
         is CliCommand.Pair -> runPair(command, out, readPin)
+        is CliCommand.PairListen -> runListen(command, out)
+        is CliCommand.Control -> runControl(command, platform, out)
+    } } catch (error: Exception) {
+        out("qlipbod: ${error.message ?: "operation failed"}")
+        EXIT_FAILURE
     }
 
     /**
@@ -83,13 +94,16 @@ object QlipbodCli {
         platform: QlipbodPlatform,
         out: (String) -> Unit,
     ): DaemonRuntime {
+        val lock = StateDirectoryLock.acquire(command.dataDir)
+        try {
         val state = QlipbodState.at(command.dataDir)
         val daemon = SyncDaemon(
             identity = state.identity,
             trustStore = state.trust,
-            clock = SystemMonotonicClock(),
+            clock = SystemMonotonicClock(File(command.dataDir, "sequence")),
             history = state.history,
             clipboard = platform.newClipboard(),
+            isPaused = { File(command.dataDir, "paused").exists() },
         )
         return DaemonRuntime(
             daemon = daemon,
@@ -100,27 +114,40 @@ object QlipbodCli {
             onStatus = { status -> out("qlipbod: ${status.describe()}") },
             onDialFailure = { address, error ->
                 out("qlipbod: could not connect ${address.host}:${address.port} (${error.message}); " +
-                    "is the device paired and online? Re-pair with 'qlipbod pair' if unsure.")
+                    "will retry while the device remains paired.")
             },
+            onClose = { lock.close() },
+            onClipboardMode = { native -> out("qlipbod: clipboard mode: ${if (native) "native events" else "polling fallback"}") },
         )
+        } catch (error: Exception) {
+            lock.close()
+            throw error
+        }
     }
 
     private fun runStart(command: CliCommand.Start, platform: QlipbodPlatform, out: (String) -> Unit): Int {
         val runtime = try {
             buildRuntime(command, platform, out)
         } catch (e: Exception) {
-            out("qlipbod: could not start the daemon (${e.message}) — is another qlipbod already running on this port?")
+            out("qlipbod: could not start the daemon (${e.message})")
+            platform.close()
             return EXIT_FAILURE
         }
+        val shutdown = Thread {
+            try { runtime.close() } finally { platform.close() }
+        }
+        Runtime.getRuntime().addShutdownHook(shutdown)
+        try {
         runtime.start()
         out("qlipbod: listening for sync on 0.0.0.0:${runtime.boundPort} as " +
             "${runtime.daemon.identity.deviceId.value} (${runtime.daemon.identity.fingerprint.hex})")
-        Runtime.getRuntime().addShutdownHook(Thread {
-            runtime.close()
-            platform.close()
-        })
         runtime.awaitTermination()
         return EXIT_OK
+        } finally {
+            runtime.close()
+            platform.close()
+            runCatching { Runtime.getRuntime().removeShutdownHook(shutdown) }
+        }
     }
 
     private fun runPair(command: CliCommand.Pair, out: (String) -> Unit, readPin: () -> String?): Int {
@@ -129,10 +156,11 @@ object QlipbodCli {
             out("qlipbod: no PIN given — pass --pin <pin> or provide it at the prompt")
             return EXIT_FAILURE
         }
+        return StateDirectoryLock.acquire(command.dataDir).use {
         val state = QlipbodState.at(command.dataDir)
-        return try {
+        try {
             val peer = PairingTransport.initiator(command.host, command.pairingPort, state.identity, pin)
-            state.trust.add(peer.fingerprint, peer.deviceId.value)
+            state.trust.add(TrustedPeer(peer.fingerprint, peer.deviceId.value, System.currentTimeMillis(), peer.deviceId))
             out("qlipbod: paired with ${peer.deviceId.value} (${peer.fingerprint.hex}). " +
                 "The fingerprint is pinned in the trust store; start the daemon to sync.")
             EXIT_OK
@@ -140,6 +168,52 @@ object QlipbodCli {
             out("qlipbod: pairing with ${command.host}:${command.pairingPort} failed: ${e.message}")
             EXIT_FAILURE
         }
+        }
+    }
+
+    /** One explicit consent window, one attempt, then the pairing port is closed (§4/§10). */
+    internal fun runListen(command: CliCommand.PairListen, out: (String) -> Unit): Int =
+        StateDirectoryLock.acquire(command.dataDir).use {
+            val state = QlipbodState.at(command.dataDir)
+            val pin = command.pin ?: java.security.SecureRandom().nextInt(1_000_000).toString().padStart(6, '0')
+            ServerSocket(command.pairingPort).use { server ->
+                server.soTimeout = 120_000
+                out("qlipbod: pairing port ${server.localPort}; PIN $pin; one attempt, expires in 120 seconds")
+                try {
+                    val peer = PairingTransport.responder(server, state.identity, pin)
+                    state.trust.add(TrustedPeer(peer.fingerprint, peer.deviceId.value, System.currentTimeMillis(), peer.deviceId))
+                    out("qlipbod: paired with ${safeLabel(peer.deviceId.value)} (${peer.fingerprint.hex})")
+                    EXIT_OK
+                } catch (error: Exception) {
+                    out("qlipbod: pairing failed (${error.message}); listener closed")
+                    EXIT_FAILURE
+                }
+            }
+        }
+
+    private fun runControl(command: CliCommand.Control, platform: QlipbodPlatform, out: (String) -> Unit): Int {
+        val paused = File(command.dataDir, "paused")
+        when (command.action) {
+            "pause" -> { SecureFiles.write(paused, "paused\n"); out("qlipbod: sync paused") }
+            "resume" -> { java.nio.file.Files.deleteIfExists(paused.toPath()); out("qlipbod: sync resumed") }
+            "status" -> {
+                val identity = FileIdentityStorage(command.dataDir).load()
+                out("qlipbod: ${if (paused.exists()) "paused" else "enabled"}; persisted state only (not live connection health)")
+                out("identity: ${identity?.fingerprint?.hex ?: "not initialized or corrupt"}")
+                out("paired devices: ${JsonTrustStorage(File(command.dataDir, "trust.json")).load().size}")
+            }
+            "devices" -> {
+                val peers = JsonTrustStorage(File(command.dataDir, "trust.json")).load()
+                if (peers.isEmpty()) out("qlipbod: no paired devices")
+                peers.forEach { out("${it.fingerprint.hex}  ${safeLabel(it.label)}") }
+            }
+            "unpair" -> StateDirectoryLock.acquire(command.dataDir).use {
+                val trust = TrustStore(JsonTrustStorage(File(command.dataDir, "trust.json")))
+                out(if (trust.remove(checkNotNull(command.fingerprint))) "qlipbod: peer removed" else "qlipbod: peer not found")
+            }
+            "doctor" -> platform.diagnostics().forEach(out)
+        }
+        return EXIT_OK
     }
 
     private val defaultPinPrompt: () -> String? = {
@@ -148,7 +222,9 @@ object QlipbodCli {
     }
 }
 
+private fun safeLabel(value: String): String = value.take(120).map { if (it.isISOControl()) '?' else it }.joinToString("")
+
 private fun DiscoveryStatus.describe(): String = when (this) {
-    is DiscoveryStatus.Paired -> "found paired device ${device.label} (${peer.fingerprint.hex}); connecting"
-    is DiscoveryStatus.Unpaired -> "found unpaired device ${device.label}; not connecting (pair it first)"
+    is DiscoveryStatus.Paired -> "found paired device ${safeLabel(device.label)} (${peer.fingerprint.hex}); checking compatible connection"
+    is DiscoveryStatus.Unpaired -> "found unpaired device ${safeLabel(device.label)}; not connecting (pair it first)"
 }

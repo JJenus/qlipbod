@@ -41,7 +41,7 @@ internal class FakeDiscovery : DiscoveryService {
 }
 
 /** Deterministic clipboard for tests: value + write counter. */
-internal class FakeClipboard(var value: String? = null) : ClipboardAdapter {
+internal class FakeClipboard(@Volatile var value: String? = null) : ClipboardAdapter {
     var writes = 0
         private set
     override fun read(): String? = value
@@ -92,6 +92,7 @@ internal fun newTestDaemon(seed: String, clipboard: ClipboardAdapter, trustStore
         clock = dev.qlipbod.sync.engine.InMemoryMonotonicClock(),
         history = ClipHistory(capacity = 10, storage = MemHistoryStorage()),
         clipboard = clipboard,
+        recordDiagnostics = true,
     )
 
 /**
@@ -115,4 +116,5 @@ internal fun newWireDaemon(id: GeneratedIdentity, clipboard: ClipboardAdapter, t
         clock = dev.qlipbod.sync.engine.InMemoryMonotonicClock(),
         history = ClipHistory(capacity = 10, storage = MemHistoryStorage()),
         clipboard = clipboard,
+        recordDiagnostics = true,
     )

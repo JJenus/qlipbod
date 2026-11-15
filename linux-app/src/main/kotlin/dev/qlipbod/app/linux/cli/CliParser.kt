@@ -2,6 +2,7 @@ package dev.qlipbod.app.linux.cli
 
 import dev.qlipbod.sync.QlipbodDefaults
 import java.io.File
+import dev.qlipbod.sync.crypto.Fingerprint
 
 /**
  * A parsed, validated invocation of the `qlipbod` command. Parsing is pure and
@@ -27,6 +28,11 @@ sealed interface CliCommand {
         val dataDir: File = defaultDataDir(),
     ) : CliCommand
 
+    /** Explicit, time-limited pairing consent on the receiving device (§4). */
+    data class PairListen(val pin: String?, val pairingPort: Int, val dataDir: File) : CliCommand
+
+    data class Control(val action: String, val dataDir: File, val fingerprint: Fingerprint? = null) : CliCommand
+
     /** Show usage, or the command was invoked with no arguments. */
     data object Help : CliCommand
 
@@ -47,6 +53,7 @@ fun parseCli(args: Array<String>): CliCommand = try {
         args[0] == "help" || args[0] == "--help" || args[0] == "-h" -> CliCommand.Help
         args[0] == "start" -> parseStart(args.drop(1))
         args[0] == "pair" -> parsePair(args.drop(1))
+        args[0] in setOf("status", "devices", "unpair", "pause", "resume", "doctor") -> parseControl(args.toList())
         else -> throw CliError("unknown command '${args[0]}'")
     }
 } catch (e: CliError) {
@@ -76,8 +83,9 @@ private fun parseStart(args: List<String>): CliCommand {
 }
 
 private fun parsePair(args: List<String>): CliCommand {
-    val host = args.firstOrNull()?.takeUnless { it.startsWith("--") }
-        ?: throw CliError("pair expects a host address, e.g. 'pair 192.168.1.20'")
+    val listen = args.firstOrNull() == "--listen"
+    val host = if (listen) null else (args.firstOrNull()?.takeUnless { it.startsWith("--") }
+        ?: throw CliError("pair expects a host address, e.g. 'pair 192.168.1.20'"))
     var pin: String? = null
     var pairingPort = QlipbodDefaults.PAIRING_PORT
     var dataDir = defaultDataDir()
@@ -90,7 +98,24 @@ private fun parsePair(args: List<String>): CliCommand {
             else -> throw CliError("pair: unknown option '$flag'")
         }
     }
-    return CliCommand.Pair(host, pin, pairingPort, dataDir)
+    return if (listen) CliCommand.PairListen(pin, pairingPort, dataDir)
+        else CliCommand.Pair(checkNotNull(host), pin, pairingPort, dataDir)
+}
+
+private fun parseControl(args: List<String>): CliCommand {
+    val action = args.first()
+    val fingerprint = if (action == "unpair") {
+        val value = args.getOrNull(1) ?: throw CliError("unpair expects a full fingerprint")
+        try { Fingerprint(value) } catch (_: IllegalArgumentException) { throw CliError("invalid fingerprint") }
+    } else null
+    var dataDir = defaultDataDir()
+    val tokens = args.drop(if (fingerprint != null) 2 else 1).iterator()
+    while (tokens.hasNext()) {
+        val flag = tokens.next()
+        if (flag != "--data-dir") throw CliError("$action: unknown option '$flag'")
+        dataDir = File(requireValue(tokens, flag))
+    }
+    return CliCommand.Control(action, dataDir, fingerprint)
 }
 
 private fun requireValue(tokens: Iterator<String>, flag: String): String {
@@ -131,6 +156,9 @@ usage:
   qlipbod start [--port N] [--pairing-port N] [--poll-ms N] [--data-dir DIR]
                 [--connect HOST[:PORT]]
   qlipbod pair <HOST> [--pin PIN] [--pairing-port N] [--data-dir DIR]
+  qlipbod pair --listen [--pin PIN] [--pairing-port N] [--data-dir DIR]
+  qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
+  qlipbod unpair <FINGERPRINT> [--data-dir DIR]
   qlipbod help
 
 commands:
@@ -139,7 +167,12 @@ commands:
            the network. --connect dials one specific host at boot instead —
            the plan §9 "add by IP" fallback when mDNS is blocked.
   pair     Pair with a device at HOST using the same PIN shown on both sides.
-           The confirmed fingerprint is pinned in the trust store.
+            The confirmed fingerprint is pinned in the trust store.
+            --listen opens one pairing attempt for up to 120 seconds, showing a generated PIN.
+  status   Show persisted state (not live connection health).
+  devices  List paired fingerprints; unpair removes one (stop the daemon first).
+  pause    Disable sends and incoming clipboard writes until resume.
+  doctor   Show platform prerequisites and limitations without network probes.
   help     Show this help.
 
 options:

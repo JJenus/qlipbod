@@ -28,8 +28,7 @@ class JsonTrustStorage(private val file: File) : TrustStorage {
     }.getOrDefault(emptyList())
 
     override fun save(peers: List<TrustedPeer>) {
-        file.parentFile?.mkdirs()
-        file.writeText(json.encodeToString(trustListSerializer, peers))
+        SecureFiles.write(file, json.encodeToString(trustListSerializer, peers))
     }
 }
 
@@ -40,7 +39,6 @@ class JsonHistoryStorage(private val file: File) : HistoryStorage {
     }.getOrDefault(emptyList())
 
     override fun save(events: List<SyncEvent>) {
-        file.parentFile?.mkdirs()
-        file.writeText(json.encodeToString(eventListSerializer, events))
+        SecureFiles.write(file, json.encodeToString(eventListSerializer, events))
     }
 }

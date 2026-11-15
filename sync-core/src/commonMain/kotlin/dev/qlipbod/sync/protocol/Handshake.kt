@@ -7,17 +7,17 @@ import dev.qlipbod.sync.identity.LocalIdentity
 import dev.qlipbod.sync.trust.TrustStore
 import dev.qlipbod.sync.trust.TrustedPeer
 import kotlinx.serialization.Serializable
+import dev.qlipbod.sync.discovery.ClipboardService
 
 /**
  * One certificate-exchange frame, sent by both sides immediately after the socket is
- * established and *before* any sync event can be read. The certificate is the proof of
- * identity: the receiver hashes it and resolves the peer against the trust store, so a
- * connection is trusted as whoever it proves to be — never as whatever an IP or a caller
- * claimed (plan §4 "never trust by network membership", §10).
+ * established inside pinned mutual TLS, before any event can be read. This frame only
+ * binds application metadata to the certificate already authenticated by TLS (§4/§6).
+ * Public certificate bytes alone never prove private-key ownership.
  */
 @Serializable
 data class HandshakeHello(
-    val protocolVersion: Int = 1,
+    val protocolVersion: Int = ClipboardService.PROTOCOL_VERSION,
     val deviceId: DeviceId,
     val certDerHex: String,
 )
@@ -56,12 +56,19 @@ object HandshakeProtocol {
 
     /** Hash the presented certificate and resolve it to a trusted peer, refusing when unpaired. */
     fun resolvePeer(hello: HandshakeHello, trustStore: TrustStore): TrustedPeer {
+        if (hello.protocolVersion != ClipboardService.PROTOCOL_VERSION) {
+            throw HandshakeException("unsupported protocol version ${hello.protocolVersion}")
+        }
         val cert = try {
             Hex.decode(hello.certDerHex)
         } catch (e: IllegalArgumentException) {
             throw HandshakeException("peer certificate is not valid hex", e)
         }
         val fingerprint = Fingerprint.of(cert)
-        return trustStore.find(fingerprint) ?: throw UnverifiedPeerException(fingerprint.hex)
+        val peer = trustStore.find(fingerprint) ?: throw UnverifiedPeerException(fingerprint.hex)
+        if (peer.deviceId != null && peer.deviceId != hello.deviceId) {
+            throw HandshakeException("device ID differs from authenticated pairing")
+        }
+        return peer
     }
 }

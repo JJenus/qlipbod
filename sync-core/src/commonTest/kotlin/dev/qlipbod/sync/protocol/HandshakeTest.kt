@@ -32,7 +32,7 @@ class HandshakeTest {
 
         val hello = HandshakeProtocol.decodeHello(helloBody(phone))
         assertEquals(phone.deviceId, hello.deviceId)
-        assertEquals(1, hello.protocolVersion)
+        assertEquals(dev.qlipbod.sync.discovery.ClipboardService.PROTOCOL_VERSION, hello.protocolVersion)
 
         val resolved: TrustedPeer = HandshakeProtocol.resolvePeer(hello, trust(laptop to "laptop", phone to "phone"))
         assertEquals(phone.fingerprint, resolved.fingerprint)

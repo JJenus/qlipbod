@@ -6,34 +6,36 @@ import dev.qlipbod.sync.daemon.DaemonRuntime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /** Native notifications should replace periodic clipboard subprocesses (plan §8). */
 class EventClipboardTest {
     @Test
     fun `runtime subscribes to clipboard changes and closes its subscription`() {
-        var notify: (() -> Unit)? = null
-        var stopped = false
+        val notify = AtomicReference<(() -> Unit)?>(null)
+        val stopped = AtomicBoolean(false)
         val clipboard = object : ClipboardAdapter {
-            var value = "boot"
+            @Volatile var value = "boot"
             override fun read() = value
             override fun write(text: String) { value = text }
             override fun watch(onChange: () -> Unit): ClipboardWatch {
-                notify = onChange
+                notify.set(onChange)
                 return object : ClipboardWatch {
-                    override val active get() = !stopped
-                    override fun close() { stopped = true }
+                    override val active get() = !stopped.get()
+                    override fun close() { stopped.set(true) }
                 }
             }
         }
         val daemon = newTestDaemon("alpha", clipboard, trustFor("alpha"))
         DaemonRuntime(daemon, FakeDiscovery(), port = 0).use { runtime ->
             runtime.start()
-            await { notify != null }
+            await { notify.get() != null }
             clipboard.value = "event driven"
-            notify!!()
+            notify.get()!!()
             await { daemon.broadcastLog.size == 1 }
             assertEquals("event driven", daemon.broadcastLog.single().payload)
         }
-        assertTrue(stopped)
+        assertTrue(stopped.get())
     }
 }

@@ -34,18 +34,35 @@ class FileIdentityStorage(private val dir: File) {
                 .generateCertificate(certBytes.inputStream()) as X509Certificate
             val privateKey = KeyFactory.getInstance("RSA")
                 .generatePrivate(PKCS8EncodedKeySpec(keyBytes))
+            val challenge = "qlipbod-identity-consistency-v2".toByteArray(Charsets.UTF_8)
+            val signature = java.security.Signature.getInstance("SHA256withRSA").run {
+                initSign(privateKey)
+                update(challenge)
+                sign()
+            }
+            check(java.security.Signature.getInstance("SHA256withRSA").run {
+                initVerify(cert.publicKey)
+                update(challenge)
+                verify(signature)
+            }) { "private key does not match certificate" }
             GeneratedIdentity(DeviceId(deviceId), KeyPair(cert.publicKey, privateKey), certBytes)
         }.getOrNull()
     }
 
     /** Persist [identity]; overwrites any previous identity in this directory. */
     fun save(identity: GeneratedIdentity) {
-        dir.mkdirs()
-        deviceIdFile.writeText(identity.deviceId.value)
-        keyFile.writeBytes(identity.keyPair.private.encoded)
-        certFile.writeBytes(identity.certDer)
+        SecureFiles.directory(dir)
+        SecureFiles.write(deviceIdFile, identity.deviceId.value)
+        SecureFiles.write(keyFile, identity.keyPair.private.encoded)
+        SecureFiles.write(certFile, identity.certDer)
     }
 
     /** [load], or generate a fresh identity and persist it. */
-    fun loadOrCreate(): GeneratedIdentity = load() ?: GeneratedIdentity.generate().also { save(it) }
+    fun loadOrCreate(): GeneratedIdentity {
+        load()?.let { return it }
+        check(listOf(deviceIdFile, keyFile, certFile).none { it.exists() }) {
+            "stored identity is incomplete or corrupt; restore a backup or explicitly reset the data directory"
+        }
+        return GeneratedIdentity.generate().also { save(it) }
+    }
 }

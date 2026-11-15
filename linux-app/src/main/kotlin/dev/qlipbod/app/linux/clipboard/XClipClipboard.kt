@@ -1,7 +1,7 @@
 package dev.qlipbod.app.linux.clipboard
 
 import dev.qlipbod.sync.clipboard.ClipboardAdapter
-import java.util.concurrent.TimeUnit
+import dev.qlipbod.sync.clipboard.ClipboardWatch
 
 /**
  * X11 CLIPBOARD buffer via the `xclip` CLI (plan §8: X11 first, CLIPBOARD only — never
@@ -14,21 +14,12 @@ import java.util.concurrent.TimeUnit
 class XClipClipboard : ClipboardAdapter {
 
     override fun read(): String? = runCatching {
-        val p = ProcessBuilder("xclip", "-selection", "clipboard", "-o").start()
-        val out = p.inputStream.readBytes().decodeToString()
-        if (p.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS) && p.exitValue() == 0 && out.isNotEmpty()) out else null
+        ClipboardProcess.run(listOf("xclip", "-selection", "clipboard", "-o"))
     }.getOrNull()
 
     override fun write(text: String) {
-        val p = ProcessBuilder("xclip", "-selection", "clipboard", "-i").start()
-        p.outputStream.bufferedWriter().use { it.write(text) }
-        if (!p.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            p.destroyForcibly()
-            error("xclip did not accept clipboard content within $TIMEOUT_SECONDS s")
-        }
+        ClipboardProcess.run(listOf("xclip", "-selection", "clipboard", "-i"), text)
     }
 
-    private companion object {
-        const val TIMEOUT_SECONDS = 10L
-    }
+    override fun watch(onChange: () -> Unit): ClipboardWatch? = runCatching { XFixesWatch(onChange) }.getOrNull()
 }

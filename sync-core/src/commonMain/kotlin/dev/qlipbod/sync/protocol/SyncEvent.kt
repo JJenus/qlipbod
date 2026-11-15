@@ -29,6 +29,6 @@ data class SyncEvent(
     /** Informational only — never used for ordering. */
     val sentAtMillis: Long? = null,
 ) {
-    /** Deterministic total-order key for LWW conflict resolution: (origin, sequence). */
-    fun totalOrderKey(): String = "${origin.value}|${sequence.toString().padStart(20, '0')}"
+    /** Lamport time first; device identity only breaks concurrent ties (plan §7, v2). */
+    fun totalOrderKey(): String = "${sequence.toString().padStart(20, '0')}|${origin.value}"
 }

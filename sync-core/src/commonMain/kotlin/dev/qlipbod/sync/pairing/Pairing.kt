@@ -46,8 +46,8 @@ sealed interface PairingOutcome {
 }
 
 /**
- * PIN-derived MAC (HMAC-SHA256) over the canonical field tuple. Only a party that knows
- * the PIN can produce or verify a message, which is what stops a MITM key injection.
+ * Session-key MAC over an unambiguous field tuple (§4). The network driver supplies a
+ * fresh PAKE-derived key here, NEVER a human PIN; raw PIN MACs allow offline guessing.
  */
 internal object PairingMac {
     private const val DOMAIN = "qlipbod-pair-v1"
@@ -63,7 +63,7 @@ internal object PairingMac {
     ): String {
         val canonical = listOf(
             phase.name, sessionId, nonce, deviceId.value, fingerprintHex, certDerHex ?: "",
-        ).joinToString("|")
+        ).joinToString("") { "${it.length}:$it" }
         val key = Sha256.digest("$DOMAIN|$pin".encodeToByteArray())
         return Hex.encode(HmacSha256.digest(key, canonical.encodeToByteArray()))
     }
@@ -154,6 +154,7 @@ class PairingSession(
                     notice = build(PairingPhase.FAILED, message.sessionId),
                 )
             } else {
+                sessionId = message.sessionId
                 pendingPeer = PairingPeer(
                     deviceId = message.deviceId,
                     fingerprint = Fingerprint(message.fingerprintHex),
@@ -169,6 +170,11 @@ class PairingSession(
                     state = State.FAILED
                     return PairingOutcome.Failed("CONFIRM received before HELLO")
                 }
+            if (message.sessionId != sessionId || message.deviceId != confirmed.deviceId ||
+                message.fingerprintHex != confirmed.fingerprint.hex || message.certDerHex != confirmed.certDerHex) {
+                state = State.FAILED
+                return PairingOutcome.Failed("confirmation does not match the pending session")
+            }
             peer = confirmed
             state = State.CONFIRMED
             PairingOutcome.Confirmed(confirmed)

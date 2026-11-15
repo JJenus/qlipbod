@@ -18,6 +18,29 @@ import kotlin.test.assertTrue
 class SyncDaemonTest {
 
     @Test
+    fun `resuming does not broadcast clipboard content copied while paused`() {
+        var paused = false
+        val clipboard = FakeClipboard("boot")
+        val daemon = dev.qlipbod.sync.daemon.SyncDaemon(
+            identity = TestIdentity("alpha"), trustStore = trustFor("alpha"),
+            clock = dev.qlipbod.sync.engine.InMemoryMonotonicClock(),
+            history = dev.qlipbod.sync.history.ClipHistory(), clipboard = clipboard,
+            recordDiagnostics = true, isPaused = { paused },
+        )
+        try {
+            paused = true
+            clipboard.value = "secret copied while paused"
+            assertFalse(daemon.poll())
+            paused = false
+            assertFalse(daemon.poll(), "resuming must reset the baseline, never send the paused clip")
+            assertTrue(daemon.broadcastLog.isEmpty())
+            clipboard.value = "safe new copy"
+            assertTrue(daemon.poll())
+            assertEquals("safe new copy", daemon.broadcastLog.single().payload)
+        } finally { daemon.close() }
+    }
+
+    @Test
     fun `poll broadcasts a new user copy exactly once`() {
         val clipboard = FakeClipboard()
         val daemon = newTestDaemon("alpha", clipboard, trustFor("alpha"))
@@ -94,6 +117,21 @@ class SyncDaemonTest {
 
             assertTrue(daemon.poll(), "a later deliberate copy must not be mistaken for the old echo")
             assertEquals(listOf("different user copy", "received text"), daemon.broadcastLog.map { it.payload })
+        } finally {
+            daemon.close()
+        }
+    }
+
+    @Test
+    fun `copying the previous local text after a remote write is not lost before polling`() {
+        val clipboard = FakeClipboard("previous local")
+        val daemon = newTestDaemon("alpha", clipboard, trustFor("alpha", "beta"))
+        try {
+            daemon.engine.onPeerMessage(trustedPeer("beta"),
+                SyncEvent(origin = DeviceId("beta"), sequence = 1, payload = "remote"))
+            clipboard.value = "previous local"
+            assertTrue(daemon.poll())
+            assertEquals("previous local", daemon.broadcastLog.single().payload)
         } finally {
             daemon.close()
         }

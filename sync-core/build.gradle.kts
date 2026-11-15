@@ -14,7 +14,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
-        val jvmAndAndroidMain by creating {
+        val jvmAndAndroidMain = create("jvmAndAndroidMain") {
             dependsOn(commonMain.get())
         }
         jvmMain {

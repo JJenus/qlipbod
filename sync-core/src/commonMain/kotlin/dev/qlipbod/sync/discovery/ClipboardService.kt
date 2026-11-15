@@ -11,7 +11,7 @@ object ClipboardService {
     const val TYPE = "_clipsync._tcp.local."
 
     /** Protocol generation shared with the handshake; bumped only on wire-breaking changes. */
-    const val PROTOCOL_VERSION = 1
+    const val PROTOCOL_VERSION = 2
 
     const val TXT_LABEL = "label"
     const val TXT_VERSION = "ver"

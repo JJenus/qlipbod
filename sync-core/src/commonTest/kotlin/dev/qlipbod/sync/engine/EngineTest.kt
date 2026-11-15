@@ -27,6 +27,15 @@ import kotlin.test.assertTrue
  */
 class EngineTest {
 
+    @Test
+    fun `oversized local clips are not broadcast or retained`() {
+        val a = rig("alpha")
+        a.engine.onLocalClipChanged("x".repeat(dev.qlipbod.sync.protocol.FrameCodec.DEFAULT_MAX_FRAME_BYTES + 1))
+        assertEquals(0, a.engine.history.size())
+        assertTrue(a.sink.sent.isEmpty())
+    }
+
+
     private val trustStorage = InMemoryTrustStorage()
     private val trustStore = TrustStore(trustStorage)
 
@@ -144,11 +153,16 @@ class EngineTest {
         val b = rig("beta")
         link(a, b)
 
-        // Near-simultaneous copies on both devices.
+        // Hold delivery so these really are concurrent, not causally ordered copies.
+        a.sink.target = null
+        b.sink.target = null
         a.engine.onLocalClipChanged("aaa")   // (alpha, 1)
         b.engine.onLocalClipChanged("bbb")   // (beta, 1)
 
-        // Total order (origin string, then sequence): "beta" > "alpha", so beta's clip wins on both.
+        a.engine.onPeerMessage(trustStore.find(b.identity.fingerprint)!!, b.sink.sent.single())
+        b.engine.onPeerMessage(trustStore.find(a.identity.fingerprint)!!, a.sink.sent.single())
+
+        // Equal logical time: "beta" > "alpha" breaks the concurrent tie on both devices.
         assertEquals("bbb", a.engine.appliedWinner?.payload, "A converges on beta's clip as canonical winner")
         assertEquals("bbb", b.engine.appliedWinner?.payload, "B keeps its own clip as canonical winner")
 
