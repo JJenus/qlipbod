@@ -1,5 +1,6 @@
 package dev.qlipbod.app.linux.daemon
 
+import dev.qlipbod.sync.daemon.DaemonRuntime
 import dev.qlipbod.sync.discovery.DiscoveredDevice
 import dev.qlipbod.sync.discovery.DiscoveryStatus
 import java.net.ServerSocket

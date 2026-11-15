@@ -1,6 +1,7 @@
 package dev.qlipbod.app.linux.daemon
 
-import dev.qlipbod.app.linux.transport.PeerConnection
+import dev.qlipbod.sync.daemon.PeerConnection
+import dev.qlipbod.sync.daemon.SyncDaemon
 import java.net.ServerSocket
 import kotlin.concurrent.thread
 

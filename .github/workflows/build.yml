@@ -1,0 +1,33 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install X11 integration test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y xvfb xclip
+      - name: Build, test, and assemble distribution
+        run: xvfb-run -a ./gradlew build :linux-app:installDist --no-daemon --console=plain
+      - name: Smoke-test installed CLI
+        run: linux-app/build/install/linux-app/bin/linux-app help
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            sync-core/build/test-results/
+            linux-app/build/test-results/

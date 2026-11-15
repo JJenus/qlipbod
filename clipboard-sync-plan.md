@@ -93,6 +93,7 @@ Discovery tells you a device *exists* on the network. It says nothing about whet
 ## 6. Transport and encryption
 
 - **Mutual TLS**, not one-way — both sides present and verify a certificate, since there's no CA for a LAN device; verification uses the pinned fingerprint from pairing rather than a certificate chain.
+- Protocol v2 requires TLS before any application frame. A plaintext certificate exchange is not authentication: the TLS handshake must prove private-key possession. There is no plaintext fallback. The application Hello and certificate must agree, and unsupported protocol versions are refused.
 - Persistent connection (WebSocket or raw TCP wrapped in TLS) rather than HTTP polling, so pushes are instant.
 - Every sync message travels inside this encrypted, mutually authenticated channel — pairing establishes identity, TLS establishes the encrypted session per connection.
 
@@ -105,14 +106,14 @@ Discovery tells you a device *exists* on the network. It says nothing about whet
 Every clip event carries:
 
 - `origin_device_id` — which device the content originated from.
-- `sequence` — a monotonic counter (or logical clock) per device, **not** a wall-clock timestamp, since clock drift between a phone and a laptop can misorder near-simultaneous copies.
+- `sequence` — a persisted Lamport logical clock, **not** a wall-clock timestamp. Receiving a valid event advances the clock to at least its sequence; the next local event increments it. Persist the high-water mark before emitting an event, independently of rolling clipboard history.
 - `content_type` — text, and later image/rich-text.
 - `payload` (or payload hash + size for large content).
 - `sensitive` flag — mirrors Android's `EXTRA_IS_SENSITIVE`, used to exclude the clip from sync by default (see Section 9).
 
 **Loop prevention:** when a peer receives a clip, it writes it to the local clipboard *and* remembers that the resulting local clipboard-change event originated from the network, so that event isn't rebroadcast back to its source.
 
-**Conflict resolution:** last-write-wins ordered by `(device_id, sequence)`, not wall-clock time. Decide up front whether the "losing" clip is discarded or kept in a short local history so nothing is silently lost.
+**Conflict resolution:** last-write-wins ordered by `(sequence, device_id)`, not wall-clock time. The device ID only breaks concurrent ties; it must not outrank a causally later copy from another device. Keep the losing clip in a bounded local history (50 entries). This corrects v1's permanent device-ID bias and is a wire-semantic breaking change (protocol v2).
 
 ---
 
@@ -146,7 +147,7 @@ Every clip event carries:
 |---|---|
 | Clip synced from A to B bounces back to A | Origin tagging + "from network" flag on the resulting local event (Section 7) |
 | Sensitive content (passwords, OTPs, password-manager copies) | Excluded from sync by default via `sensitive` flag; needs an opt-out/exclusion list, not just encryption |
-| Simultaneous copies on two devices | Ordered by logical clock `(device_id, sequence)`; decide whether the loser is discarded or kept in local history |
+| Simultaneous copies on two devices | Ordered by Lamport clock `(sequence, device_id)`; retain the loser in local history |
 | Images / rich text / file references | No universal cross-OS clipboard representation — define a canonical wire format (text + optional inline image blob under a size cap); decide fallback for untranslatable formats (Android `content://` URIs vs. Linux file-manager path lists) |
 | Large clipboard payloads | Size cap; above the cap, notify but don't sync rather than choking the connection |
 | Guest Wi-Fi / VLAN separation / active VPN | mDNS visibility can silently disappear even though both devices are "on the network" from the user's view — provide a manual "add by IP" pairing fallback |

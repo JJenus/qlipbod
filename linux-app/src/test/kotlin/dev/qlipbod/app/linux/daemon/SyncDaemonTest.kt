@@ -75,4 +75,27 @@ class SyncDaemonTest {
         assertEquals(0, daemon.engine.history.size())
         daemon.close()
     }
+
+    /** Echo suppression must expire: the same text can be a genuine later user copy (§9). */
+    @Test
+    fun `copying previously received text after another copy broadcasts again`() {
+        val clipboard = FakeClipboard()
+        val daemon = newTestDaemon("alpha", clipboard, trustFor("alpha", "beta"))
+        try {
+            daemon.engine.onPeerMessage(
+                trustedPeer("beta"),
+                SyncEvent(origin = DeviceId("beta"), sequence = 1, payload = "received text"),
+            )
+            assertFalse(daemon.poll(), "the immediate clipboard echo must not broadcast")
+
+            clipboard.value = "different user copy"
+            assertTrue(daemon.poll())
+            clipboard.value = "received text"
+
+            assertTrue(daemon.poll(), "a later deliberate copy must not be mistaken for the old echo")
+            assertEquals(listOf("different user copy", "received text"), daemon.broadcastLog.map { it.payload })
+        } finally {
+            daemon.close()
+        }
+    }
 }

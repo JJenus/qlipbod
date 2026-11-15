@@ -1,5 +1,6 @@
 package dev.qlipbod.app.linux.discovery
 
+import dev.qlipbod.sync.daemon.AutoConnect
 import dev.qlipbod.app.linux.daemon.FakeClipboard
 import dev.qlipbod.app.linux.daemon.await
 import dev.qlipbod.app.linux.daemon.newWireDaemon

@@ -18,17 +18,19 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/opt/qlipbod/bin/linux-app start --data-dir %h/.local/share/qlipbod
+ExecStart=/opt/qlipbod/linux-app/bin/linux-app start --data-dir %h/.local/share/qlipbod
 Restart=on-failure
 RestartSec=2
+UMask=0077
 
 # Hardening: the daemon needs only network + its state dir.
 NoNewPrivileges=true
-PrivateTmp=true
+# X11 uses /tmp/.X11-unix; a private /tmp can hide the user's display socket.
+PrivateTmp=false
 ProtectHome=read-only
 ProtectSystem=strict
 ReadOnlyPaths=/usr /etc
-ReadWritePaths=%h/.local/share/qlipbod
+ReadWritePaths=-%h/.local/share/qlipbod
 
 [Install]
 WantedBy=default.target

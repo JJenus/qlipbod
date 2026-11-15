@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.test.assertFailsWith
 
 /**
  * The daemon's identity must survive restarts: a regenerated identity would present a new
@@ -68,5 +69,21 @@ class FileIdentityStorageTest {
         storage.save(GeneratedIdentity.generate(dev.qlipbod.sync.identity.DeviceId("replaced")))
         assertNotEquals(first.fingerprint, storage.load()!!.fingerprint)
         assertTrue(storage.load()!!.certDer.isNotEmpty())
+    }
+
+    @Test
+    fun `corrupt existing identity is never silently replaced`() {
+        val dir = tempDir()
+        File(dir, "identity-key.der").writeText("broken")
+        assertFailsWith<IllegalStateException> { FileIdentityStorage(dir).loadOrCreate() }
+        assertEquals("broken", File(dir, "identity-key.der").readText())
+    }
+
+    @Test
+    fun `private key permissions are owner only`() {
+        val dir = tempDir()
+        FileIdentityStorage(dir).loadOrCreate()
+        val permissions = java.nio.file.Files.getPosixFilePermissions(File(dir, "identity-key.der").toPath())
+        assertEquals(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"), permissions)
     }
 }

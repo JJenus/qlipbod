@@ -6,6 +6,7 @@ import dev.qlipbod.sync.identity.DeviceId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.assertNotEquals
 
 /**
  * Drives a full pairing exchange between two [PairingSession]s in-process,
@@ -134,5 +135,28 @@ class PairingTest {
         )
         assertTrue(responder.handle(late) is PairingOutcome.Failed)
         assertEquals(PairingSession.State.CONFIRMED, responder.state, "confirmed state must not regress")
+    }
+
+    @Test
+    fun `confirmation for another session cannot confirm the pending peer`() {
+        val (initiator, responder) = sessionPair(pin)
+        val hello = initiator.start()
+        val accept = responder.handle(hello) as PairingOutcome.Send
+        val confirm = (initiator.handle(accept.message) as PairingOutcome.Send).message
+        val otherSession = confirm.copy(sessionId = "another-session", macHex = PairingMac.compute(
+            pin, confirm.phase, "another-session", confirm.nonce, confirm.deviceId,
+            confirm.fingerprintHex, confirm.certDerHex,
+        ))
+        assertTrue(responder.handle(otherSession) is PairingOutcome.Failed)
+        assertEquals(null, responder.peer)
+    }
+
+    @Test
+    fun `field separators cannot make distinct pairing tuples share a MAC`() {
+        val first = PairingMac.compute(pin, PairingPhase.HELLO, "a|b", "c", initiatorIdentity.deviceId,
+            initiatorIdentity.fingerprint.hex, null)
+        val second = PairingMac.compute(pin, PairingPhase.HELLO, "a", "b|c", initiatorIdentity.deviceId,
+            initiatorIdentity.fingerprint.hex, null)
+        assertNotEquals(first, second)
     }
 }

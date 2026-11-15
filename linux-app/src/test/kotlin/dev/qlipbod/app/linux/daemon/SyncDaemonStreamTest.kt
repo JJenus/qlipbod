@@ -131,4 +131,31 @@ class SyncDaemonStreamTest {
         )
         daemonA.close()
     }
+
+    @Test
+    fun `a copied public certificate without private key cannot authenticate`() {
+        val laptopId = wireIdentity("laptop")
+        val phoneId = wireIdentity("phone")
+        val clipboard = FakeClipboard()
+        val daemon = newWireDaemon(laptopId, clipboard, wireTrust(laptopId, phoneId))
+        ServerSocket(0).use { server ->
+            val errors = CopyOnWriteArrayList<Throwable>()
+            val accept = thread(name = "test-certificate-replay") {
+                try { daemon.acceptOn(server) } catch (e: Exception) { errors += e }
+            }
+            java.net.Socket("127.0.0.1", server.localPort).use { attacker ->
+                // Public certificate bytes are freely replayable; no phone private key is used.
+                attacker.getOutputStream().write(dev.qlipbod.sync.protocol.HandshakeProtocol.encodeHello(phoneId))
+                attacker.getOutputStream().flush()
+            }
+            accept.join(15_000)
+            try {
+                assertFalse(accept.isAlive, "handshake must have a bounded deadline")
+                assertEquals(1, errors.size, "a certificate alone must not authenticate")
+                assertEquals(null, clipboard.value)
+            } finally {
+                daemon.close()
+            }
+        }
+    }
 }

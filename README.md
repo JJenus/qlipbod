@@ -7,6 +7,13 @@ this repo is the implementation of **v1 (text-only sync)**.
 
 ## Status
 
+**Current verification:** the source contains 78 core and 38 Linux test declarations.
+The green results below are historical, before the unfinished shared-source migration.
+Three new regression tests cover device-order bias, logical-clock advancement, and
+clipboard echo expiry; they have not been compiled or executed. Offline validation is
+blocked because this environment has no complete Gradle distribution or dependency cache.
+Do not treat the historical results as current build or security guarantees.
+
 | Phase | State |
 | --- | --- |
 | Toolchain & scaffold | ✅ Gradle 9.7.1 wrapper + Kotlin Multiplatform build |
@@ -90,7 +97,7 @@ linux-app/                  # JVM application — daemon wiring, clipboard, tran
 - **Conflict resolution is deterministic LWW** by total order key `(origin, sequence)`; the
   losing clip is still recorded so nothing is silently lost.
 
-## Test surface (76 core + 37 daemon)
+## Test surface (78 core + 38 daemon declarations; current run unverified)
 
 - `CryptoTest` — FIPS 180-4 + RFC 4231 known vectors, hex round-trips and rejection.
 - `ClipHistoryTest` — FIFO bound, dedup, newest-first ordering, storage round trip.
@@ -127,7 +134,7 @@ linux-app/                  # JVM application — daemon wiring, clipboard, tran
   protocol version from the TXT records; skips on hosts without multicast (like the
   `xclip` gate).
 
-### Linux daemon (37 tests in `:linux-app:test`, 2 environment-gated)
+### Linux daemon (38 test declarations in `:linux-app:test`, 2 environment-gated)
 
 - `SyncDaemonTest` — poll surfaces a user copy exactly once; boot clipboard is never
   re-synced; network-applied clips are written to the clipboard and their OS echo is

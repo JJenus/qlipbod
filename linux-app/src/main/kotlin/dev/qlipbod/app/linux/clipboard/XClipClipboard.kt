@@ -1,5 +1,6 @@
 package dev.qlipbod.app.linux.clipboard
 
+import dev.qlipbod.sync.clipboard.ClipboardAdapter
 import java.util.concurrent.TimeUnit
 
 /**

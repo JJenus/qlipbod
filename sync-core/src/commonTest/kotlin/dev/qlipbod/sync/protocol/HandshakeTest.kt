@@ -62,4 +62,11 @@ class HandshakeTest {
 
         assertFailsWith<HandshakeException> { HandshakeProtocol.resolvePeer(hello, trust(laptop to "laptop")) }
     }
+
+    @Test
+    fun `unsupported protocol version is refused even for a pinned certificate`() {
+        val laptop = TestIdentity(DeviceId("laptop"))
+        val hello = HandshakeProtocol.decodeHello(helloBody(laptop)).copy(protocolVersion = 999)
+        assertFailsWith<HandshakeException> { HandshakeProtocol.resolvePeer(hello, trust(laptop to "laptop")) }
+    }
 }

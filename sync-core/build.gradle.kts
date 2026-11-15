@@ -4,9 +4,8 @@ plugins {
 }
 
 kotlin {
-    // v1 targets the JVM only (Linux daemon + tests). The commonMain layout is multiplatform-ready:
-    // adding androidTarget() / linuxX64() later requires no restructuring of shared code.
     jvm {}
+    jvmToolchain(21)
 
     sourceSets {
         commonMain.dependencies {
@@ -15,9 +14,17 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
-        jvmMain.dependencies {
+        val jvmAndAndroidMain by creating {
+            dependsOn(commonMain.get())
+        }
+        jvmMain {
+            dependsOn(jvmAndAndroidMain)
+        }
+        jvmAndAndroidMain.dependencies {
             implementation("org.bouncycastle:bcprov-jdk18on:1.86")
             implementation("org.bouncycastle:bcpkix-jdk18on:1.86")
+        }
+        jvmMain.dependencies {
             implementation("org.jmdns:jmdns:3.6.3")
         }
         jvmTest.dependencies {

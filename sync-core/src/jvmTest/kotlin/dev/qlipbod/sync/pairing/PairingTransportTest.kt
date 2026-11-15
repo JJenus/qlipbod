@@ -68,4 +68,27 @@ class PairingTransportTest {
             "responder must fail with the typed error too, got: $responderThrowable",
         )
     }
+
+    @Test
+    fun `wire pairing starts with PAKE rather than an offline guessable PIN MAC`() {
+        val identity = GeneratedIdentity.generate(DeviceId("laptop"))
+        ServerSocket(0).use { server ->
+            val initiator = thread(name = "pair-wire-probe") {
+                runCatching { PairingTransport.initiator("127.0.0.1", server.localPort, identity, "2468") }
+            }
+            try {
+                server.accept().use { socket ->
+                    socket.soTimeout = 5_000
+                    val body = dev.qlipbod.sync.protocol.readFrameBody(java.io.DataInputStream(socket.getInputStream()))
+                    val message = dev.qlipbod.sync.protocol.FrameCodec.json.parseToJsonElement(body.decodeToString())
+                    val fields = message as kotlinx.serialization.json.JsonObject
+                    assertTrue("round" in fields, "first frame must be a PAKE round")
+                    assertTrue("macHex" !in fields, "never expose a PIN-derived identity MAC")
+                }
+            } finally {
+                initiator.join(10_000)
+                assertTrue(!initiator.isAlive)
+            }
+        }
+    }
 }

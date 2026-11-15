@@ -12,14 +12,15 @@ qlipbod help
 
 ```bash
 ./gradlew :linux-app:installDist
-# → build/install/linux-app/bin/linux-app
+# → linux-app/build/install/linux-app/bin/linux-app
 ```
 
 Install it where the systemd unit expects it:
 
 ```bash
 sudo mkdir -p /opt/qlipbod
-sudo cp -r build/install/linux-app /opt/qlipbod/
+sudo cp -r linux-app/build/install/linux-app /opt/qlipbod/
+install -d -m 700 ~/.local/share/qlipbod
 ```
 
 ## systemd --user service
@@ -30,6 +31,7 @@ The daemon should run per-user (it reads your X11 clipboard — never run it as 
 mkdir -p ~/.config/systemd/user
 cp linux-app/packaging/qlipbod.service ~/.config/systemd/user/
 systemctl --user daemon-reload
+systemctl --user import-environment DISPLAY XAUTHORITY
 systemctl --user enable --now qlipbod
 systemctl --user status qlipbod
 ```
@@ -45,9 +47,16 @@ NetworkManager, drop a dispatcher script at `/etc/NetworkManager/dispatcher.d/ql
 
 ```bash
 #!/bin/sh
-if [ "$2" = "up" ] || [ "$2" = "down" ]; then
-    systemctl --user restart qlipbod 2>/dev/null || true
-fi
+case "$2" in
+  up|down|dhcp4-change|dhcp6-change)
+    loginctl list-users --no-legend | while read -r uid user rest; do
+      [ -S "/run/user/$uid/bus" ] || continue
+      runuser -u "$user" -- env XDG_RUNTIME_DIR="/run/user/$uid" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        systemctl --user try-restart qlipbod.service
+    done
+    ;;
+esac
 ```
 
 (make it executable and owned by root). Without NetworkManager, a
@@ -55,8 +64,9 @@ fi
 
 ## Manual add-by-IP fallback (plan §9)
 
-If mDNS is blocked (client/AP isolation on a hotspot or guest network), discovery will
-show nothing even though TCP works. Pair and connect by explicit address instead:
+If multicast mDNS is blocked but direct TCP is allowed, discovery may show nothing.
+Pair and connect by explicit address instead. Client/AP isolation that also blocks
+direct TCP cannot be worked around by entering an IP address:
 
 ```bash
 qlipbod pair 192.168.1.20 --pin 2468

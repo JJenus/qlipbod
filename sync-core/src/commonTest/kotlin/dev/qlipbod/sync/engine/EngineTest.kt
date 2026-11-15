@@ -192,4 +192,65 @@ class EngineTest {
         assertEquals(1, a.sink.sent.size, "each device sent exactly its own clip: no loops")
         assertEquals(1, b.sink.sent.size)
     }
+
+    /** A device ID may break a concurrent tie, but must never outrank later copies (§7). */
+    @Test
+    fun `a later copy from a lower ordered device replaces the remote clip`() {
+        val a = rig("alpha")
+        val b = rig("beta")
+        link(a, b)
+
+        b.engine.onLocalClipChanged("first from beta")
+        a.engine.onLocalClipChanged("later from alpha")
+
+        assertEquals("later from alpha", a.engine.appliedWinner?.payload)
+        assertEquals("later from alpha", b.engine.appliedWinner?.payload)
+        assertEquals("later from alpha", b.listener.applied.lastOrNull()?.payload)
+    }
+
+    /** Observing a peer must advance logical time before the next local event (§7). */
+    @Test
+    fun `local sequence advances beyond the greatest received sequence`() {
+        val a = rig("alpha")
+        val b = rig("beta")
+        link(a, b)
+
+        a.engine.onPeerMessage(
+            peer = trustStore.find(b.identity.fingerprint)!!,
+            event = SyncEvent(origin = b.identity.deviceId, sequence = 100, payload = "remote"),
+        )
+        a.engine.onLocalClipChanged("local after remote")
+
+        assertTrue(a.sink.sent.single().sequence > 100)
+        assertEquals("local after remote", a.engine.appliedWinner?.payload)
+    }
+
+    @Test
+    fun `sensitive peer clips are rejected before history and clipboard changes`() {
+        val a = rig("alpha")
+        val b = rig("beta")
+        link(a, b)
+        a.engine.onPeerMessage(
+            trustStore.find(b.identity.fingerprint)!!,
+            SyncEvent(origin = b.identity.deviceId, sequence = 1, payload = "secret", sensitive = true),
+        )
+        assertEquals(0, a.engine.history.size())
+        assertEquals(emptyList(), a.listener.applied)
+        assertEquals(1, a.listener.rejected.size)
+    }
+
+    @Test
+    fun `nonpositive peer sequences are rejected before state changes`() {
+        val a = rig("alpha")
+        val b = rig("beta")
+        link(a, b)
+        listOf(0L, -1L, Long.MAX_VALUE).forEach { sequence ->
+            a.engine.onPeerMessage(
+                trustStore.find(b.identity.fingerprint)!!,
+                SyncEvent(origin = b.identity.deviceId, sequence = sequence, payload = "invalid"),
+            )
+        }
+        assertEquals(0, a.engine.history.size())
+        assertEquals(3, a.listener.rejected.size)
+    }
 }
