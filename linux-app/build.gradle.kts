@@ -1,13 +1,37 @@
 plugins {
     kotlin("jvm")
     application
+    jacoco
 }
 
+jacoco { toolVersion = "0.8.13" }
+
 kotlin { jvmToolchain(21) }
+
+tasks.test {
+    doFirst { systemProperty("qlipbod.test.classpath", sourceSets.test.get().runtimeClasspath.asPath) }
+}
 
 application {
     mainClass.set("dev.qlipbod.app.linux.cli.MainKt")
 }
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+    violationRules {
+        rule { limit { counter = "LINE"; minimum = "0.80".toBigDecimal() } }
+    }
+}
+
+tasks.check { dependsOn(tasks.jacocoTestCoverageVerification) }
 
 dependencies {
     implementation(project(":sync-core"))

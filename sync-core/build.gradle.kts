@@ -1,7 +1,10 @@
 plugins {
     kotlin("multiplatform")
     kotlin("plugin.serialization")
+    jacoco
 }
+
+jacoco { toolVersion = "0.8.13" }
 
 kotlin {
     jvm {}
@@ -32,3 +35,29 @@ kotlin {
         }
     }
 }
+
+val coverageReport = tasks.register<JacocoReport>("coverageReport") {
+    dependsOn("jvmTest", ":linux-app:test")
+    // The daemon/TLS integration suite lives in linux-app but executes sync-core.
+    executionData(layout.buildDirectory.file("jacoco/jvmTest.exec"),
+        project(":linux-app").layout.buildDirectory.file("jacoco/test.exec"))
+    classDirectories.setFrom(fileTree(layout.buildDirectory.dir("classes/kotlin/jvm/main")) {
+        exclude("**/*\$\$serializer.class")
+    })
+    sourceDirectories.setFrom(files("src/commonMain/kotlin", "src/jvmAndAndroidMain/kotlin", "src/jvmMain/kotlin"))
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+val coverageVerification = tasks.register<JacocoCoverageVerification>("coverageVerification") {
+    dependsOn(coverageReport)
+    executionData(coverageReport.map { it.executionData })
+    classDirectories.setFrom(coverageReport.map { it.classDirectories })
+    violationRules {
+        rule { limit { counter = "LINE"; minimum = "0.80".toBigDecimal() } }
+    }
+}
+
+tasks.named("check") { dependsOn(coverageVerification) }

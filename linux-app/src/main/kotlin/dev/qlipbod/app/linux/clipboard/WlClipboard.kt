@@ -6,20 +6,25 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /** wl-clipboard uses compositor data-control when available; it does not bypass Wayland policy (§8). */
-class WlClipboard : ClipboardAdapter {
+class WlClipboard internal constructor(
+    private val runCommand: (List<String>, String?) -> String? = { args, input -> ClipboardProcess.run(args, input) },
+    private val startWatch: () -> Process = {
+        ProcessBuilder("wl-paste", "--type", "text", "--watch", "sh", "-c",
+            "cat >/dev/null; printf '.'").redirectError(ProcessBuilder.Redirect.DISCARD).start()
+    },
+) : ClipboardAdapter {
     override fun read(): String? = runCatching {
-        ClipboardProcess.run(listOf("wl-paste", "--no-newline", "--type", "text"))
+        runCommand(listOf("wl-paste", "--no-newline", "--type", "text"), null)
     }.getOrNull()
 
     override fun write(text: String) {
-        ClipboardProcess.run(listOf("wl-copy", "--type", "text/plain;charset=utf-8"), text)
+        runCommand(listOf("wl-copy", "--type", "text/plain;charset=utf-8"), text)
     }
 
     override fun watch(onChange: () -> Unit): ClipboardWatch? = runCatching {
         // The fixed helper discards clip bytes and emits only a marker. Payloads never
         // enter command arguments, shell source, logs, or the notification stream.
-        val process = ProcessBuilder("wl-paste", "--type", "text", "--watch", "sh", "-c",
-            "cat >/dev/null; printf '.'").redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val process = startWatch()
         val running = AtomicBoolean(true)
         val worker = thread(name = "qlipbod-wayland-watch", isDaemon = true) {
             try {
@@ -28,7 +33,10 @@ class WlClipboard : ClipboardAdapter {
                 }
             } finally {
                 running.set(false)
-                if (process.isAlive) process.destroyForcibly()
+                if (process.isAlive) {
+                    process.descendants().forEach { it.destroyForcibly() }
+                    process.destroyForcibly()
+                }
             }
         }
         object : ClipboardWatch {

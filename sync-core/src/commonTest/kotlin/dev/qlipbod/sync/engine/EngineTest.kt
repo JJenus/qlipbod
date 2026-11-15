@@ -22,10 +22,37 @@ import kotlin.test.assertTrue
  * - monotonic per-device sequences (never wall clock)
  * - sensitive clips never leave the device
  * - loop prevention: origin tagging + from-network flag, no bouncing
- * - deterministic conflict resolution ordered by (origin, sequence); loser kept in history
+ * - deterministic conflict resolution ordered by (sequence, origin); loser kept in history
  * - untrusted peers rejected at the message layer
  */
 class EngineTest {
+
+    @Test
+    fun `restart retains the winning order even after its clip leaves rolling history`() {
+        val local = TestIdentity(DeviceId("local"))
+        val remote = TestIdentity(DeviceId("remote"))
+        val trust = TrustStore().apply { add(remote.fingerprint, "remote") }
+        val peer = trust.find(remote.fingerprint)!!
+        val history = ClipHistory(capacity = 2)
+        val versions = object : WinnerStorage {
+            var key: String? = null
+            override fun load() = key
+            override fun save(orderKey: String) { key = orderKey }
+        }
+        val first = SyncEngine(local, trust, InMemoryMonotonicClock(), history, EventSink {}, winnerStorage = versions)
+        first.onPeerMessage(peer, SyncEvent(origin = remote.deviceId, sequence = 100, payload = "winner"))
+        first.onPeerMessage(peer, SyncEvent(origin = remote.deviceId, sequence = 1, payload = "old one"))
+        first.onPeerMessage(peer, SyncEvent(origin = remote.deviceId, sequence = 2, payload = "old two"))
+        assertTrue(history.recent().none { it.sequence == 100L })
+
+        val listener = RecordingListener()
+        val sink = DeferredSink()
+        val restarted = SyncEngine(local, trust, InMemoryMonotonicClock(), history, sink, listener, versions)
+        restarted.onPeerMessage(peer, SyncEvent(origin = remote.deviceId, sequence = 50, payload = "stale after reboot"))
+        assertTrue(listener.applied.isEmpty(), "an evicted winner must not permit older events to apply")
+        restarted.onLocalClipChanged("new local")
+        assertTrue(sink.sent.single().sequence > 100)
+    }
 
     @Test
     fun `oversized local clips are not broadcast or retained`() {
@@ -266,5 +293,16 @@ class EngineTest {
         }
         assertEquals(0, a.engine.history.size())
         assertEquals(3, a.listener.rejected.size)
+    }
+
+    @Test
+    fun `a bound peer cannot send an event claiming another origin`() {
+        val a = rig("alpha")
+        val b = rig("beta")
+        link(a, b)
+        val peer = trustStore.find(b.identity.fingerprint)!!.copy(deviceId = b.identity.deviceId)
+        a.engine.onPeerMessage(peer, SyncEvent(origin = DeviceId("third-device"), sequence = 1, payload = "spoofed"))
+        assertEquals(0, a.engine.history.size())
+        assertEquals(1, a.listener.rejected.size)
     }
 }

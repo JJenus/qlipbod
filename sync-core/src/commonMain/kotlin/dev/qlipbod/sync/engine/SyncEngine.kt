@@ -28,15 +28,22 @@ class SyncEngine(
     val history: ClipHistory,
     private val eventSink: EventSink,
     private val listener: EngineListener? = null,
+    private val winnerStorage: WinnerStorage? = null,
 ) {
 
-    /** Restoring the winner also prevents older history from re-applying after restart (§7). */
-    var appliedWinner: SyncEvent? = history.recent().maxByOrNull { it.totalOrderKey() }
+    private val restoredWinner = history.recent().maxByOrNull { it.totalOrderKey() }
+    private val storedWinnerKey = winnerStorage?.load()
+    private var winnerKey = listOfNotNull(restoredWinner?.totalOrderKey(), storedWinnerKey).maxOrNull()
+
+    /** The payload may no longer be in rolling history; its durable order is still retained (§7). */
+    var appliedWinner: SyncEvent? = restoredWinner?.takeIf { it.totalOrderKey() == winnerKey }
         private set
 
     init {
-        history.recent().filter { it.sequence in 1 until Long.MAX_VALUE }.maxOfOrNull { it.sequence }
+        (history.recent().map { it.sequence } + listOfNotNull(storedWinnerKey?.take(20)?.toLongOrNull()))
+            .filter { it in 1 until Long.MAX_VALUE }.maxOrNull()
             ?.let(clock::observe)
+        winnerKey?.takeIf { it != storedWinnerKey }?.let { winnerStorage?.save(it) }
     }
 
     /**
@@ -51,8 +58,14 @@ class SyncEngine(
         if (sensitive) return   // sync policy: sensitive never leaves the device (§10.4)
 
         val event = SyncEvent(origin = identity.deviceId, sequence = clock.next(), payload = content)
+        try {
+            dev.qlipbod.sync.protocol.FrameCodec.encodeFrame(event)
+        } catch (_: IllegalArgumentException) {
+            listener?.onLocalRejected("clipboard exceeds the encoded frame size limit")
+            return
+        }
         history.record(event)
-        appliedWinner = maxByTotalOrder(event, appliedWinner)
+        if (winnerKey == null || event.totalOrderKey() > winnerKey!!) advanceWinner(event)
         listener?.onBroadcast(event)
         eventSink.send(event)
     }
@@ -73,12 +86,16 @@ class SyncEngine(
         if (history.contains(event.origin, event.sequence)) return // already known: dedupe
 
         history.record(event)
-        if (appliedWinner == null || event.totalOrderKey() > appliedWinner!!.totalOrderKey()) {
-            appliedWinner = event
+        if (winnerKey == null || event.totalOrderKey() > winnerKey!!) {
+            advanceWinner(event)
             listener?.onClipApplied(event)
         }
     }
 
-    private fun maxByTotalOrder(a: SyncEvent, b: SyncEvent?): SyncEvent =
-        if (b == null || a.totalOrderKey() > b.totalOrderKey()) a else b
+    private fun advanceWinner(event: SyncEvent) {
+        val key = event.totalOrderKey()
+        winnerStorage?.save(key)
+        winnerKey = key
+        appliedWinner = event
+    }
 }

@@ -5,6 +5,9 @@ The `linux-app` module is a JVM application (Gradle `application` plugin). The C
 ```
 qlipbod start [--port N] [--pairing-port N] [--poll-ms N] [--data-dir DIR] [--connect HOST[:PORT]]
 qlipbod pair <HOST> [--pin PIN] [--pairing-port N] [--data-dir DIR]
+qlipbod pair --listen [--pin PIN] [--pairing-port N] [--data-dir DIR]
+qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
+qlipbod unpair <FINGERPRINT> [--data-dir DIR]
 qlipbod help
 ```
 
@@ -25,19 +28,34 @@ install -d -m 700 ~/.local/share/qlipbod
 
 ## systemd --user service
 
-The daemon should run per-user (it reads your X11 clipboard — never run it as root).
+The daemon should run per-user (it touches your desktop clipboard — never run it as root).
+Install JDK 21 and `xclip` for X11. Native XFixes notifications need the system X11
+and Xfixes runtime libraries (normally present on an X11 desktop). Wayland needs
+`wl-clipboard` and compositor support for its data-control protocol; it is not a
+universal GNOME/KDE background clipboard permission. Run `doctor` first.
 
 ```bash
 mkdir -p ~/.config/systemd/user
 cp linux-app/packaging/qlipbod.service ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user import-environment DISPLAY XAUTHORITY
+systemctl --user import-environment DISPLAY XAUTHORITY WAYLAND_DISPLAY XDG_RUNTIME_DIR
 systemctl --user enable --now qlipbod
 systemctl --user status qlipbod
 ```
 
 If you installed the distribution somewhere other than `/opt/qlipbod`, fix `ExecStart`
 in `~/.config/systemd/user/qlipbod.service`.
+
+The unit creates a private runtime directory for JNA/JVM temporary files. It does not
+use `PrivateTmp=true`, because that can hide `/tmp/.X11-unix`. Packaging has been
+assembled and CLI-smoke-tested, but a clean-machine service installation is still a
+release validation task. The launcher is named `linux-app`, not `qlipbod`, unless you
+create an alias or wrapper.
+
+Pair before starting the service: run `pair --listen` on one device and `pair HOST`
+on the other. Stop the service before pairing/unpairing, then restart it. The daemon
+does not leave a pairing port open. Prefer a terminal PIN prompt over `--pin`, which
+is visible in process arguments and shell history.
 
 ### Restarting discovery on network changes
 
@@ -69,7 +87,7 @@ Pair and connect by explicit address instead. Client/AP isolation that also bloc
 direct TCP cannot be worked around by entering an IP address:
 
 ```bash
-qlipbod pair 192.168.1.20 --pin 2468
+qlipbod pair 192.168.1.20
 qlipbod start --connect 192.168.1.20
 ```
 

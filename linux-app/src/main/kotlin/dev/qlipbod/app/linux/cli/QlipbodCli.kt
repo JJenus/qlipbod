@@ -13,12 +13,13 @@ import dev.qlipbod.sync.pairing.PairingTransport
 import dev.qlipbod.sync.storage.FileIdentityStorage
 import dev.qlipbod.sync.storage.JsonHistoryStorage
 import dev.qlipbod.sync.storage.JsonTrustStorage
-import dev.qlipbod.sync.trust.TrustStore
-import java.io.File
-import java.net.ServerSocket
+import dev.qlipbod.sync.storage.JsonWinnerStorage
 import dev.qlipbod.sync.storage.SecureFiles
 import dev.qlipbod.sync.storage.StateDirectoryLock
+import dev.qlipbod.sync.trust.TrustStore
 import dev.qlipbod.sync.trust.TrustedPeer
+import java.io.File
+import java.net.ServerSocket
 
 /**
  * The platform halves the CLI cannot mock on its own: the clipboard and discovery
@@ -64,23 +65,25 @@ object QlipbodCli {
         platform: QlipbodPlatform,
         out: (String) -> Unit = ::println,
         readPin: () -> String? = defaultPinPrompt,
-    ): Int = try { when (val command = parseCli(args)) {
-        is CliCommand.Help -> {
-            out(CliUsage)
-            EXIT_OK
-        }
+    ): Int = try {
+        when (val command = parseCli(args)) {
+            is CliCommand.Help -> {
+                out(CliUsage)
+                EXIT_OK
+            }
 
-        is CliCommand.Error -> {
-            out("qlipbod: ${command.message}")
-            out(CliUsage)
-            EXIT_FAILURE
-        }
+            is CliCommand.Error -> {
+                out("qlipbod: ${command.message}")
+                out(CliUsage)
+                EXIT_FAILURE
+            }
 
-        is CliCommand.Start -> runStart(command, platform, out)
-        is CliCommand.Pair -> runPair(command, out, readPin)
-        is CliCommand.PairListen -> runListen(command, out)
-        is CliCommand.Control -> runControl(command, platform, out)
-    } } catch (error: Exception) {
+            is CliCommand.Start -> runStart(command, platform, out)
+            is CliCommand.Pair -> runPair(command, out, readPin)
+            is CliCommand.PairListen -> runListen(command, out)
+            is CliCommand.Control -> runControl(command, platform, out)
+        }
+    } catch (error: Exception) {
         out("qlipbod: ${error.message ?: "operation failed"}")
         EXIT_FAILURE
     }
@@ -96,29 +99,34 @@ object QlipbodCli {
     ): DaemonRuntime {
         val lock = StateDirectoryLock.acquire(command.dataDir)
         try {
-        val state = QlipbodState.at(command.dataDir)
-        val daemon = SyncDaemon(
-            identity = state.identity,
-            trustStore = state.trust,
-            clock = SystemMonotonicClock(File(command.dataDir, "sequence")),
-            history = state.history,
-            clipboard = platform.newClipboard(),
-            isPaused = { File(command.dataDir, "paused").exists() },
-        )
-        return DaemonRuntime(
-            daemon = daemon,
-            discovery = platform.newDiscovery(),
-            port = command.syncPort,
-            pollIntervalMs = command.pollIntervalMs,
-            initialDials = command.connect?.let { listOf(DaemonRuntime.HostPort(it.host, it.port)) } ?: emptyList(),
-            onStatus = { status -> out("qlipbod: ${status.describe()}") },
-            onDialFailure = { address, error ->
-                out("qlipbod: could not connect ${address.host}:${address.port} (${error.message}); " +
-                    "will retry while the device remains paired.")
-            },
-            onClose = { lock.close() },
-            onClipboardMode = { native -> out("qlipbod: clipboard mode: ${if (native) "native events" else "polling fallback"}") },
-        )
+            val state = QlipbodState.at(command.dataDir)
+            val daemon = SyncDaemon(
+                identity = state.identity,
+                trustStore = state.trust,
+                clock = SystemMonotonicClock(File(command.dataDir, "sequence")),
+                history = state.history,
+                clipboard = platform.newClipboard(),
+                isPaused = { File(command.dataDir, "paused").exists() },
+                policyToken = { runCatching { File(command.dataDir, "sync-policy").readText().take(128) }.getOrDefault("") },
+                onNotice = { out("qlipbod: $it") },
+                winnerStorage = JsonWinnerStorage(File(command.dataDir, "winner.json")),
+            )
+            return DaemonRuntime(
+                daemon = daemon,
+                discovery = platform.newDiscovery(),
+                port = command.syncPort,
+                pollIntervalMs = command.pollIntervalMs,
+                initialDials = command.connect?.let { listOf(DaemonRuntime.HostPort(it.host, it.port)) } ?: emptyList(),
+                onStatus = { status -> out("qlipbod: ${status.describe()}") },
+                onDialFailure = { address, error ->
+                    out("qlipbod: could not connect ${address.host}:${address.port} (${error.message}); " +
+                        "will retry while the device remains paired.")
+                },
+                onClose = { lock.close() },
+                onClipboardMode = { native ->
+                    out("qlipbod: clipboard mode: ${if (native) "native events" else "polling fallback"}")
+                },
+            )
         } catch (error: Exception) {
             lock.close()
             throw error
@@ -138,11 +146,11 @@ object QlipbodCli {
         }
         Runtime.getRuntime().addShutdownHook(shutdown)
         try {
-        runtime.start()
-        out("qlipbod: listening for sync on 0.0.0.0:${runtime.boundPort} as " +
-            "${runtime.daemon.identity.deviceId.value} (${runtime.daemon.identity.fingerprint.hex})")
-        runtime.awaitTermination()
-        return EXIT_OK
+            runtime.start()
+            out("qlipbod: listening for sync on 0.0.0.0:${runtime.boundPort} as " +
+                "${safeLabel(runtime.daemon.identity.deviceId.value)} (${runtime.daemon.identity.fingerprint.hex})")
+            runtime.awaitTermination()
+            return EXIT_OK
         } finally {
             runtime.close()
             platform.close()
@@ -157,17 +165,17 @@ object QlipbodCli {
             return EXIT_FAILURE
         }
         return StateDirectoryLock.acquire(command.dataDir).use {
-        val state = QlipbodState.at(command.dataDir)
-        try {
-            val peer = PairingTransport.initiator(command.host, command.pairingPort, state.identity, pin)
-            state.trust.add(TrustedPeer(peer.fingerprint, peer.deviceId.value, System.currentTimeMillis(), peer.deviceId))
-            out("qlipbod: paired with ${peer.deviceId.value} (${peer.fingerprint.hex}). " +
-                "The fingerprint is pinned in the trust store; start the daemon to sync.")
-            EXIT_OK
-        } catch (e: PairingFailedException) {
-            out("qlipbod: pairing with ${command.host}:${command.pairingPort} failed: ${e.message}")
-            EXIT_FAILURE
-        }
+            val state = QlipbodState.at(command.dataDir)
+            try {
+                val peer = PairingTransport.initiator(command.host, command.pairingPort, state.identity, pin)
+                state.trust.add(TrustedPeer(peer.fingerprint, peer.deviceId.value, System.currentTimeMillis(), peer.deviceId))
+                out("qlipbod: paired with ${safeLabel(peer.deviceId.value)} (${peer.fingerprint.hex}). " +
+                    "The fingerprint is pinned in the trust store; start the daemon to sync.")
+                EXIT_OK
+            } catch (e: PairingFailedException) {
+                out("qlipbod: pairing with ${command.host}:${command.pairingPort} failed: ${e.message}")
+                EXIT_FAILURE
+            }
         }
     }
 
@@ -194,8 +202,16 @@ object QlipbodCli {
     private fun runControl(command: CliCommand.Control, platform: QlipbodPlatform, out: (String) -> Unit): Int {
         val paused = File(command.dataDir, "paused")
         when (command.action) {
-            "pause" -> { SecureFiles.write(paused, "paused\n"); out("qlipbod: sync paused") }
-            "resume" -> { java.nio.file.Files.deleteIfExists(paused.toPath()); out("qlipbod: sync resumed") }
+            "pause" -> {
+                SecureFiles.write(paused, "paused\n")
+                SecureFiles.write(File(command.dataDir, "sync-policy"), java.util.UUID.randomUUID().toString())
+                out("qlipbod: sync paused")
+            }
+            "resume" -> {
+                SecureFiles.write(File(command.dataDir, "sync-policy"), java.util.UUID.randomUUID().toString())
+                java.nio.file.Files.deleteIfExists(paused.toPath())
+                out("qlipbod: sync resumed; clipboard baseline will be reset before sending new copies")
+            }
             "status" -> {
                 val identity = FileIdentityStorage(command.dataDir).load()
                 out("qlipbod: ${if (paused.exists()) "paused" else "enabled"}; persisted state only (not live connection health)")

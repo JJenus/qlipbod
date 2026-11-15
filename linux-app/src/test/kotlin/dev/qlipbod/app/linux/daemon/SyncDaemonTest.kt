@@ -41,6 +41,27 @@ class SyncDaemonTest {
     }
 
     @Test
+    fun `policy generation catches pause and resume between clipboard polls`() {
+        var policy = "first"
+        val clipboard = FakeClipboard("boot")
+        val daemon = dev.qlipbod.sync.daemon.SyncDaemon(
+            identity = TestIdentity("alpha"), trustStore = trustFor("alpha"),
+            clock = dev.qlipbod.sync.engine.InMemoryMonotonicClock(),
+            history = dev.qlipbod.sync.history.ClipHistory(), clipboard = clipboard,
+            recordDiagnostics = true, policyToken = { policy },
+        )
+        try {
+            // Both control commands completed before the next native notification/poll.
+            clipboard.value = "paused secret"
+            policy = "resumed generation"
+            assertFalse(daemon.poll())
+            assertTrue(daemon.broadcastLog.isEmpty())
+            clipboard.value = "safe new copy"
+            assertTrue(daemon.poll())
+        } finally { daemon.close() }
+    }
+
+    @Test
     fun `poll broadcasts a new user copy exactly once`() {
         val clipboard = FakeClipboard()
         val daemon = newTestDaemon("alpha", clipboard, trustFor("alpha"))

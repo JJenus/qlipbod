@@ -69,4 +69,14 @@ class HandshakeTest {
         val hello = HandshakeProtocol.decodeHello(helloBody(laptop)).copy(protocolVersion = 999)
         assertFailsWith<HandshakeException> { HandshakeProtocol.resolvePeer(hello, trust(laptop to "laptop")) }
     }
+
+    @Test
+    fun `paired device ID binding cannot be changed by a new hello`() {
+        val phone = TestIdentity(DeviceId("phone"))
+        val store = TrustStore().apply {
+            add(TrustedPeer(phone.fingerprint, "phone label", 0, phone.deviceId))
+        }
+        val hello = HandshakeProtocol.decodeHello(helloBody(phone)).copy(deviceId = DeviceId("another-device"))
+        assertFailsWith<HandshakeException> { HandshakeProtocol.resolvePeer(hello, store) }
+    }
 }

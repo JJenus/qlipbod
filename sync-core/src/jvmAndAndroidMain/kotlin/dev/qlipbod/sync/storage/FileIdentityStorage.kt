@@ -59,7 +59,16 @@ class FileIdentityStorage(private val dir: File) {
 
     /** [load], or generate a fresh identity and persist it. */
     fun loadOrCreate(): GeneratedIdentity {
-        load()?.let { return it }
+        load()?.let { identity ->
+            SecureFiles.directory(dir)
+            listOf(deviceIdFile, keyFile, certFile).forEach { file ->
+                if (java.nio.file.Files.getFileStore(file.toPath()).supportsFileAttributeView("posix")) {
+                    java.nio.file.Files.setPosixFilePermissions(file.toPath(),
+                        java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"))
+                }
+            }
+            return identity
+        }
         check(listOf(deviceIdFile, keyFile, certFile).none { it.exists() }) {
             "stored identity is incomplete or corrupt; restore a backup or explicitly reset the data directory"
         }

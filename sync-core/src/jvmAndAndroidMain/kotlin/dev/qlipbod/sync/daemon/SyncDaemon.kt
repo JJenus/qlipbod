@@ -44,6 +44,9 @@ class SyncDaemon(
     private val clipboard: ClipboardAdapter,
     private val recordDiagnostics: Boolean = false,
     private val isPaused: () -> Boolean = { false },
+    private val policyToken: () -> String = { "" },
+    private val onNotice: (String) -> Unit = {},
+    winnerStorage: dev.qlipbod.sync.engine.WinnerStorage? = null,
 ) : AutoCloseable {
 
     private val connections = LinkedHashMap<String, PeerConnection>()
@@ -54,6 +57,7 @@ class SyncDaemon(
         trustStore = trustStore,
         clock = clock,
         history = history,
+        winnerStorage = winnerStorage,
         eventSink = EventSink { event ->
             connections.values.filter { it.isOpen }.forEach { connection ->
                 runCatching { connection.send(event) }.onFailure { connection.close() }
@@ -65,7 +69,10 @@ class SyncDaemon(
                 runCatching {
                     clipboard.write(event.payload)
                     lastSeen = event.payload
-                }.onFailure { lastWritten = null }
+                }.onFailure {
+                    lastWritten = null
+                    onNotice("clipboard write failed; clip was not applied")
+                }
             }
 
             override fun onBroadcast(event: SyncEvent) {
@@ -79,6 +86,8 @@ class SyncDaemon(
                 rejectedLog += peer to reason
                 while (rejectedLog.size > 50) rejectedLog.removeAt(0)
             }
+
+            override fun onLocalRejected(reason: String) = onNotice(reason)
         },
     )
 
@@ -96,6 +105,8 @@ class SyncDaemon(
     private var lastWritten: String? = null
 
     private var closed = false
+    private var observedPause = isPaused()
+    private var observedPolicy = policyToken()
 
     init {
         // Do not re-sync whatever is in the clipboard when the daemon starts.
@@ -109,14 +120,29 @@ class SyncDaemon(
      */
     @Synchronized
     fun poll(): Boolean {
-        if (closed || isPaused()) return false
+        if (closed || refreshPolicy() || observedPause) return false
         val value = readClipboard() ?: return false
         if (value == lastSeen) return false
         val echoOfOurOwnWrite = value == lastWritten
         lastWritten = null // suppress one accounted-for echo, never all future copies of this text
         lastSeen = value
         if (echoOfOurOwnWrite) return false // the OS echoed our own apply; never rebroadcast (§9)
-        engine.onLocalClipChanged(value)
+        try { engine.onLocalClipChanged(value) }
+        catch (_: Exception) { onNotice("local clipboard processing failed; check state directory access"); return false }
+        return true
+    }
+
+    /** Resume establishes a new baseline; never send a secret copied during the pause (§9/§10). */
+    @Synchronized
+    fun refreshPolicy(): Boolean {
+        if (closed) return false
+        val paused = isPaused()
+        val token = policyToken()
+        if (paused == observedPause && token == observedPolicy) return false
+        observedPause = paused
+        observedPolicy = token
+        lastSeen = readClipboard()
+        lastWritten = null
         return true
     }
 
@@ -136,7 +162,11 @@ class SyncDaemon(
 
     @Synchronized
     private fun receive(peer: TrustedPeer, event: SyncEvent) {
-        if (!closed && !isPaused()) engine.onPeerMessage(peer, event)
+        refreshPolicy()
+        if (!closed && !observedPause) {
+            try { engine.onPeerMessage(peer, event) }
+            catch (_: Exception) { onNotice("incoming clipboard processing failed; check state directory access") }
+        }
     }
 
     fun watchClipboard(): ClipboardWatch? = clipboard.watch { poll() }

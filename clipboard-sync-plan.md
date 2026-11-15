@@ -72,8 +72,9 @@ Discovery tells you a device *exists* on the network. It says nothing about whet
 **Trust must be network-independent.** Never bind "trusted" to an IP address, MAC, or the network the pairing happened on — a phone's IP on the home router, on its own hotspot, and on a laptop-hosted hotspot are three different addresses on three different subnets, none of them stable. What's stable is a cryptographic identity:
 
 1. Each device generates (or already has) a long-lived keypair.
-2. During the PIN/QR pairing step, the two devices exchange public keys / certificate fingerprints, authenticated by the shared PIN (or QR-encoded secret) so a third party on the network can't inject their own key during the exchange.
+2. During the PIN/QR pairing step, the two devices exchange public keys / certificate fingerprints. Protocol v2 runs BouncyCastle's NIST-3072 J-PAKE with mandatory round-3 key confirmation, then HKDF-SHA256 with the ordered PAKE transcript as salt and `qlipbod-pair-v2` as context. Identity MACs use this fresh key, never the short PIN itself (which would permit passive offline guessing). Each side validates the certificate/fingerprint match. `pair --listen` is an explicit one-attempt consent window, not an always-open background pairing endpoint.
 3. Each device stores the peer's fingerprint plus a human label ("Keres' Pixel", "Keres' ThinkPad") in a local trust store.
+   New v2 entries also bind the peer's device ID, so a pinned peer cannot claim another origin. Legacy fingerprint-only entries can still authenticate with TLS but should be re-paired to establish this metadata binding.
 4. From then on, "is this peer trusted" is answered purely by "does the certificate it presents during the TLS handshake match a stored fingerprint" — independent of network, IP, or hostname.
 
 **Never auto-prompt for an unknown device.** An unpaired device that's discovered just appears as "unpaired" in the UI; the PIN/QR flow only starts when the user explicitly initiates pairing with it. Auto-prompting on discovery would be a social-engineering vector on shared networks.
@@ -126,6 +127,7 @@ Every clip event carries:
 - **Plan**: build against X11 first (still the common case), detect Wayland at runtime, treat wlroots compositors as full support, and fall back to manual/foreground-triggered sync on GNOME/KDE Wayland until/unless a better hook is available.
 - **Two clipboard buffers**: X11 has `PRIMARY` (select-to-copy) and `CLIPBOARD` (explicit copy) as separate buffers. Sync `CLIPBOARD` only by default, or every text selection while reading will get synced.
 - **Daemon**: ship as a systemd `--user` service so it starts on login and survives restarts.
+- **Implemented Linux adapters (v2)**: X11 uses native XFixes selection notifications through JNA and bounded `xclip` subprocess I/O; fallback polling is used only when a watch is unavailable/inactive. Wayland explicitly selects `wl-paste`/`wl-copy`, with `wl-paste --watch` where compositor policy supports it. No silent Xwayland fallback. Real Wayland/compositor validation remains outstanding.
 
 ### Android
 
@@ -136,6 +138,7 @@ Every clip event carries:
   - *Shizuku* — one-time ADB-level privilege grant (no full root); more reliable event coverage than Accessibility, but requires a one-time adb/wireless-debugging setup from the user.
   - *Root* — most reliable, least realistic for a general-audience tool.
 - Requires a **foreground service** with a persistent notification — Android won't allow a clipboard-watching process to run invisibly in the background.
+- A foreground service alone does **not** grant clipboard read access. Accessibility permission is not a general clipboard-access exemption either. Prove focused-app/share-sheet workflows and any optional privileged integration on real devices before promising seamless background sync.
 - Requires walking the user through a **battery-optimization exemption**; OEM skins (MIUI, EMUI, etc.) layer their own autostart/battery kill-lists on top of stock Android and routinely break background services silently — budget real onboarding UX here, it matters more than any sync code.
 - **Network binding**: Android may keep mobile data as the "default" network for app traffic even while Wi-Fi is connected, if that Wi-Fi network has no validated internet access — which is exactly what a Linux-hosted or phone-hosted hotspot looks like to Android. Fix: request the Wi-Fi transport explicitly via `ConnectivityManager.requestNetwork()` with a `NetworkRequest` specifying `TRANSPORT_WIFI`, then call `Network.bindSocket()` on the sync connection so it always routes over Wi-Fi regardless of whether mobile data is on.
 
@@ -187,3 +190,14 @@ Every clip event carries:
 - Exact size cap for image/rich-content payloads.
 - Whether GNOME/KDE Wayland gets a real background hook eventually, or stays on manual/foreground-triggered sync indefinitely.
 - Whether to build the Linux daemon and Android sync engine in matching languages/frameworks for easier shared protocol maintenance, or accept divergent implementations of the same spec.
+
+## 13. v2 runtime and persistence decisions
+
+- Kotlin/JVM 21 owns Linux runtime transitions under one daemon monitor; the common engine remains thread-confined. Socket reader and clipboard notification threads must enter that ownership boundary. No correctness claim relies on "single writer per source" protecting shared mutable state.
+- One live session per fingerprint, deterministic preferred dial direction, at most 32 reconnect targets/four concurrent dials, exponential backoff with jitter, and explicit device-lost cancellation. Manual-IP targets also retry. Discovery callbacks never wait on network I/O.
+- Four handshake workers and eight queued accepted sockets; excess sockets are closed. Connect timeout 5 seconds, total sync-handshake deadline 10 seconds, total pairing exchange deadline 60 seconds, per-peer output queue 16 frames and write deadline 5 seconds.
+- All frames use the existing four-byte big-endian framing and 1 MB encoded cap; local over-limit clips are rejected before history/storage. The buffered handshake stream is handed to the event decoder, avoiding loss of read-ahead bytes.
+- The state directory has an exclusive process lock for daemon/pairing/trust mutations. JSON/clock/identity file replacements are atomic and files are owner-only on POSIX. Corrupt identities or clock counters fail explicitly. JSON corruption still loads empty and is a documented recovery limitation.
+- `winner.json` atomically persists only the winning `(sequence, origin)` ordering key, independently of the rolling clip history. Eviction must not forget conflict order across a restart. Corrupt winner metadata fails explicitly; it never silently resets ordering. The clock also seeds from this metadata when necessary.
+- Pause blocks local sends and remote clipboard applies. Resume resets the clipboard baseline so content copied while paused is never sent on the first poll. A policy-generation token catches rapid pause/resume changes between clipboard events.
+- Retain 50 plaintext local history entries; no encryption-at-rest claim. Production retains no payload-bearing broadcast log. Payload-bearing diagnostics exist only behind an explicit test option and are bounded.

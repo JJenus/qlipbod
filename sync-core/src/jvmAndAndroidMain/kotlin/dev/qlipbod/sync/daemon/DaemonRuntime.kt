@@ -102,6 +102,7 @@ class DaemonRuntime(
 
     private fun pollLoop() {
         while (!closed) {
+            daemon.refreshPolicy()
             if (clipboardWatch?.active != true) runCatching { daemon.poll() }
             try {
                 Thread.sleep(pollIntervalMs)

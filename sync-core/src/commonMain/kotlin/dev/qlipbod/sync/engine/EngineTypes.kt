@@ -34,6 +34,8 @@ fun interface EventSink {
 
 /** Callbacks a host (daemon/UI) implements to observe engine decisions. */
 interface EngineListener {
+    /** Metadata-only notice: rejected local clipboard content must never be included (§9). */
+    fun onLocalRejected(reason: String) {}
     /** A network clip should be written to the local clipboard. */
     fun onClipApplied(event: SyncEvent) {}
 

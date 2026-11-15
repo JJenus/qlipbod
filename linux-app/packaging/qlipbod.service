@@ -22,6 +22,10 @@ ExecStart=/opt/qlipbod/linux-app/bin/linux-app start --data-dir %h/.local/share/
 Restart=on-failure
 RestartSec=2
 UMask=0077
+RuntimeDirectory=qlipbod
+RuntimeDirectoryMode=0700
+# JNA extracts its native bridge here; ProtectSystem=strict keeps shared /tmp read-only.
+Environment="JAVA_OPTS=-Djava.io.tmpdir=%t/qlipbod -Djna.tmpdir=%t/qlipbod"
 
 # Hardening: the daemon needs only network + its state dir.
 NoNewPrivileges=true

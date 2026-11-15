@@ -13,7 +13,7 @@ import java.util.Date
 /**
  * Real device identity for the JVM: RSA-2048 keypair with a self-signed X.509 certificate.
  * The fingerprint (SHA-256 of the DER bytes) is the trust anchor stored at pairing time;
- * the certificate itself rides the future mTLS handshake.
+ * the certificate itself rides the pinned mTLS handshake (plan §4/§6).
  */
 class GeneratedIdentity internal constructor(
     override val deviceId: DeviceId,

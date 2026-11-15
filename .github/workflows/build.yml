@@ -21,7 +21,7 @@ jobs:
       - name: Install X11 integration test prerequisites
         run: sudo apt-get update && sudo apt-get install -y xvfb xclip
       - name: Build, test, and assemble distribution
-        run: xvfb-run -a ./gradlew build :linux-app:installDist --no-daemon --console=plain
+        run: xvfb-run -a ./gradlew build :linux-app:installDist :sync-core:coverageReport :linux-app:jacocoTestReport --no-daemon --console=plain
       - name: Smoke-test installed CLI
         run: linux-app/build/install/linux-app/bin/linux-app help
       - uses: actions/upload-artifact@v4
@@ -31,3 +31,5 @@ jobs:
           path: |
             sync-core/build/test-results/
             linux-app/build/test-results/
+            sync-core/build/reports/jacoco/
+            linux-app/build/reports/jacoco/

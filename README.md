@@ -1,180 +1,149 @@
 # Qlipbod — LAN Clipboard Sync
 
-Private clipboard sharing between a Linux desktop and an Android phone over the local
-network. Pair once with a PIN, then trust is pinned by device fingerprint — never by IP
-or MAC — and text clips flow end to end. Designed in [`clipboard-sync-plan.md`](clipboard-sync-plan.md);
-this repo is the implementation of **v1 (text-only sync)**.
+Text clipboard sharing over a local network. The Linux JVM application is implemented;
+the Android application is **not built yet**. Design authority: [`clipboard-sync-plan.md`](clipboard-sync-plan.md).
 
 ## Status
 
-**Current verification:** the source contains 78 core and 38 Linux test declarations.
-The green results below are historical, before the unfinished shared-source migration.
-Three new regression tests cover device-order bias, logical-clock advancement, and
-clipboard echo expiry; they have not been compiled or executed. Offline validation is
-blocked because this environment has no complete Gradle distribution or dependency cache.
-Do not treat the historical results as current build or security guarantees.
-
-| Phase | State |
+| Area | State |
 | --- | --- |
-| Toolchain & scaffold | ✅ Gradle 9.7.1 wrapper + Kotlin Multiplatform build |
-| `sync-core` commonMain (JVM target) | ✅ implemented |
-| `sync-core` jvmMain (identity, JSON stores, TCP transport) | ✅ implemented |
-| Core tests (`:sync-core:jvmTest`) | ✅ **76 / 76 green** (TDD red → green) |
-| `linux-app` daemon clipboard plane | ✅ `SyncDaemon` + `ClipboardAdapter` (`xclip`), 4 / 4 green (2 `xclip` tests environment-gated) |
-| `linux-app` transport wiring | ✅ fingerprint-verified handshake — mutual cert exchange resolves the peer from the trust store; unpaired devices refused before any clip flows — 3 / 3 green |
-| Pairing transport (TCP, PIN) | ✅ `PairingExchange` driver + framed `PairingTransport` (initiator/responder) pair over loopback TCP and seed the trust stores; full pair → trust → sync flow green — 3 new tests |
-| Discovery (mDNS/DNS-SD `_clipsync._tcp`) | ✅ `ClipboardService` + `DiscoveryService` contract, JmDNS adapter (advertise/browse, TXT label + fingerprint), `classifyDiscovery` badge logic, and plan §5 `AutoConnect` — 5 classifier tests + gated mDNS round trip + 3 flow tests |
-| CLI + `systemd --user` packaging | ✅ `qlipbod start|pair|help` (plan §8) through `DaemonRuntime` with `--connect` manual add-by-IP (§9); persistent identity/trust/history in the data dir; systemd `--user` unit + NetworkManager restart hook docs — 24 new tests |
-| `android-app` shell | ⬜ documented future module, not yet materialized |
+| Shared Kotlin engine | Implemented; JVM target registered, shared JVM/Android source set wired |
+| Secure sync transport | Protocol **v2**, pinned mutual TLS; no plaintext fallback |
+| Pairing | BouncyCastle NIST-3072 J-PAKE, mandatory key confirmation, HKDF-derived identity MAC key |
+| Ordering | Lamport `(sequence, device ID)`; counter persisted independently of history |
+| Linux X11 | CLIPBOARD only; native XFixes notifications, bounded `xclip` subprocess I/O |
+| Linux Wayland | `wl-clipboard`, event-driven where compositor data-control permits; not real-device verified |
+| Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
+| CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary, doctor, systemd user unit |
+| Tests | **97 core + 58 Linux**; latest run: no failures, one multicast-gated core skip |
+| Android app | Not implemented; clipboard-access feasibility must be proven on real devices |
 
-## Quick start
+**Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
+peers together. Existing certificates/fingerprint pins survive; new pairings also bind
+the peer's device ID. Re-pair legacy entries to establish that binding. A public
+certificate is not an identity proof: TLS must prove possession of its private key.
+
+## Build and run
+
+Requires **JDK 21**. The wrapper pins Gradle 9.7.1 and its SHA-256 checksum; Kotlin is
+2.4.20. The first build downloads Gradle/dependencies. `--offline` avoids dependency
+resolution downloads only once the wrapper distribution and dependencies are cached.
 
 ```bash
-./gradlew :sync-core:jvmTest     # run the core suite
-./gradlew :linux-app:test        # run the daemon suite
-./gradlew build                  # assemble + test everything
+./gradlew :sync-core:jvmTest :linux-app:test
+./gradlew build :linux-app:installDist
+./gradlew :sync-core:coverageReport :linux-app:jacocoTestReport
+linux-app/build/install/linux-app/bin/linux-app help
+linux-app/build/install/linux-app/bin/linux-app doctor
 ```
 
-## Repository layout
+There is no installed `qlipbod` alias by default; examples below use that name for
+the distribution launcher. See [`linux-app/packaging/README.md`](linux-app/packaging/README.md)
+for installation and service configuration.
 
+### Pair, then sync
+
+Stop the daemon on both devices before changing trust. Each data directory has an
+exclusive owner lock; two processes must not allocate sequences or overwrite trust
+from the same state concurrently.
+
+```bash
+# Device A: explicit consent, one attempt, wait at most 120 seconds for a connection.
+# Prints a fresh six-digit PIN. Only the user-initiated listener prints this secret.
+qlipbod pair --listen
+
+# Device B: enter A's PIN at the terminal prompt.
+qlipbod pair 192.168.1.20
+
+# Start both devices after successful pairing.
+qlipbod start
+# If multicast discovery is blocked but direct TCP is allowed:
+qlipbod start --connect 192.168.1.20
 ```
-clipboard-sync-plan.md      # authoritative design doc (trust, protocol, conflict, edge cases)
-settings.gradle.kts         # includes :sync-core, :linux-app; future :android-app
-sync-core/                  # KMP module — protocol, trust, history, pairing, discovery, engine
-  src/commonMain/           # code shared by Linux and Android
-  src/commonTest/           # multiplatform tests (the behavior contract)
-  src/jvmMain/              # JVM-only implementations (crypto identity, JSON, TCP, JmDNS mDNS)
-  src/jvmTest/              # JVM integration tests
-linux-app/                  # JVM application — daemon wiring, clipboard, transport, CLI
-  src/main/kotlin/dev/qlipbod/app/linux/
-    clipboard/              # ClipboardAdapter + XClipClipboard (X11 CLIPBOARD via xclip)
-    cli/                    # qlipbod CLI: parser, QlipbodCli handlers, QlipbodState, Main
-    daemon/                 # SyncDaemon + DaemonRuntime: engine ⇄ clipboard ⇄ connections
-    discovery/              # AutoConnect: plan §5 auto-connect over the verified handshake
-    transport/              # PeerConnection: dial/accept over sync-core TcpMessageChannel
-  src/test/kotlin/          # daemon contract + loopback stream tests + env-gated xclip round trips
-  packaging/                # systemd --user unit + install/network-change README
+
+`--pin PIN` is useful for tests but exposes the PIN through process arguments/shell
+history. Prefer the interactive prompt or generated listener PIN. Pairing port 4344
+is opened only by `pair --listen`; sync uses port 4343.
+
+### Controls
+
+```bash
+qlipbod devices
+qlipbod status                 # persisted state summary, NOT live connection health
+qlipbod doctor                 # local prerequisites/limitations, no network probes
+qlipbod pause                  # blocks outgoing sync and incoming clipboard writes
+qlipbod resume                 # resets baseline; paused clipboard content is not sent
+qlipbod unpair FULL_FINGERPRINT # stop daemon first, then restart it
 ```
 
-### Module plan
+All commands accept `--data-dir DIR`. Default: `~/.local/share/qlipbod`.
 
-- `sync-core` — all protocol, trust, history, pairing, and engine logic. Written once,
-  runs identically on both platforms.
-- `linux-app` — the Linux daemon: clipboard hook, daemon wiring, TCP dial/accept with the
-  fingerprint-verified handshake, PIN pairing over TCP, and mDNS discovery with plan §5
-  auto-connect; the `qlipbod` CLI (`start`/`pair`/`help`) is packaged as a `systemd --user`
-  service with a NetworkManager dispatcher hook for network changes.
-- `android-app` — thin platform shell (clipboard service, PIN/QR UX), designed to slot
-  in alongside `sync-core` without restructuring.
+## Privacy and reliability boundaries
 
-## What's implemented (v1)
+- LAN traffic is encrypted and mutually authenticated using the paired leaf fingerprint.
+  Discovery labels, addresses, and advertised fingerprints are hints, never authorization.
+- A short PIN is used through **PAKE**, not directly as a wire MAC key. Both sides
+  confirm the fresh session key before authenticating the identity exchange.
+- Sensitive-flagged clips are excluded by the engine, including incoming events.
+  **Linux cannot reliably identify all password-manager/OTP copies. Pause before
+  copying secrets.** Encryption alone does not decide which clips should be synced.
+- Local history contains up to 50 **plaintext** clips. State files are owner-only on
+  POSIX systems and replaced atomically. There is no encryption at rest or history UI.
+  To clear history, stop the daemon and remove only `history.json`; keep identity,
+  trust, the sequence counter, and `winner.json`. Do not delete the whole state directory casually.
+- Identity corruption fails explicitly instead of silently generating a new identity.
+  Missing/corrupt JSON history/trust currently loads empty; this remains a recovery
+  limitation. Keep backups of state if preserving pairings matters.
+- The logical high-water mark is committed before emission. A separate payload-free
+  `winner.json` preserves conflict ordering even when the winning clip is evicted from
+  history and the daemon restarts. Engine/clipboard/history transitions are serialized.
+- Per-peer outbound queues, write/handshake deadlines, and bounded handshake workers
+  keep a slow peer from blocking all clipboard processing. Live duplicate sessions are
+  collapsed by fingerprint; simultaneous dials prefer a consistent direction.
+- Clips copied while disconnected are **dropped**, not queued or replayed at reconnect.
+  First connection establishment is asynchronous; discovery alone is not readiness.
+- Native XFixes notifications replace periodic X11 clipboard subprocesses. If a watch
+  cannot start or stops, the runtime uses the bounded polling fallback (`--poll-ms`).
+- Wayland uses `wl-paste`/`wl-copy`; it does not secretly monitor Xwayland instead.
+  GNOME/KDE may restrict background access. No permission bypass is attempted.
+- Direct-IP fallback cannot bypass client/AP isolation that blocks device-to-device TCP.
+- Production diagnostics do not retain clip payloads. Payload-bearing test diagnostics
+  are opt-in and bounded. `status` does not claim to monitor a live daemon.
 
-| Area | Files | Notes |
-| --- | --- | --- |
-| **Crypto** | `crypto/` | Pure-Kotlin SHA-256 (FIPS 180-4) & HMAC-SHA256 so fingerprints/MACs are byte-identical across platforms; hex codec; CSPRNG-backed `randomHex`. Tested against FIPS/RFC 4231 vectors. |
-| **Identity** | `identity/` | `DeviceId`, `LocalIdentity`; JVM `GeneratedIdentity` mints RSA-2048 self-signed certs via BouncyCastle, fingerprint = SHA-256 over the DER. |
-| **Trust** | `trust/` | `TrustStore` keyed by fingerprint; add/remove/replace; persisted via `TrustStorage` (`JsonTrustStorage` on JVM). |
-| **History** | `history/` | Bounded FIFO `ClipHistory`, capacity **50**, deduped by `(origin, sequence)`, conflict *loser* retained, persisted via `HistoryStorage`. |
-| **Pairing** | `pairing/` | One-time PIN exchange HELLO → ACCEPT → CONFIRM; every message MAC'd over all fields with the PIN (MITM key injection fails the exchange); replay & tamper attacks tested. JVM `PairingTransport` runs the exchange over the same length-prefixed framing as the data channel (short-lived connection, initiator/responder + `PairingFailedException`). |
-| **Protocol** | `protocol/` | `SyncEvent`, `FrameCodec` (4-byte big-endian length prefix, 1 MB cap, strict framing, raw-byte framing for handshakes), plus the mutual certificate handshake: `HandshakeHello`, fingerprint resolution against the trust store, typed refusal of unpaired/malformed peers. A shared JVM `readFrameBody` (with `StreamFrameException`) serves both the handshake and the pairing exchange so one framing definition lives everywhere. |
-| **Engine** | `engine/` | `SyncEngine`: monotonic per-device sequences (never wall-clock); sensitive clips never broadcast/stored; loop prevention via origin tagging + `fromNetwork` skip; LWW conflict resolution; untrusted peers rejected at the message layer. |
-| **Discovery** | `discovery/` | `ClipboardService` (service type `_clipsync._tcp`, TXT keys) + the `DiscoveryService` contract (advertise/browse/listen, restartable on network change); JVM `JmDnsDiscovery` advertises label/version/fingerprint in TXT and browses + dedupes appearances. `classifyDiscovery` badges a found device **paired** only when its advertised fingerprint resolves in the trust store — presence alone is never trust (§3-§5). `AutoConnect` (linux-app) then dials a paired device only through the fingerprint-verified handshake. |
-| **Transport** | `transport/` | `MessageChannel` interface; JVM `TcpMessageChannel` with length-prefixed frames over a socket (incl. `attach` for post-handshake sockets); JVM `readHelloFrame` glue for the handshake. |
+## Repository structure
 
-## Design decisions (from the plan)
+```text
+sync-core/src/commonMain/         crypto primitives, protocol, pairing state, engine, trust/history
+sync-core/src/jvmAndAndroidMain/  TLS/TCP, PAKE driver, daemon, persisted identity/clock/JSON
+sync-core/src/jvmMain/            JmDNS platform adapter
+sync-core/src/commonTest/         shared behavior contracts
+sync-core/src/jvmTest/            JVM crypto, storage, pairing and socket integration tests
+linux-app/src/main/              CLI, platform selection, X11/Wayland clipboard adapters
+linux-app/src/test/              CLI journeys, runtime/reconnect, clipboard integration tests
+linux-app/packaging/             systemd user unit and NetworkManager instructions
+.github/workflows/build.yml      JDK 21 build/test/distribution smoke test
+```
 
-- **Same language, both platforms** — Kotlin + Kotlin Multiplatform; `commonMain`/`jvmMain`
-  layout means the Android target slots in later without restructuring.
-- **Backend of trust is the fingerprint** — a peer is trusted because you paired with its
-  key once and pinned the fingerprint. Network identity (IP/MAC) is never used as a trust
-  signal, so roaming/spoofing IPs don't matter.
-- **Pair-once with a PIN** — the PIN only proves both humans want this pairing; the
-  fingerprint captured during the exchange is what persists. MAC over every field stops a
-  third party injecting its own key mid-exchange.
-- **Clips that fail to deliver are dropped** (no offline queue in v1) — a disconnected
-  peer simply doesn't get that copy.
-- **Sensitive clips are excluded from sync** by explicit callers (`sensitive = true`).
-- **Conflict resolution is deterministic LWW** by total order key `(origin, sequence)`; the
-  losing clip is still recorded so nothing is silently lost.
+No Android Gradle target, Android SDK requirement, or Android UI is added yet. The
+registered shared source set is a reuse seam, not evidence of Android compatibility.
 
-## Test surface (78 core + 38 daemon declarations; current run unverified)
+## Verification and remaining work
 
-- `CryptoTest` — FIPS 180-4 + RFC 4231 known vectors, hex round-trips and rejection.
-- `ClipHistoryTest` — FIFO bound, dedup, newest-first ordering, storage round trip.
-- `TrustStoreTest` — trust lifecycle + malformed-fingerprint rejection.
-- `PairingTest` — happy path, forged MAC, replayed HELLO, finished-session refusal.
-- `PairingExchangeTest` (JVM) — the `PairingSession.drive` conversation over in-memory
-  queues: matching PINs confirm both sides with the counterpart's real identity, the
-  confirmed fingerprint drops straight into the handshake resolver (and a stranger's does
-  not), and a mismatched PIN fails both sides.
-- `PairingTransportTest` (JVM) — real loopback TCP pairing: matching PIN returns the
-  confirmed peer on both sides; mismatch throws `PairingFailedException` on both sides.
-- `FrameCodecTest` — framing edge cases (zero/negative/huge lengths, truncation, partial
-  accumulation, raw-byte framing, oversized rejection).
-- `HandshakeTest` — cert round trip through a Hello frame, fingerprint resolution to the
-  exact trusted peer, unpaired-key and malformed-hello refusal.
-- `EngineTest` — monotonic sequences, sensitive clips, no-rebroadcast, echo/stale/untrusted
-  handling, deterministic conflict convergence, bidirectional no-loop sync.
-- `GeneratedIdentityTest` (JVM) — BouncyCastle cert generation, fingerprint derivation.
-- `FileIdentityStorageTest` (JVM) — the persistent identity: a generated identity round-trips
-  through the data dir byte-identically, an existing one is reloaded unchanged, and the
-  directory is created on first use — the fingerprint-survives-restart guarantee.
-- `SystemMonotonicClockTest` (JVM) — the production clock is strictly monotonic across a
-  sequence (150 → 156 → 164…) and never regresses.
-- `QlipbodDefaultsTest` — the shared wire defaults (sync 4343 / pairing 4344) are in sync
-  with the service type and used by both the CLI and the future Android app.
-- `JsonStoresTest` (JVM) — persistence round trips on disk.
-- `TcpMessageChannelTest` (JVM) — real sockets, frame integrity end to end, `attach` on a
-  pre-connected socket.
-- `DiscoveryClassifierTest` — plan §4/§5 badge logic: a device whose advertised
-  fingerprint is in the trust store is **paired**; unknown, missing, or malformed
-  fingerprints are **unpaired** (a hint only — the handshake stays the verdict).
-- `JmDnsDiscoveryTest` (JVM, multicast-gated) — a real mDNS round trip: one discovery
-  advertises `_clipsync._tcp`, another browses and resolves label, fingerprint, port, and
-  protocol version from the TXT records; skips on hosts without multicast (like the
-  `xclip` gate).
+Tests cover certificate replay refusal, real mutual TLS, matching/mismatched PINs,
+PAKE wire initiation, clock persistence, alternating/concurrent copies, echo expiry,
+native event subscriptions, subprocess deadlines, reconnect, and handshake isolation.
+X11 and multicast integration tests are environment-gated: always inspect skipped
+counts rather than treating a green build as proof that hardware-dependent tests ran.
 
-### Linux daemon (38 test declarations in `:linux-app:test`, 2 environment-gated)
+Coverage reports: `sync-core/build/reports/jacoco/coverageReport/` and
+`linux-app/build/reports/jacoco/test/`. TDD evidence is recorded in
+[`docs/hardening-verification.md`](docs/hardening-verification.md).
+`build` enforces at least **80% line coverage** in each module. The core report
+combines core and Linux integration execution data; measuring core tests alone would
+incorrectly report the daemon/TLS code as untested. Latest line coverage: **88.8%
+core, 84.5% Linux**. Branch coverage is lower; see the evidence report.
 
-- `SyncDaemonTest` — poll surfaces a user copy exactly once; boot clipboard is never
-  re-synced; network-applied clips are written to the clipboard and their OS echo is
-  suppressed (no rebroadcast); clipboard read failures degrade to "no change".
-- `SyncDaemonStreamTest` — real loopback TCP with the mutual certificate handshake:
-  copies sync both ways with exactly one broadcast per device (no loops); an unpaired
-  device is refused *at the handshake* before any clip can apply; a peer that closes
-  mid-handshake surfaces a typed handshake error, not a crash.
-- `SyncDaemonPairFlowTest` — the product promise end to end: pair two devices over TCP
-  with a shared PIN, persist each side's confirmed fingerprint into its trust store, then
-  the ordinary verified data handshake connects them and clips flow both ways with no
-  loops.
-- `DiscoverConnectFlowTest` — plan §5 wiring through a controllable discovery: a
-  discovered **paired** device is dialed and the verified handshake syncs clips; an
-  **unpaired** device is never dialed; a *lying advertisement* (a trusted fingerprint
-  served by an untrusted certificate) is dialed once but refused by the handshake, then
-  re-classified unpaired — no clip ever flows.
-- `DaemonRuntimeTest` — the long-running composition: a manual dial through the poll +
-  accept loops syncs both directions; a discovered paired device is auto-dialed; the
-  `--connect` manual add-by-IP dial connects at startup; `close()` is graceful,
-  idempotent, and leaves nothing accepting.
-- `CliParserTest` — the pure argument grammar: defaults match the wire ports, every
-  option parses, `--connect HOST` defaults to the sync port, and bad ports/values/options
-  and flags missing values become `Error`s.
-- `QlipbodCliTest` — the command surface end to end: a matching PIN pins the confirmed
-  fingerprint in the on-disk trust store and reports the peer; a mismatched PIN fails
-  and leaves the store untouched; identity and trust persist across boots; and the full
-  product journey — `pair` via the CLI, then `start` via the same data dir, then a
-  discovered device auto-connects and clips flow.
-- `XClipClipboardTest` — real X11 CLIPBOARD round trips via `xclip`; skipped when xclip
-  or an X server is unavailable (headless/environment-gated).
-
-## Next steps
-
-1. **Materialize `android-app`** — add the Android target to `sync-core`, bind
-   `NsdManager` discovery (same `_clipsync._tcp` service type and
-   `DiscoveryService` contract), a clipboard service, and the PIN pairing screen.
-   The CLI pairing flow already proves the wire protocol the app will speak.
-2. **Encrypted data transport (plan §6)** — the handshake now *verifies* identity on the
-   wire, but clip bytes are still plaintext. mTLS over the verified channel is deferred
-   for v1 by choice; revisit with the verified session as the key-exchange backbone.
-3. Re-base the engine's `SystemMonotonicClock` across restarts from persisted history, so
-   sequences stay strictly increasing even across reboots of one device.
+Remaining: real-device Android feasibility/app, real Wayland/compositor validation,
+hotspot/suspend/network-change testing, live connection-health UX, improved corrupt
+JSON recovery, and clean-machine validation of the systemd package. Rich media and
+off-LAN relay are deliberately deferred until text sync is dependable.
