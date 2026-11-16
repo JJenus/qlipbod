@@ -35,6 +35,23 @@ class SyncDaemonTest {
     }
 
     @Test
+    fun `manual input size preflight includes full width sequence before touching clipboard`() {
+        val identity = TestIdentity("desktop")
+        val codec = dev.qlipbod.sync.protocol.FrameCodec
+        val overhead = codec.encodeFrame(SyncEvent(origin = identity.deviceId, sequence = 1, payload = "")).size - codec.HEADER_BYTES
+        val borderline = "x".repeat(codec.DEFAULT_MAX_FRAME_BYTES - overhead)
+        val clipboard = FakeClipboard("unchanged")
+        val daemon = dev.qlipbod.sync.daemon.SyncDaemon(identity, trustFor("desktop"),
+            dev.qlipbod.sync.engine.InMemoryMonotonicClock(Long.MAX_VALUE - 10),
+            dev.qlipbod.sync.history.ClipHistory(), clipboard)
+        try {
+            kotlin.test.assertFails { daemon.publishManualClip(borderline) }
+            assertEquals("unchanged", clipboard.value)
+            kotlin.test.assertNull(daemon.sharedClip())
+        } finally { daemon.close() }
+    }
+
+    @Test
     fun `resuming does not broadcast clipboard content copied while paused`() {
         var paused = false
         val clipboard = FakeClipboard("boot")

@@ -49,6 +49,12 @@ class SyncDaemon(
     winnerStorage: dev.qlipbod.sync.engine.WinnerStorage? = null,
 ) : AutoCloseable {
 
+    /** Ephemeral post-start data for an explicitly authorized browser; never boot/history contents (§14). */
+    data class SharedClip(val revision: Long, val text: String)
+
+    private var sharedRevision = 0L
+    private var latestShared: SharedClip? = null
+
     private val connections = LinkedHashMap<String, PeerConnection>()
 
     /** The engine this daemon drives, exposed for observability and future pairing flows. */
@@ -69,6 +75,7 @@ class SyncDaemon(
                 runCatching {
                     clipboard.write(event.payload)
                     lastSeen = event.payload
+                    rememberShared(event.payload)
                 }.onFailure {
                     lastWritten = null
                     onNotice("clipboard write failed; clip was not applied")
@@ -76,6 +83,7 @@ class SyncDaemon(
             }
 
             override fun onBroadcast(event: SyncEvent) {
+                rememberShared(event.payload)
                 if (recordDiagnostics) {
                     broadcastLog += event
                     while (broadcastLog.size > 50) broadcastLog.removeAt(0)
@@ -146,6 +154,44 @@ class SyncDaemon(
         return true
     }
 
+    @Synchronized
+    fun isSyncPaused(): Boolean {
+        refreshPolicy()
+        return closed || observedPause
+    }
+
+    /** Callers must authenticate access; reading this never captures the OS boot clipboard (§14). */
+    @Synchronized
+    fun sharedClip(): SharedClip? = if (isSyncPaused()) null else latestShared
+
+    /** An explicit, authenticated user action is local input, not a forged paired-device event (§14). */
+    @Synchronized
+    fun publishManualClip(text: String) {
+        check(!isSyncPaused()) { "clipboard sync is paused or stopped" }
+        // Preflight before touching the clipboard or persistence; account for JSON escaping too.
+        dev.qlipbod.sync.protocol.FrameCodec.encodeFrame(SyncEvent(
+            origin = identity.deviceId, sequence = Long.MAX_VALUE - 1, payload = text,
+        ))
+        clipboard.write(text)
+        lastSeen = text
+        lastWritten = text
+        engine.onLocalClipChanged(text)
+    }
+
+    /** Only an explicit owner action may capture pre-existing desktop clipboard text (§14). */
+    @Synchronized
+    fun captureClipboard(): SharedClip? {
+        check(!isSyncPaused()) { "clipboard sync is paused or stopped" }
+        val text = readClipboard() ?: return null
+        publishManualClip(text)
+        return latestShared
+    }
+
+    private fun rememberShared(text: String) {
+        sharedRevision += 1
+        latestShared = SharedClip(sharedRevision, text)
+    }
+
     /**
      * Dial a peer and authenticate it: both sides exchange certificates and the peer is
      * resolved from the trust store by fingerprint, so only a paired device can talk.
@@ -194,6 +240,7 @@ class SyncDaemon(
     @Synchronized
     override fun close() {
         closed = true
+        latestShared = null
         connections.values.forEach { runCatching { it.close() } }
         connections.clear()
     }

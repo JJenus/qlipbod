@@ -33,6 +33,14 @@ tasks.jacocoTestCoverageVerification {
 
 tasks.check { dependsOn(tasks.jacocoTestCoverageVerification) }
 
+tasks.register<JavaExec>("browserFixture") {
+    group = "verification"
+    description = "Run an isolated browser QA server with a fake clipboard; requires QLIPBOD_UI_FIXTURE_DIR"
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("dev.qlipbod.app.linux.web.BrowserUiFixtureKt")
+}
+
 dependencies {
     implementation(project(":sync-core"))
     // The CLI composition root owns the JmDNS instance lifecycle (it must be closed at
@@ -43,6 +51,7 @@ dependencies {
     // Browser companion: JSON and a separate LAN HTTPS identity, never the sync key (§14).
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.86")
+    implementation("com.google.zxing:core:3.5.3")
     testImplementation(kotlin("test"))
     testImplementation(kotlin("test-junit"))
 }

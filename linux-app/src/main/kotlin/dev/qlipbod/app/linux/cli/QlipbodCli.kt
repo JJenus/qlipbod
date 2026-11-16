@@ -20,6 +20,9 @@ import dev.qlipbod.sync.trust.TrustStore
 import dev.qlipbod.sync.trust.TrustedPeer
 import java.io.File
 import java.net.ServerSocket
+import dev.qlipbod.app.linux.web.BrowserCompanion
+import dev.qlipbod.app.linux.web.BrowserTls
+import dev.qlipbod.sync.crypto.Fingerprint
 
 /**
  * The platform halves the CLI cannot mock on its own: the clipboard and discovery
@@ -82,6 +85,15 @@ object QlipbodCli {
             is CliCommand.Pair -> runPair(command, out, readPin)
             is CliCommand.PairListen -> runListen(command, out)
             is CliCommand.Control -> runControl(command, platform, out)
+            is CliCommand.BrowserInit -> StateDirectoryLock.acquire(command.dataDir).use {
+                val directory = File(command.dataDir, "web")
+                BrowserTls.initialize(directory, command.hosts)
+                out("qlipbod: browser CA: ${File(directory, "browser-ca.crt").absolutePath}")
+                out("qlipbod: verify CA SHA-256: ${Fingerprint.of(File(directory, "browser-ca.crt").readBytes()).hex}")
+                out("qlipbod: transfer this public CA securely and explicitly trust it on your phone; never share the .p12/password files")
+                out("qlipbod: then start --web --web-bind 0.0.0.0 --web-host ${command.hosts.first()}")
+                EXIT_OK
+            }
         }
     } catch (error: Exception) {
         out("qlipbod: ${error.message ?: "operation failed"}")
@@ -98,6 +110,8 @@ object QlipbodCli {
         out: (String) -> Unit,
     ): DaemonRuntime {
         val lock = StateDirectoryLock.acquire(command.dataDir)
+        var browser: BrowserCompanion? = null
+        var ownedDaemon: SyncDaemon? = null
         try {
             val state = QlipbodState.at(command.dataDir)
             val daemon = SyncDaemon(
@@ -111,6 +125,13 @@ object QlipbodCli {
                 onNotice = { out("qlipbod: $it") },
                 winnerStorage = JsonWinnerStorage(File(command.dataDir, "winner.json")),
             )
+            ownedDaemon = daemon
+            command.webPort?.let { port ->
+                val bind = java.net.InetAddress.getByName(command.webBind)
+                val tls = if (!bind.isLoopbackAddress || command.webHost != null)
+                    BrowserTls.load(File(command.dataDir, "web")) else null
+                browser = BrowserCompanion(daemon, File(command.dataDir, "web"), port, bind, tls, command.webHost)
+            }
             return DaemonRuntime(
                 daemon = daemon,
                 discovery = platform.newDiscovery(),
@@ -122,12 +143,21 @@ object QlipbodCli {
                     out("qlipbod: could not connect ${address.host}:${address.port} (${error.message}); " +
                         "will retry while the device remains paired.")
                 },
-                onClose = { lock.close() },
+                onClose = { try { browser?.close() } finally { lock.close() } },
                 onClipboardMode = { native ->
                     out("qlipbod: clipboard mode: ${if (native) "native events" else "polling fallback"}")
                 },
+                onStart = {
+                    browser?.let { companion ->
+                        companion.start()
+                        out("qlipbod: private browser controls (do not share this owner link): ${companion.ownerUrl}")
+                        out("qlipbod: browser mode is foreground/manual; create phone invites from the local controls")
+                    }
+                },
             )
         } catch (error: Exception) {
+            browser?.close()
+            ownedDaemon?.close()
             lock.close()
             throw error
         }

@@ -24,6 +24,8 @@ jobs:
         run: xvfb-run -a ./gradlew build :linux-app:installDist :sync-core:coverageReport :linux-app:jacocoTestReport --no-daemon --console=plain
       - name: Smoke-test installed CLI
         run: linux-app/build/install/linux-app/bin/linux-app help
+      - name: Check bundled browser JavaScript syntax
+        run: node --check linux-app/src/main/resources/web/app.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:

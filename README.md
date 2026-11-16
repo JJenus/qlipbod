@@ -1,7 +1,9 @@
 # Qlipbod — LAN Clipboard Sync
 
 Text clipboard sharing over a local network. The Linux JVM application is implemented;
-the Android application is **not built yet**. Design authority: [`clipboard-sync-plan.md`](clipboard-sync-plan.md).
+the Android application is **not built yet**. An opt-in browser companion supports
+manual phone↔desktop text sharing without a phone app. Design authority:
+[`clipboard-sync-plan.md`](clipboard-sync-plan.md).
 
 ## Status
 
@@ -15,7 +17,8 @@ the Android application is **not built yet**. Design authority: [`clipboard-sync
 | Linux Wayland | `wl-clipboard`, event-driven where compositor data-control permits; not real-device verified |
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary, doctor, systemd user unit |
-| Tests | **97 core + 58 Linux**; latest run: no failures, one multicast-gated core skip |
+| Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
+| Tests | **97 core + 73 Linux**; latest run: no failures or skips |
 | Android app | Not implemented; clipboard-access feasibility must be proven on real devices |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
@@ -78,6 +81,28 @@ qlipbod unpair FULL_FINGERPRINT # stop daemon first, then restart it
 
 All commands accept `--data-dir DIR`. Default: `~/.local/share/qlipbod`.
 
+### Use a phone browser instead of an app
+
+```bash
+# Local preview; open the private owner link printed in the terminal:
+qlipbod start --web
+
+# For a phone: stop the daemon, generate separate browser TLS material:
+qlipbod browser-init --host 192.168.1.20
+# Securely transfer/verify browser-ca.crt and explicitly trust it on your phone.
+qlipbod start --web --web-bind 0.0.0.0 --web-host 192.168.1.20
+```
+
+Replace the IP with your desktop's LAN address. Open the local owner controls and
+create a single-use QR invite. On the phone: **Paste → review → Send**, or view new
+desktop text and tap **Copy**. No cloud account or dedicated phone app is required.
+Browser permissions still apply: this is **not background clipboard synchronization**.
+Web access is off by default; CA trust and firewall changes are never automatic.
+
+See the [browser setup/security guide](docs/browser-companion.md) and
+[verification evidence](docs/browser-verification.md). Real mobile CA installation,
+clipboard prompts, and home-screen installation still need physical-device validation.
+
 ## Privacy and reliability boundaries
 
 - LAN traffic is encrypted and mutually authenticated using the paired leaf fingerprint.
@@ -118,7 +143,7 @@ sync-core/src/jvmAndAndroidMain/  TLS/TCP, PAKE driver, daemon, persisted identi
 sync-core/src/jvmMain/            JmDNS platform adapter
 sync-core/src/commonTest/         shared behavior contracts
 sync-core/src/jvmTest/            JVM crypto, storage, pairing and socket integration tests
-linux-app/src/main/              CLI, platform selection, X11/Wayland clipboard adapters
+linux-app/src/main/              CLI, clipboard adapters, authenticated web server and bundled UI
 linux-app/src/test/              CLI journeys, runtime/reconnect, clipboard integration tests
 linux-app/packaging/             systemd user unit and NetworkManager instructions
 .github/workflows/build.yml      JDK 21 build/test/distribution smoke test
@@ -140,8 +165,10 @@ Coverage reports: `sync-core/build/reports/jacoco/coverageReport/` and
 [`docs/hardening-verification.md`](docs/hardening-verification.md).
 `build` enforces at least **80% line coverage** in each module. The core report
 combines core and Linux integration execution data; measuring core tests alone would
-incorrectly report the daemon/TLS code as untested. Latest line coverage: **88.8%
-core, 84.5% Linux**. Branch coverage is lower; see the evidence report.
+incorrectly report the daemon/TLS code as untested. Latest full-run line coverage:
+**93.7% core, 88.7% Linux**. Browser evidence is recorded in
+[`docs/browser-verification.md`](docs/browser-verification.md). Branch coverage is lower;
+see the evidence reports.
 
 Remaining: real-device Android feasibility/app, real Wayland/compositor validation,
 hotspot/suspend/network-change testing, live connection-health UX, improved corrupt

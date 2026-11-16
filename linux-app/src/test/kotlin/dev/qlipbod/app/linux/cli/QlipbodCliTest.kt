@@ -24,6 +24,43 @@ import kotlin.test.assertTrue
 class QlipbodCliTest {
 
     @Test
+    fun `browser listener follows daemon lifecycle and releases its state lock`() {
+        val dir = tempDir()
+        val output = CopyOnWriteArrayList<String>()
+        val runtime = QlipbodCli.buildRuntime(CliCommand.Start(syncPort = 0, webPort = 0, dataDir = dir), FakePlatform(), { output += it })
+        var webPort = 0
+        try {
+            runtime.start()
+            val link = Regex("http://127\\.0\\.0\\.1:(\\d+)/#owner=[a-f0-9]{64}").find(output.joinToString())!!
+            webPort = link.groupValues[1].toInt()
+            val request = java.net.http.HttpRequest.newBuilder(java.net.URI("http://127.0.0.1:$webPort/")).build()
+            val response = java.net.http.HttpClient.newHttpClient().send(request, java.net.http.HttpResponse.BodyHandlers.ofString())
+            assertEquals(200, response.statusCode())
+            assertTrue(response.body().contains("Browser companion"))
+        } finally { runtime.close() }
+        kotlin.test.assertFailsWith<java.net.ConnectException> { java.net.Socket("127.0.0.1", webPort).close() }
+        dev.qlipbod.sync.storage.StateDirectoryLock.acquire(dir).close()
+    }
+
+    @Test
+    fun `browser init creates separate TLS material and CLI enables only its covered host`() {
+        val dir = tempDir()
+        val output = mutableListOf<String>()
+        assertEquals(0, QlipbodCli.run(arrayOf("browser-init", "--host", "localhost", "--data-dir", dir.path), FakePlatform(), { output += it }))
+        val ca = File(dir, "web/browser-ca.crt").readBytes()
+        assertTrue(output.joinToString().contains("verify CA SHA-256"))
+        assertEquals(1, QlipbodCli.run(arrayOf("browser-init", "--host", "localhost", "--data-dir", dir.path), FakePlatform(), {}))
+        assertTrue(ca.contentEquals(File(dir, "web/browser-ca.crt").readBytes()))
+        QlipbodCli.buildRuntime(CliCommand.Start(syncPort = 0, webPort = 0, webHost = "localhost", dataDir = dir), FakePlatform(), {}).use {
+            it.start()
+        }
+        kotlin.test.assertFails {
+            QlipbodCli.buildRuntime(CliCommand.Start(syncPort = 0, webPort = 0, webHost = "not-covered.local", dataDir = dir), FakePlatform(), {})
+        }
+        dev.qlipbod.sync.storage.StateDirectoryLock.acquire(dir).close()
+    }
+
+    @Test
     fun `explicit pairing listener and CLI initiator persist both identity bindings`() {
         val listenerDir = tempDir()
         val initiatorDir = tempDir()

@@ -68,4 +68,73 @@ class BrowserCompanionTest {
             assertFails { BrowserCompanion(daemon, dir, port = 0, bind = InetAddress.getByName("0.0.0.0")) }
         } finally { daemon.close(); dir.deleteRecursively() }
     }
+
+    @Test
+    fun `invalid methods bodies hosts and missing CSRF headers cannot change clipboard`() {
+        val dir = createTempDirectory("qlipbod-browser-http").toFile()
+        val clipboard = FakeClipboard("private")
+        val daemon = newTestDaemon("desktop", clipboard, trustFor("desktop"))
+        try {
+            BrowserCompanion(daemon, dir, 0).use { web ->
+                web.start()
+                fun call(body: String, contentType: String = "application/json", header: Boolean = true): Int {
+                    val request = HttpRequest.newBuilder(URI(web.ownerOrigin + "/api/clipboard"))
+                        .header("Origin", web.ownerOrigin).header("Authorization", "Bearer ${web.ownerToken}")
+                        .header("Content-Type", contentType).POST(HttpRequest.BodyPublishers.ofString(body))
+                    if (header) request.header("X-Qlipbod-Request", "1")
+                    return client.send(request.build(), HttpResponse.BodyHandlers.ofString()).statusCode()
+                }
+                assertEquals(400, call("{bad json"))
+                assertEquals(400, call("{\"text\":123}"))
+                assertEquals(400, call("{\"text\":\"x\",\"sensitive\":true}"))
+                assertEquals(415, call("text", "text/plain"))
+                assertEquals(403, call("{\"text\":\"x\"}", header = false))
+                val options = HttpRequest.newBuilder(URI(web.ownerOrigin + "/api/clipboard"))
+                    .header("Origin", "https://attacker.example").method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build()
+                val preflight = client.send(options, HttpResponse.BodyHandlers.ofString())
+                assertTrue(preflight.statusCode() >= 400)
+                assertTrue(preflight.headers().firstValue("Access-Control-Allow-Origin").isEmpty)
+                java.net.Socket("127.0.0.1", URI(web.ownerOrigin).port).use { socket ->
+                    socket.soTimeout = 5_000
+                    socket.getOutputStream().write("GET /api/clipboard HTTP/1.1\r\nHost: attacker.example\r\nConnection: close\r\n\r\n".toByteArray())
+                    assertTrue(socket.getInputStream().bufferedReader().readLine().contains("403"))
+                }
+                assertEquals("private", clipboard.value)
+                assertTrue(daemon.broadcastLog.isEmpty())
+            }
+        } finally { daemon.close(); dir.deleteRecursively() }
+    }
+
+    @Test
+    fun `only explicit owner capture exposes boot text and pause blocks every clipboard action`() {
+        val dir = createTempDirectory("qlipbod-browser-http").toFile()
+        var paused = false
+        val clipboard = FakeClipboard("boot text")
+        val daemon = dev.qlipbod.sync.daemon.SyncDaemon(
+            dev.qlipbod.app.linux.daemon.TestIdentity("desktop"), trustFor("desktop"),
+            dev.qlipbod.sync.engine.InMemoryMonotonicClock(), dev.qlipbod.sync.history.ClipHistory(),
+            clipboard, isPaused = { paused },
+        )
+        try {
+            BrowserCompanion(daemon, dir, 0).use { web ->
+                web.start()
+                fun request(path: String, body: String? = null): HttpResponse<String> {
+                    val request = HttpRequest.newBuilder(URI(web.ownerOrigin + path))
+                        .header("Origin", web.ownerOrigin).header("X-Qlipbod-Request", "1")
+                        .header("Authorization", "Bearer ${web.ownerToken}")
+                    if (body != null) request.header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(body))
+                    return client.send(request.build(), HttpResponse.BodyHandlers.ofString())
+                }
+                assertFalse(request("/api/clipboard").body().contains("boot text"))
+                assertTrue(request("/api/capture", "{}").body().contains("boot text"))
+                paused = true
+                assertEquals(423, request("/api/clipboard").statusCode())
+                assertEquals(423, request("/api/capture", "{}").statusCode())
+                assertEquals(423, request("/api/clipboard", "{\"text\":\"blocked\"}").statusCode())
+                assertEquals("boot text", clipboard.value)
+                assertTrue(request("/api/session").body().contains("\"paused\":true"))
+            }
+        } finally { daemon.close(); dir.deleteRecursively() }
+    }
 }

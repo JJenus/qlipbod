@@ -36,6 +36,7 @@ class DaemonRuntime(
     private val onDialFailure: (HostPort, Throwable) -> Unit = { _, _ -> },
     private val onClose: () -> Unit = {},
     private val onClipboardMode: (Boolean) -> Unit = {},
+    private val onStart: () -> Unit = {},
 ) : AutoCloseable {
 
     /** A concrete dial target for the manual add-by-IP fallback. */
@@ -77,6 +78,7 @@ class DaemonRuntime(
         initialDials.forEach { address ->
             autoConnect.connectManual(address) { error -> onDialFailure(address, error) }
         }
+        onStart()
     }
 
     /** Block the calling thread until the runtime is closed (used by the real CLI main). */

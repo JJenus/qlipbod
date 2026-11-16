@@ -17,6 +17,9 @@ sealed interface CliCommand {
         val dataDir: File = defaultDataDir(),
         /** Manual "add by IP" fallback (plan §9): dial this host once at startup. */
         val connect: HostAndPort? = null,
+        val webPort: Int? = null,
+        val webBind: String = "127.0.0.1",
+        val webHost: String? = null,
     ) : CliCommand
 
     /** Pair with a device at [host] using the same PIN shown on both sides (§4, §9). */
@@ -30,6 +33,8 @@ sealed interface CliCommand {
 
     /** Explicit, time-limited pairing consent on the receiving device (§4). */
     data class PairListen(val pin: String?, val pairingPort: Int, val dataDir: File) : CliCommand
+
+    data class BrowserInit(val hosts: List<String>, val dataDir: File) : CliCommand
 
     data class Control(val action: String, val dataDir: File, val fingerprint: Fingerprint? = null) : CliCommand
 
@@ -53,6 +58,7 @@ fun parseCli(args: Array<String>): CliCommand = try {
         args[0] == "help" || args[0] == "--help" || args[0] == "-h" -> CliCommand.Help
         args[0] == "start" -> parseStart(args.drop(1))
         args[0] == "pair" -> parsePair(args.drop(1))
+        args[0] == "browser-init" -> parseBrowserInit(args.drop(1))
         args[0] in setOf("status", "devices", "unpair", "pause", "resume", "doctor") -> parseControl(args.toList())
         else -> throw CliError("unknown command '${args[0]}'")
     }
@@ -68,6 +74,9 @@ private fun parseStart(args: List<String>): CliCommand {
     var pollMs = 500L
     var dataDir = defaultDataDir()
     var connect: HostAndPort? = null
+    var webPort: Int? = null
+    var webBind = "127.0.0.1"
+    var webHost: String? = null
     val tokens = args.iterator()
     while (tokens.hasNext()) {
         when (val flag = tokens.next()) {
@@ -76,10 +85,32 @@ private fun parseStart(args: List<String>): CliCommand {
             "--poll-ms" -> pollMs = requirePositiveLong(tokens, flag)
             "--data-dir" -> dataDir = File(requireValue(tokens, flag))
             "--connect" -> connect = requireHostAndPort(requireValue(tokens, flag))
+            "--web" -> if (webPort == null) webPort = 4848
+            "--web-port" -> webPort = requirePort(tokens, flag)
+            "--web-bind" -> webBind = requireValue(tokens, flag)
+            "--web-host" -> webHost = requireValue(tokens, flag)
             else -> throw CliError("start: unknown option '$flag'")
         }
     }
-    return CliCommand.Start(syncPort, pairingPort, pollMs, dataDir, connect)
+    if (webPort == null && (webBind != "127.0.0.1" || webHost != null)) {
+        throw CliError("--web-bind/--web-host require --web or --web-port")
+    }
+    return CliCommand.Start(syncPort, pairingPort, pollMs, dataDir, connect, webPort, webBind, webHost)
+}
+
+private fun parseBrowserInit(args: List<String>): CliCommand {
+    val hosts = mutableListOf<String>()
+    var dataDir = defaultDataDir()
+    val tokens = args.iterator()
+    while (tokens.hasNext()) {
+        when (val flag = tokens.next()) {
+            "--host" -> hosts += requireValue(tokens, flag)
+            "--data-dir" -> dataDir = File(requireValue(tokens, flag))
+            else -> throw CliError("browser-init: unknown option '$flag'")
+        }
+    }
+    if (hosts.isEmpty()) throw CliError("browser-init requires --host <LAN IP or DNS name>")
+    return CliCommand.BrowserInit(hosts, dataDir)
 }
 
 private fun parsePair(args: List<String>): CliCommand {
@@ -154,11 +185,12 @@ qlipbod — LAN clipboard sync daemon
 
 usage:
   qlipbod start [--port N] [--pairing-port N] [--poll-ms N] [--data-dir DIR]
-                [--connect HOST[:PORT]]
+                [--connect HOST[:PORT]] [--web] [--web-port N] [--web-bind ADDRESS] [--web-host NAME]
   qlipbod pair <HOST> [--pin PIN] [--pairing-port N] [--data-dir DIR]
   qlipbod pair --listen [--pin PIN] [--pairing-port N] [--data-dir DIR]
   qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
   qlipbod unpair <FINGERPRINT> [--data-dir DIR]
+  qlipbod browser-init --host <LAN IP or DNS name> [--host NAME] [--data-dir DIR]
   qlipbod help
 
 commands:
@@ -173,6 +205,7 @@ commands:
   devices  List paired fingerprints; unpair removes one (stop the daemon first).
   pause    Disable sends and incoming clipboard writes until resume.
   doctor   Show platform prerequisites and limitations without network probes.
+  browser-init  Create a separate browser HTTPS certificate and public CA for explicit phone trust.
   help     Show this help.
 
 options:
@@ -182,4 +215,8 @@ options:
   --data-dir DIR     State: identity, trust store, history (default ~/.local/share/qlipbod)
   --connect HOST[:PORT]  Dial HOST once at startup (manual add-by-IP)
   --pin PIN          Pairing PIN (omit to be prompted)
+  --web              Opt-in browser controls on localhost port 4848 (off by default)
+  --web-port N       Set browser port and enable the browser companion
+  --web-bind ADDRESS Bind browser listener (default 127.0.0.1); LAN requires configured HTTPS
+  --web-host NAME    Browser HTTPS hostname/IP covered by browser-init's certificate
 """.trimIndent()
