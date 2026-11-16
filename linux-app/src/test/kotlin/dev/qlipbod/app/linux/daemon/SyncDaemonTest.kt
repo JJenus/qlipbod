@@ -18,6 +18,23 @@ import kotlin.test.assertTrue
 class SyncDaemonTest {
 
     @Test
+    fun `manual browser input publishes once without exposing the boot clipboard`() {
+        val clipboard = FakeClipboard("private boot")
+        val daemon = newTestDaemon("desktop", clipboard, trustFor("desktop"))
+        try {
+            kotlin.test.assertNull(daemon.sharedClip())
+            daemon.publishManualClip("from phone")
+            assertEquals("from phone", clipboard.value)
+            assertEquals("from phone", daemon.sharedClip()?.text)
+            assertEquals(1, daemon.broadcastLog.size)
+            assertFalse(daemon.poll())
+            kotlin.test.assertFails { daemon.publishManualClip("x".repeat(1_000_001)) }
+            assertEquals("from phone", clipboard.value)
+            assertEquals(1, daemon.broadcastLog.size)
+        } finally { daemon.close() }
+    }
+
+    @Test
     fun `resuming does not broadcast clipboard content copied while paused`() {
         var paused = false
         val clipboard = FakeClipboard("boot")

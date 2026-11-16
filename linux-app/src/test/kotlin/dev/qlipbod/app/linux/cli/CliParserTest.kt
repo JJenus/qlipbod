@@ -11,6 +11,17 @@ import kotlin.test.assertNull
 class CliParserTest {
 
     @Test
+    fun `browser support is opt in and has explicit LAN certificate setup`() {
+        assertNull(assertIs<CliCommand.Start>(parseCli(arrayOf("start"))).webPort)
+        val start = assertIs<CliCommand.Start>(parseCli(arrayOf("start", "--web-port", "4848", "--web-bind", "0.0.0.0", "--web-host", "192.168.1.20")))
+        assertEquals(4848, start.webPort)
+        assertEquals("0.0.0.0", start.webBind)
+        assertEquals("192.168.1.20", start.webHost)
+        kotlin.test.assertFalse(parseCli(arrayOf("browser-init", "--host", "192.168.1.20")) is CliCommand.Error)
+        assertIs<CliCommand.Error>(parseCli(arrayOf("start", "--web-bind", "0.0.0.0")))
+    }
+
+    @Test
     fun `operational commands and explicit pairing listener parse`() {
         listOf("status", "devices", "doctor", "pause", "resume").forEach { action ->
             kotlin.test.assertFalse(parseCli(arrayOf(action, "--data-dir", "/tmp/state")) is CliCommand.Error)

@@ -40,6 +40,9 @@ dependencies {
     implementation("org.jmdns:jmdns:3.6.3")
     // XFixes selection notifications without a native build toolchain (plan §8).
     implementation("net.java.dev.jna:jna:5.17.0")
+    // Browser companion: JSON and a separate LAN HTTPS identity, never the sync key (§14).
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.86")
     testImplementation(kotlin("test"))
     testImplementation(kotlin("test-junit"))
 }
