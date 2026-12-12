@@ -14,8 +14,10 @@ import dev.qlipbod.sync.storage.FileIdentityStorage
 import dev.qlipbod.sync.storage.JsonHistoryStorage
 import dev.qlipbod.sync.storage.JsonTrustStorage
 import dev.qlipbod.sync.storage.JsonWinnerStorage
+import dev.qlipbod.sync.storage.QuarantinedState
 import dev.qlipbod.sync.storage.SecureFiles
 import dev.qlipbod.sync.storage.StateDirectoryLock
+import dev.qlipbod.sync.storage.StateQuarantine
 import dev.qlipbod.sync.trust.TrustStore
 import dev.qlipbod.sync.trust.TrustedPeer
 import java.io.File
@@ -49,10 +51,11 @@ class QlipbodState private constructor(
     val history: ClipHistory,
 ) {
     companion object {
-        fun at(dataDir: File): QlipbodState {
+        fun at(dataDir: File, onQuarantine: (QuarantinedState) -> Unit = {}): QlipbodState {
             val identity = FileIdentityStorage(dataDir).loadOrCreate()
-            val trust = TrustStore(JsonTrustStorage(File(dataDir, "trust.json")))
-            val history = ClipHistory(capacity = 50, storage = JsonHistoryStorage(File(dataDir, "history.json")))
+            val trust = TrustStore(JsonTrustStorage(File(dataDir, "trust.json"), onQuarantine))
+            val history = ClipHistory(capacity = 50,
+                storage = JsonHistoryStorage(File(dataDir, "history.json"), onQuarantine))
             return QlipbodState(identity, trust, history)
         }
     }
@@ -113,7 +116,7 @@ object QlipbodCli {
         var browser: BrowserCompanion? = null
         var ownedDaemon: SyncDaemon? = null
         try {
-            val state = QlipbodState.at(command.dataDir)
+            val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
             val daemon = SyncDaemon(
                 identity = state.identity,
                 trustStore = state.trust,
@@ -195,7 +198,7 @@ object QlipbodCli {
             return EXIT_FAILURE
         }
         return StateDirectoryLock.acquire(command.dataDir).use {
-            val state = QlipbodState.at(command.dataDir)
+            val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
             try {
                 val peer = PairingTransport.initiator(command.host, command.pairingPort, state.identity, pin)
                 state.trust.add(TrustedPeer(peer.fingerprint, peer.deviceId.value, System.currentTimeMillis(), peer.deviceId))
@@ -212,7 +215,7 @@ object QlipbodCli {
     /** One explicit consent window, one attempt, then the pairing port is closed (§4/§10). */
     internal fun runListen(command: CliCommand.PairListen, out: (String) -> Unit): Int =
         StateDirectoryLock.acquire(command.dataDir).use {
-            val state = QlipbodState.at(command.dataDir)
+            val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
             val pin = command.pin ?: java.security.SecureRandom().nextInt(1_000_000).toString().padStart(6, '0')
             ServerSocket(command.pairingPort).use { server ->
                 server.soTimeout = 120_000
@@ -231,6 +234,9 @@ object QlipbodCli {
 
     private fun runControl(command: CliCommand.Control, platform: QlipbodPlatform, out: (String) -> Unit): Int {
         val paused = File(command.dataDir, "paused")
+        val quarantineNotice = quarantineNotice(out)
+        // Copies kept by an earlier run: the load-time notice is gone from the terminal by now.
+        val recoveredEarlier = quarantinedState(command.dataDir)
         when (command.action) {
             "pause" -> {
                 SecureFiles.write(paused, "paused\n")
@@ -246,18 +252,36 @@ object QlipbodCli {
                 val identity = FileIdentityStorage(command.dataDir).load()
                 out("qlipbod: ${if (paused.exists()) "paused" else "enabled"}; persisted state only (not live connection health)")
                 out("identity: ${identity?.fingerprint?.hex ?: "not initialized or corrupt"}")
-                out("paired devices: ${JsonTrustStorage(File(command.dataDir, "trust.json")).load().size}")
+                out("paired devices: ${JsonTrustStorage(File(command.dataDir, "trust.json"), quarantineNotice).load().size}")
+                recoveredEarlier.forEach { out("qlipbod: recovered state file kept as ${it.name}; nothing was deleted") }
             }
             "devices" -> {
-                val peers = JsonTrustStorage(File(command.dataDir, "trust.json")).load()
+                val peers = JsonTrustStorage(File(command.dataDir, "trust.json"), quarantineNotice).load()
                 if (peers.isEmpty()) out("qlipbod: no paired devices")
                 peers.forEach { out("${it.fingerprint.hex}  ${safeLabel(it.label)}") }
+                recoveredEarlier.forEach { out("qlipbod: recovered state file kept as ${it.name}; nothing was deleted") }
             }
             "unpair" -> StateDirectoryLock.acquire(command.dataDir).use {
-                val trust = TrustStore(JsonTrustStorage(File(command.dataDir, "trust.json")))
+                val trust = TrustStore(JsonTrustStorage(File(command.dataDir, "trust.json"), quarantineNotice))
                 out(if (trust.remove(checkNotNull(command.fingerprint))) "qlipbod: peer removed" else "qlipbod: peer not found")
             }
-            "doctor" -> platform.diagnostics().forEach(out)
+            "doctor" -> {
+                platform.diagnostics().forEach(out)
+                out("state dir: ${command.dataDir.absolutePath}")
+                // Validate the state files here too: a corrupt store that has not been loaded
+                // yet is exactly what `doctor` exists to report, and loading never writes.
+                JsonTrustStorage(File(command.dataDir, "trust.json"), quarantineNotice).load()
+                JsonHistoryStorage(File(command.dataDir, "history.json"), quarantineNotice).load()
+                val recovered = quarantinedState(command.dataDir)
+                if (recovered.isEmpty()) {
+                    out("state files: no quarantine copies")
+                } else {
+                    recovered.forEach {
+                        out("state files: quarantine copy ${it.name} " +
+                            "(the unreadable original was kept for recovery, not deleted)")
+                    }
+                }
+            }
         }
         return EXIT_OK
     }
@@ -266,6 +290,15 @@ object QlipbodCli {
         @Suppress("DEPRECATION")
         System.console()?.readPassword("qlipbod PIN: ")?.concatToString()
     }
+
+    /** A quarantine is never silent: the owner has to know pairings/history went missing (plan §13). */
+    private fun quarantineNotice(out: (String) -> Unit): (QuarantinedState) -> Unit = { recovered ->
+        out("qlipbod: warning: ${recovered.file.name} is unreadable (${recovered.reason}); " +
+            "kept as ${recovered.backup.name} and loaded as empty")
+    }
+
+    private fun quarantinedState(dataDir: File): List<File> =
+        listOf("trust.json", "history.json").flatMap { StateQuarantine.find(File(dataDir, it)) }
 }
 
 private fun safeLabel(value: String): String = value.take(120).map { if (it.isISOControl()) '?' else it }.joinToString("")

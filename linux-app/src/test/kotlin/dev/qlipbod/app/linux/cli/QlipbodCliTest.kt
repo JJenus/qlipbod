@@ -120,6 +120,32 @@ class QlipbodCliTest {
         override fun close() = Unit
     }
 
+    /**
+     * A corrupt `trust.json` silently emptying the pairing list is the worst outcome for a
+     * user with no other copy: it looks like everything is fine while every device is
+     * un-paired. The CLI must say so and keep the unreadable file (plan §13).
+     */
+    @Test
+    fun `status and doctor surface an unreadable trust store instead of quietly un-pairing`() {
+        val dir = tempDir()
+        File(dir, "trust.json").writeText("{truncated")
+
+        val status = mutableListOf<String>()
+        assertEquals(QlipbodCli.EXIT_OK, QlipbodCli.run(arrayOf("status", "--data-dir", dir.path), FakePlatform(), out = { status += it }))
+        assertTrue(status.any { it.contains("trust.json") && it.contains("unreadable") }, status.joinToString("\n"))
+        assertTrue(status.any { it.contains("paired devices: 0") }, status.joinToString("\n"))
+
+        // A second corruption after the first quarantine: `doctor` must detect it on its own,
+        // not merely list what an earlier command already moved aside.
+        File(dir, "trust.json").writeText("{truncated again")
+
+        val doctor = mutableListOf<String>()
+        assertEquals(QlipbodCli.EXIT_OK, QlipbodCli.run(arrayOf("doctor", "--data-dir", dir.path), FakePlatform(), out = { doctor += it }))
+        assertTrue(doctor.any { it.contains("trust.json") && it.contains("unreadable") }, doctor.joinToString("\n"))
+        assertTrue(doctor.any { it.contains("quarantine") && it.contains("trust.json") }, doctor.joinToString("\n"))
+        assertEquals(2, dir.listFiles()!!.count { it.name.startsWith("trust.json.corrupt-") })
+    }
+
     @Test
     fun `help prints usage and succeeds`() {
         val out = mutableListOf<String>()

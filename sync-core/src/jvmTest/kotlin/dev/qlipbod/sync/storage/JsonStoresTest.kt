@@ -58,4 +58,73 @@ class JsonStoresTest {
         file.writeText("garbage!!!")
         assertEquals(0, ClipHistory(storage = JsonHistoryStorage(file)).size())
     }
+
+    /**
+     * The store still boots empty (never boot-loop on bad JSON), but the unreadable file
+     * must not sit where the next save overwrites it — that turns a recoverable corruption
+     * into a permanently orphaned pairing list (plan §13).
+     */
+    @Test
+    fun `corrupt trust file is kept as a quarantine copy instead of being overwritten`() {
+        val file = tempFile("quarantine-trust")
+        file.writeText("{not json at all")
+
+        assertEquals(0, TrustStore(JsonTrustStorage(file)).all().size)
+
+        assertTrue(!file.exists(), "the unreadable file must be moved before a save can clobber it")
+        val kept = StateQuarantine.find(file)
+        assertEquals(1, kept.size)
+        assertEquals("{not json at all", kept.single().readText())
+    }
+
+    @Test
+    fun `quarantine keeps every corrupt generation rather than replacing earlier evidence`() {
+        val file = tempFile("quarantine-generations")
+        file.writeText("first corruption")
+        JsonTrustStorage(file).load()
+        file.writeText("second corruption")
+        JsonTrustStorage(file).load()
+
+        val kept = StateQuarantine.find(file)
+        assertEquals(2, kept.size)
+        assertEquals(setOf("first corruption", "second corruption"), kept.map { it.readText() }.toSet())
+    }
+
+    @Test
+    fun `corrupt history file is quarantined too`() {
+        val file = tempFile("quarantine-history")
+        file.writeText("garbage!!!")
+
+        assertEquals(0, ClipHistory(storage = JsonHistoryStorage(file)).size())
+
+        assertEquals(1, StateQuarantine.find(file).size)
+    }
+
+    @Test
+    fun `a healthy or absent file is never quarantined`() {
+        val absent = tempFile("not-yet-written").apply { delete() }
+        assertEquals(0, TrustStore(JsonTrustStorage(absent)).all().size)
+        assertTrue(StateQuarantine.find(absent).isEmpty())
+
+        val healthy = tempFile("healthy")
+        JsonTrustStorage(healthy).save(listOf(TrustedPeer(fp("peer-a"), "laptop", 0L)))
+        assertEquals(1, TrustStore(JsonTrustStorage(healthy)).all().size)
+        assertTrue(StateQuarantine.find(healthy).isEmpty())
+    }
+
+    @Test
+    fun `quarantine reports the file, the kept copy, and a payload-free reason`() {
+        val file = tempFile("quarantine-report")
+        file.writeText("""{"payload":"hunter2" """)
+        val reports = mutableListOf<QuarantinedState>()
+
+        JsonTrustStorage(file, reports::add).load()
+
+        val report = reports.single()
+        assertEquals(file, report.file)
+        assertTrue(report.backup.name.startsWith("${file.name}${StateQuarantine.MARKER}"))
+        assertTrue(report.reason.isNotBlank())
+        // Production diagnostics must never echo clip content back to the terminal.
+        assertTrue(!report.reason.contains("hunter2"))
+    }
 }

@@ -18,7 +18,7 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
-| Tests | **97 core + 73 Linux**; latest run: no failures or skips |
+| Tests | **102 core + 74 Linux**; latest run: no failures or skips |
 | Android app | Not implemented; clipboard-access feasibility must be proven on real devices |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
@@ -117,8 +117,11 @@ clipboard prompts, and home-screen installation still need physical-device valid
   To clear history, stop the daemon and remove only `history.json`; keep identity,
   trust, the sequence counter, and `winner.json`. Do not delete the whole state directory casually.
 - Identity corruption fails explicitly instead of silently generating a new identity.
-  Missing/corrupt JSON history/trust currently loads empty; this remains a recovery
-  limitation. Keep backups of state if preserving pairings matters.
+  Corrupt `trust.json`/`history.json` still loads empty so the daemon boots, but the
+  unreadable file is moved to `<name>.corrupt-<epoch>` first — nothing is deleted, and
+  the next save cannot overwrite the only copy. `status`, `devices`, and `doctor` name
+  every kept copy, so recovering pairings is possible instead of silently losing them.
+  The printed reason is the parser failure class only; clip content is never echoed.
 - The logical high-water mark is committed before emission. A separate payload-free
   `winner.json` preserves conflict ordering even when the winning clip is evicted from
   history and the daemon restarts. Engine/clipboard/history transitions are serialized.
@@ -156,9 +159,10 @@ registered shared source set is a reuse seam, not evidence of Android compatibil
 
 Tests cover certificate replay refusal, real mutual TLS, matching/mismatched PINs,
 PAKE wire initiation, clock persistence, alternating/concurrent copies, echo expiry,
-native event subscriptions, subprocess deadlines, reconnect, and handshake isolation.
-X11 and multicast integration tests are environment-gated: always inspect skipped
-counts rather than treating a green build as proof that hardware-dependent tests ran.
+native event subscriptions, subprocess deadlines, reconnect, handshake isolation, and
+corrupt-state quarantine/recovery reporting. X11 and multicast integration tests are
+environment-gated: always inspect skipped counts rather than treating a green build as
+proof that hardware-dependent tests ran.
 
 Coverage reports: `sync-core/build/reports/jacoco/coverageReport/` and
 `linux-app/build/reports/jacoco/test/`. TDD evidence is recorded in
@@ -166,7 +170,7 @@ Coverage reports: `sync-core/build/reports/jacoco/coverageReport/` and
 `build` enforces at least **80% line coverage** in each module. The core report
 combines core and Linux integration execution data; measuring core tests alone would
 incorrectly report the daemon/TLS code as untested. Latest full-run line coverage:
-**93.7% core, 88.7% Linux**. Browser evidence is recorded in
+**94.2% core, 89.1% Linux**. Browser evidence is recorded in
 [`docs/browser-verification.md`](docs/browser-verification.md). Branch coverage is lower;
 see the evidence reports.
 

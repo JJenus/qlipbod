@@ -102,7 +102,9 @@ launcher because the package is not installed there; a clean deployment is not v
 - No real Wayland/compositor test, clean-machine systemd deployment, sustained slow-peer
   load test, or suspend/network-roaming matrix was performed.
 - Local history is plaintext. Linux sensitive-clip detection is not automatic. Corrupt
-  JSON trust/history still loads empty; identity/clock corruption fails explicitly.
+  trust/history JSON still boots as an empty store, but the unreadable file is kept as
+  `<name>.corrupt-<epoch>` and reported by `status`/`devices`/`doctor`; identity/clock
+  corruption fails explicitly.
 - The systemd package and CI workflow were authored, not deployed/pushed remotely.
 - Preserve these RED/GREEN observations if checkpoint commits are later squashed.
 
