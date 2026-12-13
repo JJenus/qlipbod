@@ -2,6 +2,9 @@ package dev.qlipbod.app.linux.cli
 
 import dev.qlipbod.sync.clipboard.ClipboardAdapter
 import dev.qlipbod.sync.daemon.DaemonRuntime
+import dev.qlipbod.sync.daemon.LiveStatus
+import dev.qlipbod.sync.daemon.LiveStatusStore
+import dev.qlipbod.sync.daemon.LiveStatusWriter
 import dev.qlipbod.sync.daemon.SyncDaemon
 import dev.qlipbod.sync.discovery.DiscoveryService
 import dev.qlipbod.sync.discovery.DiscoveryStatus
@@ -115,6 +118,8 @@ object QlipbodCli {
         val lock = StateDirectoryLock.acquire(command.dataDir)
         var browser: BrowserCompanion? = null
         var ownedDaemon: SyncDaemon? = null
+        var runtime: DaemonRuntime? = null
+        var liveStatus: LiveStatusWriter? = null
         try {
             val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
             val daemon = SyncDaemon(
@@ -146,19 +151,37 @@ object QlipbodCli {
                     out("qlipbod: could not connect ${address.host}:${address.port} (${error.message}); " +
                         "will retry while the device remains paired.")
                 },
-                onClose = { try { browser?.close() } finally { lock.close() } },
+                onClose = {
+                    try { liveStatus?.close() } finally { try { browser?.close() } finally { lock.close() } }
+                },
                 onClipboardMode = { native ->
                     out("qlipbod: clipboard mode: ${if (native) "native events" else "polling fallback"}")
                 },
                 onStart = {
+                    // A separate `status` process has no control channel; it reads this
+                    // heartbeat instead of guessing (plan §13). Bound port is known here.
+                    val started = checkNotNull(runtime) { "runtime must exist before start()" }
+                    liveStatus = LiveStatusWriter(
+                        store = LiveStatusStore(File(command.dataDir, "runtime-status.json")),
+                        sample = {
+                            LiveStatus(
+                                daemonFingerprint = started.daemon.identity.fingerprint.hex,
+                                syncPort = started.boundPort,
+                                paused = File(command.dataDir, "paused").exists(),
+                                connectedPeers = started.daemon.connectedFingerprints().map { it.hex },
+                                heartbeatEpochMillis = System.currentTimeMillis(),
+                            )
+                        },
+                    ).start()
                     browser?.let { companion ->
                         companion.start()
                         out("qlipbod: private browser controls (do not share this owner link): ${companion.ownerUrl}")
                         out("qlipbod: browser mode is foreground/manual; create phone invites from the local controls")
                     }
                 },
-            )
+            ).also { runtime = it }
         } catch (error: Exception) {
+            liveStatus?.close()
             browser?.close()
             ownedDaemon?.close()
             lock.close()
@@ -250,9 +273,11 @@ object QlipbodCli {
             }
             "status" -> {
                 val identity = FileIdentityStorage(command.dataDir).load()
-                out("qlipbod: ${if (paused.exists()) "paused" else "enabled"}; persisted state only (not live connection health)")
+                out("qlipbod: ${if (paused.exists()) "sync paused" else "sync enabled"}; state: ${command.dataDir.absolutePath}")
                 out("identity: ${identity?.fingerprint?.hex ?: "not initialized or corrupt"}")
-                out("paired devices: ${JsonTrustStorage(File(command.dataDir, "trust.json"), quarantineNotice).load().size}")
+                val peers = JsonTrustStorage(File(command.dataDir, "trust.json"), quarantineNotice).load()
+                out("paired devices: ${peers.size}")
+                describeLiveStatus(command.dataDir, peers, out)
                 recoveredEarlier.forEach { out("qlipbod: recovered state file kept as ${it.name}; nothing was deleted") }
             }
             "devices" -> {
@@ -299,6 +324,37 @@ object QlipbodCli {
 
     private fun quarantinedState(dataDir: File): List<File> =
         listOf("trust.json", "history.json").flatMap { StateQuarantine.find(File(dataDir, it)) }
+
+    /**
+     * Live state is only claimed when the owner lock and a fresh heartbeat agree: the lock
+     * proves *a* daemon owns the directory, the heartbeat proves it is still making progress
+     * and was not left behind by an unclean exit (plan §13).
+     */
+    private fun describeLiveStatus(dataDir: File, peers: List<TrustedPeer>, out: (String) -> Unit) {
+        val live = LiveStatusStore(File(dataDir, "runtime-status.json")).read()
+        val now = System.currentTimeMillis()
+        if (!StateDirectoryLock.isHeld(dataDir)) {
+            val abandoned = live?.let { "; last heartbeat ${it.ageMs(now) / 1000}s ago (stale)" } ?: ""
+            out("daemon: not running$abandoned; persisted state only")
+            return
+        }
+        if (live == null || live.isStale(now)) {
+            out("daemon: running; live state unavailable (no fresh heartbeat)")
+            return
+        }
+        out("daemon: running; heartbeat ${live.ageMs(now) / 1000}s ago; sync port ${live.syncPort}" +
+            (if (live.paused) "; sync paused" else ""))
+        if (live.connectedPeers.isEmpty()) {
+            out("connections: none connected")
+            return
+        }
+        out("connections: ${live.connectedPeers.size} connected")
+        live.connectedPeers.forEach { hex ->
+            // The file is owner-only, but status output is a terminal: never echo raw bytes.
+            val label = peers.firstOrNull { it.fingerprint.hex == hex }?.label
+            out("  ${safeLabel(hex)}${if (label != null) "  ${safeLabel(label)}" else ""}")
+        }
+    }
 }
 
 private fun safeLabel(value: String): String = value.take(120).map { if (it.isISOControl()) '?' else it }.joinToString("")

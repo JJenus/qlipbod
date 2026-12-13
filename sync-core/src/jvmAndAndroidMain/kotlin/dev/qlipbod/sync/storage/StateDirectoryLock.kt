@@ -18,6 +18,26 @@ class StateDirectoryLock private constructor(
     }
 
     companion object {
+        /**
+         * Read-only probe for `status`: is any process (or this JVM) holding the owner lock?
+         * Probing never creates the directory or initializes state, so running `status` in a
+         * fresh data directory stays side-effect free.
+         */
+        fun isHeld(directory: File): Boolean {
+            val path = File(directory, "runtime.lock").toPath()
+            if (!directory.isDirectory || !Files.exists(path)) return false
+            return try {
+                FileChannel.open(path, WRITE).use { channel ->
+                    val lock = channel.tryLock()
+                    if (lock == null) true else { lock.release(); false }
+                }
+            } catch (_: java.nio.channels.OverlappingFileLockException) {
+                true // a daemon in this JVM owns it
+            } catch (_: Exception) {
+                false
+            }
+        }
+
         fun acquire(directory: File): StateDirectoryLock {
             SecureFiles.directory(directory)
             val path = File(directory, "runtime.lock").toPath()

@@ -146,6 +146,47 @@ class QlipbodCliTest {
         assertEquals(2, dir.listFiles()!!.count { it.name.startsWith("trust.json.corrupt-") })
     }
 
+    /**
+     * `status` used to be honest only by disclaiming live state. Now the daemon publishes a
+     * heartbeat, so the claim can be real — and must be withdrawn the moment it is not
+     * (plan §13): no daemon, no live line; a crashed daemon must not look connected.
+     */
+    @Test
+    fun `status reports live connection health while the daemon runs and forgets it after`() {
+        val dir = tempDir()
+        val runtime = QlipbodCli.buildRuntime(CliCommand.Start(syncPort = 0, dataDir = dir), FakePlatform(), { })
+        val during = mutableListOf<String>()
+        try {
+            runtime.start()
+            assertEquals(QlipbodCli.EXIT_OK, QlipbodCli.run(arrayOf("status", "--data-dir", dir.path), FakePlatform(), out = { during += it }))
+            assertTrue(during.any { it.startsWith("daemon: running") }, during.joinToString("\n"))
+            assertTrue(during.any { it.contains("sync port ${runtime.boundPort}") }, during.joinToString("\n"))
+            assertTrue(during.any { it == "connections: none connected" }, during.joinToString("\n"))
+        } finally { runtime.close() }
+
+        val after = mutableListOf<String>()
+        assertEquals(QlipbodCli.EXIT_OK, QlipbodCli.run(arrayOf("status", "--data-dir", dir.path), FakePlatform(), out = { after += it }))
+        assertTrue(after.any { it.startsWith("daemon: not running") }, after.joinToString("\n"))
+        assertTrue(after.none { it.startsWith("connections: ") }, "no live connection claim without a daemon")
+    }
+
+    @Test
+    fun `status treats an abandoned heartbeat as stale instead of connected`() {
+        val dir = tempDir()
+        dev.qlipbod.sync.daemon.LiveStatusStore(File(dir, "runtime-status.json")).write(
+            dev.qlipbod.sync.daemon.LiveStatus(
+                daemonFingerprint = "a".repeat(64), syncPort = 4343, paused = false,
+                connectedPeers = listOf("b".repeat(64)),
+                heartbeatEpochMillis = System.currentTimeMillis() - 120_000,
+            ),
+        )
+
+        val out = mutableListOf<String>()
+        assertEquals(QlipbodCli.EXIT_OK, QlipbodCli.run(arrayOf("status", "--data-dir", dir.path), FakePlatform(), out = { out += it }))
+        assertTrue(out.any { it.startsWith("daemon: not running") && it.contains("last heartbeat") }, out.joinToString("\n"))
+        assertTrue(out.none { it.contains("b".repeat(64)) }, "a stale peer list must never be presented as live")
+    }
+
     @Test
     fun `help prints usage and succeeds`() {
         val out = mutableListOf<String>()

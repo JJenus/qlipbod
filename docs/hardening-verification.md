@@ -85,6 +85,10 @@ have an 80% gate. Line coverage is gated in both modules.
 | Key corruption/mismatch fails; permissions hardened on load | `FileIdentityStorageTest` |
 | Two processes cannot own one data directory concurrently | `StateDirectoryLockTest` |
 | Real CLI help/doctor exit without discovery threads | `EntryPointTest` |
+| Corrupt trust/history is kept as `.corrupt-<epoch>`, never overwritten or deleted | `JsonStoresTest` |
+| A quarantined state file is reported at load and by `status`/`devices`/`doctor` | `QlipbodCliTest` |
+| Live connections are claimed only with the owner lock plus a fresh heartbeat | `LiveStatusTest`, `SyncDaemonStreamTest` |
+| A stale/abandoned heartbeat is never presented as a connected peer list | `QlipbodCliTest` |
 
 Installed-distribution `help` and `doctor` smoke commands also exited successfully.
 `git diff --check` was clean. No standalone Kotlin lint/static-analysis gate is claimed.
@@ -101,6 +105,10 @@ launcher because the package is not installed there; a clean deployment is not v
   hotspot routing and optional privileged integration remain separate milestones.
 - No real Wayland/compositor test, clean-machine systemd deployment, sustained slow-peer
   load test, or suspend/network-roaming matrix was performed.
+- Live status is a 5-second heartbeat file (`runtime-status.json`) gated on the owner
+  lock and a 15-second freshness window, so it can lag reality by up to one interval and
+  cannot show per-peer throughput or a peer that is reconnecting. Verified on loopback and
+  with a real `installDist` start/SIGTERM/SIGKILL cycle, not on a real multi-device LAN.
 - Local history is plaintext. Linux sensitive-clip detection is not automatic. Corrupt
   trust/history JSON still boots as an empty store, but the unreadable file is kept as
   `<name>.corrupt-<epoch>` and reported by `status`/`devices`/`doctor`; identity/clock

@@ -22,6 +22,28 @@ import kotlin.test.assertTrue
 class SyncDaemonStreamTest {
 
     @Test
+    fun `connected fingerprints reflect only live authenticated sessions`() {
+        val idA = wireIdentity("alpha")
+        val idB = wireIdentity("beta")
+        val daemonA = newWireDaemon(idA, FakeClipboard(), wireTrust(idA, idB))
+        val daemonB = newWireDaemon(idB, FakeClipboard(), wireTrust(idA, idB))
+
+        try {
+            assertEquals(emptyList(), daemonA.connectedFingerprints(), "nothing is connected before a dial")
+
+            link(daemonA, daemonB)
+
+            assertEquals(listOf(idB.fingerprint), daemonA.connectedFingerprints())
+            assertEquals(listOf(idA.fingerprint), daemonB.connectedFingerprints())
+        } finally {
+            daemonB.close()
+            daemonA.close()
+        }
+
+        assertEquals(emptyList(), daemonA.connectedFingerprints(), "a closed daemon reports no live peers")
+    }
+
+    @Test
     fun `copies sync both ways over loopback with no loops`() {
         val idA = wireIdentity("alpha")
         val idB = wireIdentity("beta")

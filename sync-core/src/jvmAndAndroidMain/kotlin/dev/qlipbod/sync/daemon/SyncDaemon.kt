@@ -220,6 +220,15 @@ class SyncDaemon(
     @Synchronized
     fun isConnected(fingerprint: Fingerprint): Boolean = connections[fingerprint.hex]?.isOpen == true
 
+    /**
+     * Snapshot for the owner-facing live status (plan §13): fingerprints of the sessions
+     * that are open *right now*. Presenting this as live is only safe together with a fresh
+     * heartbeat — the connections map dies with the process.
+     */
+    @Synchronized
+    fun connectedFingerprints(): List<Fingerprint> =
+        connections.values.filter { it.isOpen }.map { it.peer.fingerprint }.distinct()
+
     @Synchronized
     private fun attach(connection: PeerConnection): PeerConnection {
         if (closed) {

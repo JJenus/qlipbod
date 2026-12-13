@@ -201,7 +201,7 @@ commands:
   pair     Pair with a device at HOST using the same PIN shown on both sides.
             The confirmed fingerprint is pinned in the trust store.
             --listen opens one pairing attempt for up to 120 seconds, showing a generated PIN.
-  status   Show persisted state (not live connection health).
+  status   Show persisted state, plus live connections while the daemon runs.
   devices  List paired fingerprints; unpair removes one (stop the daemon first).
   pause    Disable sends and incoming clipboard writes until resume.
   doctor   Show platform prerequisites and limitations without network probes.
