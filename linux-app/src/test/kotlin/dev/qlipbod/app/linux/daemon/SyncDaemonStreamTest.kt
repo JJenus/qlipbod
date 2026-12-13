@@ -8,6 +8,8 @@ import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -22,25 +24,38 @@ import kotlin.test.assertTrue
 class SyncDaemonStreamTest {
 
     @Test
-    fun `connected fingerprints reflect only live authenticated sessions`() {
+    fun `connected sessions expose identity and clip activity without payloads`() {
         val idA = wireIdentity("alpha")
         val idB = wireIdentity("beta")
-        val daemonA = newWireDaemon(idA, FakeClipboard(), wireTrust(idA, idB))
-        val daemonB = newWireDaemon(idB, FakeClipboard(), wireTrust(idA, idB))
+        val aClip = FakeClipboard("boot-a")
+        val bClip = FakeClipboard("boot-b")
+        val daemonA = newWireDaemon(idA, aClip, wireTrust(idA, idB))
+        val daemonB = newWireDaemon(idB, bClip, wireTrust(idA, idB))
 
         try {
-            assertEquals(emptyList(), daemonA.connectedFingerprints(), "nothing is connected before a dial")
+            assertEquals(emptyList(), daemonA.connectedSessions(), "nothing is connected before a dial")
 
             link(daemonA, daemonB)
 
-            assertEquals(listOf(idB.fingerprint), daemonA.connectedFingerprints())
-            assertEquals(listOf(idA.fingerprint), daemonB.connectedFingerprints())
+            val aSeesB = daemonA.connectedSessions().single()
+            assertEquals(idB.fingerprint.hex, aSeesB.fingerprint)
+            assertTrue(aSeesB.connectedSinceEpochMillis > 0L)
+            assertNull(aSeesB.lastActivityEpochMillis, "the handshake itself is not clip activity")
+
+            aClip.value = "hello from A"
+            assertTrue(daemonA.poll())
+            await { bClip.value == "hello from A" }
+
+            assertNotNull(daemonA.connectedSessions().single().lastActivityEpochMillis,
+                "sending a clip touches the sender's session")
+            assertNotNull(daemonB.connectedSessions().single().lastActivityEpochMillis,
+                "receiving a clip touches the receiver's session")
         } finally {
             daemonB.close()
             daemonA.close()
         }
 
-        assertEquals(emptyList(), daemonA.connectedFingerprints(), "a closed daemon reports no live peers")
+        assertEquals(emptyList(), daemonA.connectedSessions(), "a closed daemon reports no live sessions")
     }
 
     @Test

@@ -15,6 +15,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import dev.qlipbod.sync.clipboard.ClipboardWatch
 import dev.qlipbod.sync.crypto.Fingerprint
 import java.net.Socket
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Composition root of the Linux daemon (plan §8, §9, §11.1). Owns the wiring between
@@ -57,6 +58,14 @@ class SyncDaemon(
 
     private val connections = LinkedHashMap<String, PeerConnection>()
 
+    /**
+     * Presentation-only session stamps for `status` (plan §13): when a peer connected and
+     * when a clip last crossed. Concurrent because the send path runs off the daemon
+     * monitor; ordering never consults these values.
+     */
+    private val connectedSince = ConcurrentHashMap<String, Long>()
+    private val lastActivity = ConcurrentHashMap<String, Long>()
+
     /** The engine this daemon drives, exposed for observability and future pairing flows. */
     val engine = SyncEngine(
         identity = identity,
@@ -66,7 +75,9 @@ class SyncDaemon(
         winnerStorage = winnerStorage,
         eventSink = EventSink { event ->
             connections.values.filter { it.isOpen }.forEach { connection ->
-                runCatching { connection.send(event) }.onFailure { connection.close() }
+                runCatching { connection.send(event) }
+                    .onSuccess { lastActivity[connection.peer.fingerprint.hex] = System.currentTimeMillis() }
+                    .onFailure { connection.close() }
             }
         },
         listener = object : EngineListener {
@@ -208,6 +219,7 @@ class SyncDaemon(
 
     @Synchronized
     private fun receive(peer: TrustedPeer, event: SyncEvent) {
+        lastActivity[peer.fingerprint.hex] = System.currentTimeMillis()
         refreshPolicy()
         if (!closed && !observedPause) {
             try { engine.onPeerMessage(peer, event) }
@@ -221,13 +233,20 @@ class SyncDaemon(
     fun isConnected(fingerprint: Fingerprint): Boolean = connections[fingerprint.hex]?.isOpen == true
 
     /**
-     * Snapshot for the owner-facing live status (plan §13): fingerprints of the sessions
-     * that are open *right now*. Presenting this as live is only safe together with a fresh
-     * heartbeat — the connections map dies with the process.
+     * Snapshot for the owner-facing live status (plan §13): the sessions that are open
+     * *right now*, with their connect/last-clip stamps. Presenting this as live is only
+     * safe together with a fresh heartbeat — the connections map dies with the process.
      */
     @Synchronized
-    fun connectedFingerprints(): List<Fingerprint> =
-        connections.values.filter { it.isOpen }.map { it.peer.fingerprint }.distinct()
+    fun connectedSessions(): List<LiveConnection> =
+        connections.values.filter { it.isOpen }.distinctBy { it.peer.fingerprint.hex }.map { connection ->
+            val hex = connection.peer.fingerprint.hex
+            LiveConnection(
+                fingerprint = hex,
+                connectedSinceEpochMillis = connectedSince[hex] ?: 0L,
+                lastActivityEpochMillis = lastActivity[hex],
+            )
+        }
 
     @Synchronized
     private fun attach(connection: PeerConnection): PeerConnection {
@@ -243,6 +262,7 @@ class SyncDaemon(
         }
         existing?.close()
         connections[key] = connection
+        connectedSince[key] = System.currentTimeMillis()
         return connection
     }
 
@@ -252,6 +272,8 @@ class SyncDaemon(
         latestShared = null
         connections.values.forEach { runCatching { it.close() } }
         connections.clear()
+        connectedSince.clear()
+        lastActivity.clear()
     }
 
     private fun readClipboard(): String? = runCatching { clipboard.read() }.getOrNull()

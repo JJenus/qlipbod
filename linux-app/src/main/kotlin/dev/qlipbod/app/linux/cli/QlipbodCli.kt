@@ -168,7 +168,7 @@ object QlipbodCli {
                                 daemonFingerprint = started.daemon.identity.fingerprint.hex,
                                 syncPort = started.boundPort,
                                 paused = File(command.dataDir, "paused").exists(),
-                                connectedPeers = started.daemon.connectedFingerprints().map { it.hex },
+                                connections = started.daemon.connectedSessions(),
                                 heartbeatEpochMillis = System.currentTimeMillis(),
                             )
                         },
@@ -322,6 +322,9 @@ object QlipbodCli {
             "kept as ${recovered.backup.name} and loaded as empty")
     }
 
+    /** Coarse on purpose: a heartbeat is 5s, so second-level precision would overstate it. */
+    private fun activityAge(ageMs: Long): String = "${(ageMs.coerceAtLeast(0)) / 1000}s"
+
     private fun quarantinedState(dataDir: File): List<File> =
         listOf("trust.json", "history.json").flatMap { StateQuarantine.find(File(dataDir, it)) }
 
@@ -344,15 +347,21 @@ object QlipbodCli {
         }
         out("daemon: running; heartbeat ${live.ageMs(now) / 1000}s ago; sync port ${live.syncPort}" +
             (if (live.paused) "; sync paused" else ""))
-        if (live.connectedPeers.isEmpty()) {
+        if (live.connections.isEmpty()) {
             out("connections: none connected")
             return
         }
-        out("connections: ${live.connectedPeers.size} connected")
-        live.connectedPeers.forEach { hex ->
+        out("connections: ${live.connections.size} connected")
+        live.connections.forEach { connection ->
             // The file is owner-only, but status output is a terminal: never echo raw bytes.
-            val label = peers.firstOrNull { it.fingerprint.hex == hex }?.label
-            out("  ${safeLabel(hex)}${if (label != null) "  ${safeLabel(label)}" else ""}")
+            val label = peers.firstOrNull { it.fingerprint.hex == connection.fingerprint }?.label
+            val connected = activityAge(now - connection.connectedSinceEpochMillis)
+            val clips = connection.lastActivityEpochMillis
+                ?.let { "last clip ${activityAge(now - it)} ago" }
+                ?: "no clips yet"
+            out("  ${safeLabel(connection.fingerprint)}" +
+                (if (label != null) "  ${safeLabel(label)}" else "") +
+                "  connected $connected; $clips")
         }
     }
 }

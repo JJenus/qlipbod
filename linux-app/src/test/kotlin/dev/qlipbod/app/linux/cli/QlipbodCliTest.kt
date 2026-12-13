@@ -9,7 +9,11 @@ import dev.qlipbod.app.linux.daemon.wireIdentity
 import dev.qlipbod.sync.discovery.DiscoveredDevice
 import dev.qlipbod.sync.discovery.DiscoveryService
 import dev.qlipbod.sync.pairing.PairingTransport
+import dev.qlipbod.sync.daemon.LiveConnection
+import dev.qlipbod.sync.daemon.LiveStatus
+import dev.qlipbod.sync.daemon.LiveStatusStore
 import dev.qlipbod.sync.storage.JsonTrustStorage
+import dev.qlipbod.sync.storage.StateDirectoryLock
 import dev.qlipbod.sync.trust.TrustStore
 import java.io.File
 import java.net.ServerSocket
@@ -173,10 +177,10 @@ class QlipbodCliTest {
     @Test
     fun `status treats an abandoned heartbeat as stale instead of connected`() {
         val dir = tempDir()
-        dev.qlipbod.sync.daemon.LiveStatusStore(File(dir, "runtime-status.json")).write(
-            dev.qlipbod.sync.daemon.LiveStatus(
+        LiveStatusStore(File(dir, "runtime-status.json")).write(
+            LiveStatus(
                 daemonFingerprint = "a".repeat(64), syncPort = 4343, paused = false,
-                connectedPeers = listOf("b".repeat(64)),
+                connections = listOf(LiveConnection("b".repeat(64), System.currentTimeMillis() - 130_000)),
                 heartbeatEpochMillis = System.currentTimeMillis() - 120_000,
             ),
         )
@@ -185,6 +189,38 @@ class QlipbodCliTest {
         assertEquals(QlipbodCli.EXIT_OK, QlipbodCli.run(arrayOf("status", "--data-dir", dir.path), FakePlatform(), out = { out += it }))
         assertTrue(out.any { it.startsWith("daemon: not running") && it.contains("last heartbeat") }, out.joinToString("\n"))
         assertTrue(out.none { it.contains("b".repeat(64)) }, "a stale peer list must never be presented as live")
+    }
+
+    /**
+     * A connection line is only useful with the paired label and whether clips are actually
+     * moving: "connected" alone still leaves the user guessing (plan §13).
+     */
+    @Test
+    fun `status shows each live connection with its paired label and clip activity`() {
+        val dir = tempDir()
+        val peer = dev.qlipbod.sync.crypto.Fingerprint.ofDigest(
+            dev.qlipbod.sync.crypto.Sha256.digest("phone".encodeToByteArray()))
+        JsonTrustStorage(File(dir, "trust.json")).save(
+            listOf(dev.qlipbod.sync.trust.TrustedPeer(peer, "Keres' Pixel", 0L)))
+
+        val now = System.currentTimeMillis()
+        // Holding the owner lock in-process is the same signal a running daemon gives.
+        StateDirectoryLock.acquire(dir).use {
+            LiveStatusStore(File(dir, "runtime-status.json")).write(LiveStatus(
+                daemonFingerprint = "a".repeat(64), syncPort = 4343, paused = false,
+                connections = listOf(LiveConnection(peer.hex, now - 42_000, now)),
+                heartbeatEpochMillis = now,
+            ))
+
+            val out = mutableListOf<String>()
+            assertEquals(QlipbodCli.EXIT_OK,
+                QlipbodCli.run(arrayOf("status", "--data-dir", dir.path), FakePlatform(), out = { out += it }))
+
+            assertTrue(out.any { it == "connections: 1 connected" }, out.joinToString("\n"))
+            val line = out.single { it.contains(peer.hex) }
+            assertTrue(line.contains("Keres' Pixel"), line)
+            assertTrue(line.contains("connected") && line.contains("last clip"), line)
+        }
     }
 
     @Test

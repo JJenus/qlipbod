@@ -23,12 +23,17 @@ class LiveStatusTest {
         daemonFingerprint = "a".repeat(64),
         syncPort = 4343,
         paused = false,
-        connectedPeers = listOf("b".repeat(64)),
+        connections = listOf(
+            LiveConnection(fingerprint = "b".repeat(64), connectedSinceEpochMillis = 500L,
+                lastActivityEpochMillis = 900L),
+            // A session with no clip traffic yet must round-trip as "no activity", not as 0.
+            LiveConnection(fingerprint = "c".repeat(64), connectedSinceEpochMillis = 700L),
+        ),
         heartbeatEpochMillis = heartbeat,
     )
 
     @Test
-    fun `live status round-trips fingerprints and heartbeat`() {
+    fun `live status round-trips sessions, activity, and heartbeat`() {
         val store = LiveStatusStore(tempFile())
 
         store.write(status())

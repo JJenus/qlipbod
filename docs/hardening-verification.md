@@ -88,6 +88,7 @@ have an 80% gate. Line coverage is gated in both modules.
 | Corrupt trust/history is kept as `.corrupt-<epoch>`, never overwritten or deleted | `JsonStoresTest` |
 | A quarantined state file is reported at load and by `status`/`devices`/`doctor` | `QlipbodCliTest` |
 | Live connections are claimed only with the owner lock plus a fresh heartbeat | `LiveStatusTest`, `SyncDaemonStreamTest` |
+| Per-session connect/last-clip stamps follow real sends and receives, payload-free | `SyncDaemonStreamTest`, `QlipbodCliTest` |
 | A stale/abandoned heartbeat is never presented as a connected peer list | `QlipbodCliTest` |
 
 Installed-distribution `help` and `doctor` smoke commands also exited successfully.
@@ -107,7 +108,7 @@ launcher because the package is not installed there; a clean deployment is not v
   load test, or suspend/network-roaming matrix was performed.
 - Live status is a 5-second heartbeat file (`runtime-status.json`) gated on the owner
   lock and a 15-second freshness window, so it can lag reality by up to one interval and
-  cannot show per-peer throughput or a peer that is reconnecting. Verified on loopback and
+  cannot show per-peer throughput, clip history, or a peer that is reconnecting. Verified on loopback and
   with a real `installDist` start/SIGTERM/SIGKILL cycle, not on a real multi-device LAN.
 - Local history is plaintext. Linux sensitive-clip detection is not automatic. Corrupt
   trust/history JSON still boots as an empty store, but the unreadable file is kept as

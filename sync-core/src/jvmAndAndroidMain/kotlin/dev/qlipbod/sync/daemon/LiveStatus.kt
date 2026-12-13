@@ -8,20 +8,32 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
+ * One authenticated session as seen by the daemon at heartbeat time. [lastActivityEpochMillis]
+ * is when a clip frame was last accepted from or acknowledged to this peer — it says
+ * *that* something crossed, never *what*.
+ */
+@Serializable
+data class LiveConnection(
+    val fingerprint: String,
+    val connectedSinceEpochMillis: Long,
+    val lastActivityEpochMillis: Long? = null,
+)
+
+/**
  * What `qlipbod status` may claim about a *running* daemon (plan §13). A separate
  * `status` process cannot ask the daemon anything without opening a control channel, so
  * the daemon publishes this instead: which paired fingerprints are connected right now,
  * which port it bound, and when it last proved it was alive.
  *
- * Deliberately payload-free: fingerprint hex, counters, and a timestamp. Nothing here
- * may ever describe clipboard content, including in a "last clip" summary.
+ * Deliberately payload-free: fingerprint hex, counters, and wall-clock stamps used for
+ * *display only* — never for ordering, which stays Lamport-monotonic (§7).
  */
 @Serializable
 data class LiveStatus(
     val daemonFingerprint: String,
     val syncPort: Int,
     val paused: Boolean,
-    val connectedPeers: List<String>,
+    val connections: List<LiveConnection>,
     val heartbeatEpochMillis: Long,
 ) {
     /** Never negative: a clock that stepped backwards must not look like a fresh heartbeat. */

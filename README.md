@@ -18,7 +18,7 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary + live connection health, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
-| Tests | **107 core + 77 Linux**; latest run: no failures or skips |
+| Tests | **107 core + 78 Linux**; latest run: no failures or skips |
 | Android app | Not implemented; clipboard-access feasibility must be proven on real devices |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
@@ -140,9 +140,11 @@ clipboard prompts, and home-screen installation still need physical-device valid
 - `status` reports live connections only when both hold: the data-directory owner lock is
   held and `runtime-status.json` has a heartbeat younger than 15 seconds. Otherwise it says
   the daemon is not running, or that live state is unavailable. That file carries
-  fingerprints, port, pause flag, and a timestamp — never clipboard content — and a clean
-  shutdown deletes it. A daemon killed with SIGKILL therefore shows as "not running; last
-  heartbeat Ns ago (stale)" instead of presenting a dead peer list as connected.
+  fingerprints, port, pause flag, connect/last-clip timestamps, and a heartbeat — never
+  clipboard content — and a clean shutdown deletes it. A daemon killed with SIGKILL
+  therefore shows as "not running; last heartbeat Ns ago (stale)" instead of presenting a
+  dead peer list as connected. Per-peer "last clip Ns ago" is wall-clock display state,
+  never an ordering input.
 
 ## Repository structure
 
@@ -166,7 +168,7 @@ registered shared source set is a reuse seam, not evidence of Android compatibil
 Tests cover certificate replay refusal, real mutual TLS, matching/mismatched PINs,
 PAKE wire initiation, clock persistence, alternating/concurrent copies, echo expiry,
 native event subscriptions, subprocess deadlines, reconnect, handshake isolation, corrupt-state
-quarantine/recovery reporting, and live-status freshness/staleness. X11 and multicast integration tests are
+quarantine/recovery reporting, live-status freshness/staleness, and per-peer connect/last-clip stamps. X11 and multicast integration tests are
 environment-gated: always inspect skipped counts rather than treating a green build as
 proof that hardware-dependent tests ran.
 
@@ -176,12 +178,12 @@ Coverage reports: `sync-core/build/reports/jacoco/coverageReport/` and
 `build` enforces at least **80% line coverage** in each module. The core report
 combines core and Linux integration execution data; measuring core tests alone would
 incorrectly report the daemon/TLS code as untested. Latest full-run line coverage:
-**93.9% core, 88.7% Linux**. Browser evidence is recorded in
+**94.4% core, 89.3% Linux**. Browser evidence is recorded in
 [`docs/browser-verification.md`](docs/browser-verification.md). Branch coverage is lower;
 see the evidence reports.
 
 Remaining: real-device Android feasibility/app, real Wayland/compositor validation,
 hotspot/suspend/network-change testing, and clean-machine validation of the systemd
-package. `status` shows connected peers but not per-peer throughput/history, and the
-browser companion has no live view of them yet. Rich media and off-LAN relay are
-deliberately deferred until text sync is dependable.
+package. `status` shows connect age and last clip time per peer, but not throughput,
+history, or reconnect attempts; the browser companion has no live view of connections
+yet. Rich media and off-LAN relay are deliberately deferred until text sync is dependable.
