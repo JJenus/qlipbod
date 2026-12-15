@@ -29,6 +29,8 @@ class SyncEngine(
     private val eventSink: EventSink,
     private val listener: EngineListener? = null,
     private val winnerStorage: WinnerStorage? = null,
+    /** Wall-clock source for [SyncEvent.sentAtMillis] (display/audit only, never ordering). */
+    private val nowMillis: () -> Long? = { null },
 ) {
 
     private val restoredWinner = history.recent().maxByOrNull { it.totalOrderKey() }
@@ -57,7 +59,12 @@ class SyncEngine(
         if (fromNetwork) return // already recorded when it arrived from the peer
         if (sensitive) return   // sync policy: sensitive never leaves the device (§10.4)
 
-        val event = SyncEvent(origin = identity.deviceId, sequence = clock.next(), payload = content)
+        val event = SyncEvent(
+            origin = identity.deviceId,
+            sequence = clock.next(),
+            payload = content,
+            sentAtMillis = nowMillis(),
+        )
         try {
             dev.qlipbod.sync.protocol.FrameCodec.encodeFrame(event)
         } catch (_: IllegalArgumentException) {

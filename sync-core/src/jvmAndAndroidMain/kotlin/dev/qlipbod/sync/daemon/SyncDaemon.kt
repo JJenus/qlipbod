@@ -65,6 +65,8 @@ class SyncDaemon(
      */
     private val connectedSince = ConcurrentHashMap<String, Long>()
     private val lastActivity = ConcurrentHashMap<String, Long>()
+    private val lastReceivedAt = ConcurrentHashMap<String, Long>()
+    private val lastSentAt = ConcurrentHashMap<String, Long>()
 
     /** The engine this daemon drives, exposed for observability and future pairing flows. */
     val engine = SyncEngine(
@@ -73,10 +75,16 @@ class SyncDaemon(
         clock = clock,
         history = history,
         winnerStorage = winnerStorage,
+        nowMillis = { System.currentTimeMillis() },
         eventSink = EventSink { event ->
             connections.values.filter { it.isOpen }.forEach { connection ->
                 runCatching { connection.send(event) }
-                    .onSuccess { lastActivity[connection.peer.fingerprint.hex] = System.currentTimeMillis() }
+                    .onSuccess {
+                        val now = System.currentTimeMillis()
+                        val key = connection.peer.fingerprint.hex
+                        lastActivity[key] = now
+                        lastSentAt[key] = now
+                    }
                     .onFailure { connection.close() }
             }
         },
@@ -219,9 +227,15 @@ class SyncDaemon(
 
     @Synchronized
     private fun receive(peer: TrustedPeer, event: SyncEvent) {
-        lastActivity[peer.fingerprint.hex] = System.currentTimeMillis()
+        val receivedAt = System.currentTimeMillis()
+        val key = peer.fingerprint.hex
+        lastActivity[key] = receivedAt
+        lastReceivedAt[key] = receivedAt
         refreshPolicy()
         if (!closed && !observedPause) {
+            val sentAt = event.sentAtMillis
+            val sentPart = if (sentAt != null) " sentAt=$sentAt deltaMs=${(receivedAt - sentAt).coerceAtLeast(0)}" else " sentAt=unknown"
+            onNotice("clip received seq=${event.sequence} origin=${event.origin.value.take(12)}…$sentPart receivedAt=$receivedAt")
             try { engine.onPeerMessage(peer, event) }
             catch (_: Exception) { onNotice("incoming clipboard processing failed; check state directory access") }
         }
@@ -245,6 +259,8 @@ class SyncDaemon(
                 fingerprint = hex,
                 connectedSinceEpochMillis = connectedSince[hex] ?: 0L,
                 lastActivityEpochMillis = lastActivity[hex],
+                lastReceivedAtEpochMillis = lastReceivedAt[hex],
+                lastSentAtEpochMillis = lastSentAt[hex],
             )
         }
 
@@ -274,6 +290,8 @@ class SyncDaemon(
         connections.clear()
         connectedSince.clear()
         lastActivity.clear()
+        lastReceivedAt.clear()
+        lastSentAt.clear()
     }
 
     private fun readClipboard(): String? = runCatching { clipboard.read() }.getOrNull()

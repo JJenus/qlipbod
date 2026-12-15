@@ -24,8 +24,13 @@ class LiveStatusTest {
         syncPort = 4343,
         paused = false,
         connections = listOf(
-            LiveConnection(fingerprint = "b".repeat(64), connectedSinceEpochMillis = 500L,
-                lastActivityEpochMillis = 900L),
+            LiveConnection(
+                fingerprint = "b".repeat(64),
+                connectedSinceEpochMillis = 500L,
+                lastActivityEpochMillis = 900L,
+                lastReceivedAtEpochMillis = 900L,
+                lastSentAtEpochMillis = 800L,
+            ),
             // A session with no clip traffic yet must round-trip as "no activity", not as 0.
             LiveConnection(fingerprint = "c".repeat(64), connectedSinceEpochMillis = 700L),
         ),

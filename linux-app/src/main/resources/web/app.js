@@ -304,7 +304,8 @@ $("create-invite-button").addEventListener("click", async () => {
   try {
     const invite = await api("/api/invite", { method: "POST", body: {} });
     $("invite-link").value = invite.url;
-    $("invite-qr").src = invite.qr;
+    if (invite.qr) $("invite-qr").src = invite.qr;
+    else $("invite-qr").removeAttribute("src");
     $("invite-panel").hidden = false;
     inviteExpires = Date.now() + invite.expiresInSeconds * 1000;
     notice(

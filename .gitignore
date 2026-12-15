@@ -8,4 +8,4 @@ local.properties
 out/
 captures/
 .externalNativeBuild/
-.cxx/
+.cxx/local.properties

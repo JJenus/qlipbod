@@ -208,7 +208,13 @@ class QlipbodCliTest {
         StateDirectoryLock.acquire(dir).use {
             LiveStatusStore(File(dir, "runtime-status.json")).write(LiveStatus(
                 daemonFingerprint = "a".repeat(64), syncPort = 4343, paused = false,
-                connections = listOf(LiveConnection(peer.hex, now - 42_000, now)),
+                connections = listOf(LiveConnection(
+                    fingerprint = peer.hex,
+                    connectedSinceEpochMillis = now - 42_000,
+                    lastActivityEpochMillis = now - 5_000,
+                    lastReceivedAtEpochMillis = now - 5_000,
+                    lastSentAtEpochMillis = now - 12_000,
+                )),
                 heartbeatEpochMillis = now,
             ))
 
@@ -219,7 +225,8 @@ class QlipbodCliTest {
             assertTrue(out.any { it == "connections: 1 connected" }, out.joinToString("\n"))
             val line = out.single { it.contains(peer.hex) }
             assertTrue(line.contains("Keres' Pixel"), line)
-            assertTrue(line.contains("connected") && line.contains("last clip"), line)
+            assertTrue(line.contains("connected") && line.contains("last activity"), line)
+            assertTrue(line.contains("received") && line.contains("sent"), line)
         }
     }
 

@@ -357,11 +357,14 @@ object QlipbodCli {
             val label = peers.firstOrNull { it.fingerprint.hex == connection.fingerprint }?.label
             val connected = activityAge(now - connection.connectedSinceEpochMillis)
             val clips = connection.lastActivityEpochMillis
-                ?.let { "last clip ${activityAge(now - it)} ago" }
+                ?.let { "last activity ${activityAge(now - it)} ago" }
                 ?: "no clips yet"
+            val received = connection.lastReceivedAtEpochMillis?.let { "received ${activityAge(now - it)} ago" }
+            val sent = connection.lastSentAtEpochMillis?.let { "sent ${activityAge(now - it)} ago" }
+            val detail = listOfNotNull(received, sent).joinToString(", ").let { if (it.isEmpty()) "" else "; $it" }
             out("  ${safeLabel(connection.fingerprint)}" +
                 (if (label != null) "  ${safeLabel(label)}" else "") +
-                "  connected $connected; $clips")
+                "  connected $connected; $clips$detail")
         }
     }
 }

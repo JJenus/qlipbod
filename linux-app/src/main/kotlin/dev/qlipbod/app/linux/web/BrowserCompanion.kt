@@ -83,6 +83,10 @@ internal class BrowserCompanion(
         check(!closed.get() && started.compareAndSet(false, true)) { "browser companion already started or closed" }
         primary.start()
         if (owner !== primary) owner.start()
+        // AWT/ImageIO QR warmup can be slow on first use; never pay it on the invite click path.
+        Thread({
+            runCatching { BrowserQr.image("https://qlipbod.invalid/#warmup") }
+        }, "qlipbod-qr-warmup").apply { isDaemon = true }.start()
     }
 
     override fun close() {
@@ -124,6 +128,8 @@ internal class BrowserCompanion(
                     val body = body(exchange, setOf("invite", "label"))
                     val token = try { access.pair(string(body, "invite"), string(body, "label")) }
                     catch (_: Exception) { throw Problem(401, "invite is invalid, expired, used, or browser limit reached") }
+                    val label = runCatching { string(body, "label") }.getOrDefault("browser")
+                    System.err.println("qlipbod: browser paired label=$label at=${System.currentTimeMillis()}")
                     exchange.responseHeaders.add("Set-Cookie", "$COOKIE=$token; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800")
                     json(exchange, 200, buildJsonObject { put("connected", true) })
                     return
@@ -145,6 +151,8 @@ internal class BrowserCompanion(
                             val text = string(body(exchange, setOf("text")), "text")
                             try { daemon.publishManualClip(text) }
                             catch (_: IllegalArgumentException) { throw Problem(413, "encoded clipboard exceeds size limit") }
+                            val who = if (isOwner) "owner" else (browser?.label ?: "browser")
+                            System.err.println("qlipbod: browser clip published by=$who bytes=${text.toByteArray().size} at=${System.currentTimeMillis()}")
                         }
                         snapshot(exchange)
                     }
@@ -159,8 +167,18 @@ internal class BrowserCompanion(
                         ownerOnly(isOwner); requirePost(exchange); body(exchange, emptySet())
                         val remote = remoteOrigin ?: throw Problem(409, "configure LAN HTTPS with browser-init before inviting a phone")
                         val link = "$remote/#invite=${access.createInvite()}"
+                        // QR generation uses AWT/ImageIO; first use can be slow (font/toolkit warmup).
+                        // Never block the invite response on it — the link is the critical part.
+                        val qr = runCatching {
+                            val task = java.util.concurrent.FutureTask { BrowserQr.image(link) }
+                            val t = Thread(task, "qlipbod-qr").apply { isDaemon = true }
+                            t.start()
+                            task.get(3, TimeUnit.SECONDS)
+                        }.getOrNull()
                         json(exchange, 200, buildJsonObject {
-                            put("url", link); put("qr", BrowserQr.image(link)); put("expiresInSeconds", 300)
+                            put("url", link)
+                            if (qr != null) put("qr", qr)
+                            put("expiresInSeconds", 300)
                         })
                     }
                     "/api/clients" -> {
@@ -192,8 +210,9 @@ internal class BrowserCompanion(
                 }
             } catch (error: Problem) {
                 runCatching { json(exchange, error.status, buildJsonObject { put("error", error.message) }) }
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 // Never put clipboard text, credentials, parser input, or stack traces in a response/log.
+                // Catch Throwable so an AWT/QR or runtime Error cannot kill a browser worker thread.
                 runCatching { json(exchange, 503, buildJsonObject { put("error", "desktop operation failed; check the desktop and retry") }) }
             }
         }

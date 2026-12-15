@@ -8,15 +8,20 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * One authenticated session as seen by the daemon at heartbeat time. [lastActivityEpochMillis]
- * is when a clip frame was last accepted from or acknowledged to this peer — it says
- * *that* something crossed, never *what*.
+ * One authenticated session as seen by the daemon at heartbeat time. Timestamps are
+ * wall-clock *display/audit* state — they say that something crossed and roughly when,
+ * never *what*, and never participate in ordering (which stays Lamport §7).
  */
 @Serializable
 data class LiveConnection(
     val fingerprint: String,
     val connectedSinceEpochMillis: Long,
+    /** Last time any clip crossed this session in either direction (back-compat aggregate). */
     val lastActivityEpochMillis: Long? = null,
+    /** When the last clip was accepted from this peer (local wall clock). */
+    val lastReceivedAtEpochMillis: Long? = null,
+    /** When the last clip was handed to this peer's transport (local wall clock). */
+    val lastSentAtEpochMillis: Long? = null,
 )
 
 /**

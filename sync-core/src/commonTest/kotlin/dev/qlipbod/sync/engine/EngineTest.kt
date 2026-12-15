@@ -62,6 +62,22 @@ class EngineTest {
         assertTrue(a.sink.sent.isEmpty())
     }
 
+    @Test
+    fun `local clips carry a send timestamp when a wall clock is provided`() {
+        val identity = TestIdentity(DeviceId("alpha"))
+        val sink = DeferredSink()
+        val engine = SyncEngine(
+            identity = identity,
+            trustStore = TrustStore(),
+            clock = InMemoryMonotonicClock(),
+            history = ClipHistory(capacity = 50, storage = InMemoryHistoryStorage()),
+            eventSink = sink,
+            nowMillis = { 1_735_000_000_000L },
+        )
+        engine.onLocalClipChanged("hello")
+        assertEquals(1_735_000_000_000L, sink.sent.single().sentAtMillis)
+    }
+
 
     private val trustStorage = InMemoryTrustStorage()
     private val trustStore = TrustStore(trustStorage)
