@@ -57,11 +57,15 @@ object QlipbodRuntime {
     private var appContext: Context? = null
     private var androidClipboard: AndroidClipboard? = null
     private var knownAddresses: KnownAddresses? = null
+    private var closing: java.util.concurrent.Future<*>? = null
     private val snap = AtomicReference(Snapshot())
 
     fun snapshot(): Snapshot = snap.get()
 
     fun start(context: Context, onChange: () -> Unit = {}) {
+        // A restart right after stop must not race the previous close for the state-directory lock.
+        val pendingClose = synchronized(lock) { closing }
+        pendingClose?.let { runCatching { it.get(5, java.util.concurrent.TimeUnit.SECONDS) } }
         synchronized(lock) {
             if (runtime != null) return
             val app = context.applicationContext
@@ -173,12 +177,14 @@ object QlipbodRuntime {
             runtime = null; daemon = null; directoryLock = null
             rr to ll
         }
-        io.execute {
+        val pending = io.submit(Runnable {
+            AppLog.i("service:stop")
             runCatching { r?.close() }
             runCatching { l?.close() }
             update { it.copy(running = false, status = "stopped") }
             onChange()
-        }
+        })
+        synchronized(lock) { closing = pending }
     }
 
     fun refresh(onChange: () -> Unit = {}) {

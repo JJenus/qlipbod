@@ -7,9 +7,11 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 
 /**
  * Keeps the sync daemon alive (plan §8/§13). Copies drive the daemon automatically: a native
@@ -30,7 +32,9 @@ class SyncService : Service() {
             }
         }
         ensureChannel()
-        startForeground(NOTIF_ID, notification("Starting sync…"))
+        // connectedDevice, not dataSync: Android 15 force-stops dataSync services after about six hours, while a LAN
+        // peer link is exactly what connectedDevice is for. CHANGE_WIFI_MULTICAST_STATE (manifest) is its prerequisite.
+        ServiceCompat.startForeground(this, NOTIF_ID, notification("Starting sync…"), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         QlipbodRuntime.start(this) {
             val n = notification(statusLine())
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
