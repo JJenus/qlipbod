@@ -20,7 +20,7 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary + live connection health, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
 | Tests | **109 core + 78 Linux**; latest run: no failures or skips |
-| Android app | Auto sync via copy-event focus probe + foreground service; `Manual sync` is the only explicit resend; real-device boot, copy listening, and pairing verified, end-to-end sync check still outstanding |
+| Android app | Auto sync via copy-event focus probe + foreground service; scan-to-pair QR, `qlipbod://pair` link, mDNS (NSD) auto-reconnect and remembered addresses; sensitive clips never sync; `Manual sync` is the only explicit resend; builds and unit-tests in CI, on-device runbook in `docs/seamless-sync-plan.md` |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
 peers together. Existing certificates/fingerprint pins survive; new pairings also bind
@@ -47,14 +47,33 @@ for installation and service configuration.
 
 ### Pair, then sync
 
-Stop the daemon on both devices before changing trust. Each data directory has an
+### Scan to pair (phone)
+
+No IP, port or PIN is typed. The daemon can keep running while you pair.
+
+```bash
+qlipbod start                 # once; stays running
+qlipbod pair --listen         # prints a QR code and a qlipbod://pair link, valid 120 seconds
+```
+
+In the Android app tap **Scan QR to pair**. The scan pairs both devices (the link carries the
+one-time secret and the computer's fingerprint, and the phone checks it paired with that
+fingerprint), the phone dials the computer straight away, and from then on both reconnect on
+their own through mDNS, falling back to the last address that worked. Without a camera, open
+the printed link on the phone (the app asks before pairing), or over adb on a debug build:
+`scripts/adb/qlipbod-adb.sh pair '<link>'`. See `docs/seamless-sync-plan.md` for the design,
+the wireless-adb test runbook, and how to collect diagnostics.
+
+### Typed PIN (two computers, or no camera)
+
+Stop the daemon on both devices before changing trust in this mode. Each data directory has an
 exclusive owner lock; two processes must not allocate sequences or overwrite trust
 from the same state concurrently.
 
 ```bash
 # Device A: explicit consent, one attempt, wait at most 120 seconds for a connection.
 # Prints a fresh six-digit PIN. Only the user-initiated listener prints this secret.
-qlipbod pair --listen
+qlipbod pair --listen --no-qr
 
 # Device B: enter A's PIN at the terminal prompt.
 qlipbod pair 192.168.1.20

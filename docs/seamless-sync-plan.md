@@ -1,6 +1,6 @@
 # Seamless pairing and sync plan (Android + Linux)
 
-Status: in progress on branch `seamless-pairing` (based on `main`). Design authority remains
+Status: S0-S8 implemented on branch `seamless-pairing` (based on `main`); CI green (builds and tests the Android module). On-device verification pending; see "Verification status". Design authority remains
 `clipboard-sync-plan.md`; this file is the execution plan for §5 (auto-connect), §8 (Android) and §9
 (manual fallback becomes the exception, not the path). Update the status column as slices land.
 
@@ -55,15 +55,15 @@ that worked (stored per peer) when multicast is filtered.
 
 | # | Slice | Why now | Status |
 | --- | --- | --- | --- |
-| S0 | CI builds Android and surfaces compiler errors as annotations; this plan; diagnostics scripts | Without a verified build nothing else can be trusted | in progress |
-| S1 | `PairingInvite` (core, TDD): build/parse/validate | Everything below depends on one tested format | |
-| S2 | Desktop: `pair --listen` QR in terminal + multi-attempt window for QR secrets | Removes typing on the desktop side | |
-| S3 | Daemon-hosted pairing window (control files) so pairing works while `start` is running | Otherwise "seamless" needs a daemon stop | |
-| S4 | Android: deep link + scanner + auto-pair + immediate connect + remembered address | Removes typing on the phone | |
-| S5 | Android: `NsdDiscovery` (advertise + browse), multicast lock, network-change re-browse | Auto-reconnect to remembered devices | |
-| S6 | Android: diagnostics log file + debug broadcasts (`DUMP`, `PAIR`) | Debuggable over adb | |
-| S7 | Reliability: Android 15 `dataSync` timeout handling, stop/start race, `watch()` + foreground-aware polling | Prevents silent death | |
-| S8 | Sensitive-clip flag plumbed through `ClipboardAdapter` (`EXTRA_IS_SENSITIVE`, API 33+) | Password-manager copies must not sync | |
+| S0 | CI builds Android and surfaces compiler errors as annotations; this plan; diagnostics scripts | Without a verified build nothing else can be trusted | done except CI annotations (the token lacks `workflow` scope) |
+| S1 | `PairingInvite` (core, TDD): build/parse/validate | Everything below depends on one tested format | done, CI green |
+| S2 | Desktop: `pair --listen` QR in terminal + multi-attempt window for QR secrets | Removes typing on the desktop side | done, CI green |
+| S3 | Daemon-hosted pairing window (control files) so pairing works while `start` is running | Otherwise "seamless" needs a daemon stop | done, CI green |
+| S4 | Android: deep link + scanner + auto-pair + immediate connect + remembered address | Removes typing on the phone | done, builds in CI; needs the on-device run (T1) |
+| S5 | Android: `NsdDiscovery` (advertise + browse), network-change re-browse (NsdManager needs no multicast lock) | Auto-reconnect to remembered devices | done, builds in CI; needs the on-device run (T4-T8) |
+| S6 | Android: diagnostics log file + debug broadcasts (`DUMP`, `PAIR`) + `scripts/adb/qlipbod-adb.sh` | Debuggable over adb | done, builds in CI; script syntax-checked and redaction self-tested only |
+| S7 | Reliability: `connectedDevice` foreground type instead of `dataSync` (no Android 15 cap), stop/start race fixed; `watch()` already landed on `main` | Prevents silent death | done, builds in CI; Android 14/15 behavior unverified (test phone is Android 13) |
+| S8 | Sensitive-clip flag plumbed through `ClipboardAdapter` (`EXTRA_IS_SENSITIVE`, API 33+) | Password-manager copies must not sync | done, CI green (core); Android read unverified on device |
 | S9 | Wi-Fi socket binding (`requestNetwork` + `bindSocket`) for hotspots without internet | Plan §8 | |
 | S10 | Nearby-pair list (browse a pairing advert, tap, type nothing but confirm) | Camera-less fallback | |
 
@@ -106,3 +106,14 @@ the desktop's `qlipbod status`/`doctor`/`runtime-status.json` when run on that m
 pairing secrets, public IPs, MAC addresses and SSIDs, and the script refuses to write anything that still contains a
 `k=` secret. The repository is public: review the folder before using `--push`, or paste the files into the chat
 instead. Tell Claude the folder name and the test IDs that failed.
+
+
+## Verification status (what has and has not been proven)
+
+Proven by CI on every push: sync-core and Linux tests (pairing invite, terminal QR, pairing window, daemon hand-off, dial,
+sensitive clips) and the full Android build, lint and Android unit tests (the module is part of `./gradlew build`).
+
+Not yet proven: anything that needs the phone. In particular NSD discovery and advertising on a real network, the QR
+scanner, the deep link, `connectedDevice` on Android 14/15, and reading `EXTRA_IS_SENSITIVE` from a real password manager.
+Run T1-T9 above and send the diagnostics folder; S9 (Wi-Fi socket binding) and S10 (nearby-pair list) stay open until
+those runs say whether they are needed.
