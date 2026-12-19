@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Brief, invisible focus probe (plan §8/§13/§14). Android 10+ denies clipboard reads to an
@@ -15,18 +16,42 @@ import android.view.accessibility.AccessibilityEvent
 class ClipboardProbeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.decorView.postDelayed({
-            val text = AndroidClipboard.readNow(this)
-            Log.d(TAG, "probe source=${intent.getStringExtra(EXTRA_SOURCE) ?: "?"} text=${text?.length ?: 0}")
-            QlipbodRuntime.acceptObservedClipboard(text)
+        if (!running.compareAndSet(false, true)) {
             finish()
+            return
+        }
+        window.decorView.postDelayed({
+            try {
+                val text = AndroidClipboard.readNow(this)
+                Log.d(TAG, "probe source=${intent.getStringExtra(EXTRA_SOURCE) ?: "?"} text=${text?.length ?: 0}")
+                QlipbodRuntime.acceptObservedClipboard(text)
+            } finally {
+                running.set(false)
+                finish()
+            }
         }, PROBE_DELAY_MS)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ForegroundTracker.resumedActivities++
+    }
+
+    override fun onPause() {
+        ForegroundTracker.resumedActivities = (ForegroundTracker.resumedActivities - 1).coerceAtLeast(0)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        running.set(false)
+        super.onDestroy()
     }
 
     companion object {
         private const val TAG = "QlipbodProbe"
         private const val EXTRA_SOURCE = "source"
         private const val PROBE_DELAY_MS = 60L
+        private val running = AtomicBoolean(false)
 
         fun start(source: String, context: android.content.Context) {
             val intent = Intent(context, ClipboardProbeActivity::class.java).apply {
@@ -37,7 +62,7 @@ class ClipboardProbeActivity : Activity() {
             runCatching { context.startActivity(intent) }
         }
 
-        /** UI copy affordances are a fallback trigger; the primary source is the OS clipboard listener. */
+        /** Only explicit copy affordances trigger the fallback probe; OEM content-change spam does not. */
         fun isCopyUiEvent(event: AccessibilityEvent): Boolean {
             if (event.packageName?.toString() == BuildConfigLocal.PACKAGE) return false
             return when (event.eventType) {
@@ -47,12 +72,11 @@ class ClipboardProbeActivity : Activity() {
                         .joinToString(" ").lowercase()
                     COPY_LABELS.any { label.contains(it) }
                 }
-                AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED -> event.text.isNotEmpty()
-                AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ->
-                    event.contentChangeTypes and AccessibilityEvent.CONTENT_CHANGE_TYPE_TEXT != 0
                 else -> false
             }
         }
+
+        val isRunning: Boolean get() = running.get()
 
         private val COPY_LABELS = listOf("copy", "copied", "copy link", "复制链接", "copiar")
     }

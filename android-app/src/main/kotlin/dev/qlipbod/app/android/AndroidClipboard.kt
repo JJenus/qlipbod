@@ -48,6 +48,7 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
     }.getOrDefault(false)
 
     override fun write(text: String) {
+        ClipboardEchoGuard.suppressFor()
         runOnMain {
             val cm = manager() ?: error("clipboard manager unavailable")
             cm.setPrimaryClip(ClipData.newPlainText("qlipbod", text))
