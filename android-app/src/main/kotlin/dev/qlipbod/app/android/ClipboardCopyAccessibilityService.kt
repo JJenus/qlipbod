@@ -4,6 +4,8 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -12,16 +14,17 @@ import android.view.accessibility.AccessibilityEvent
  * Listens for real copy events (plan §8/§13/§14). The OS clipboard listener fires even while
  * another app is foreground; Android 10+ blocks the subsequent read from this service, so the
  * service launches [ClipboardProbeActivity] to read with focus and hand the text to the daemon.
- * Accessibility UI copy events are a fallback for apps whose clipboard listener is silent.
+ * Explicit copy buttons are a fallback for apps whose clipboard listener is silent.
  *
- * This service never reads, logs, or forwards screen text: it only observes event types and
- * labels to decide whether a probe is warranted.
+ * Only explicit copy affordances are listened to: text-selection/window-content events fire
+ * constantly on OEM skins and caused repeated focus probes. This service never reads, logs, or
+ * forwards screen text and never probes while the screen is off or for its own clipboard writes.
  */
 class ClipboardCopyAccessibilityService : AccessibilityService() {
     private var clipboard: ClipboardManager? = null
     private var lastProbeAt = 0L
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
-        probe("clipboard change")
+        if (!ClipboardEchoGuard.isSuppressed()) probe("clipboard change")
     }
 
     override fun onServiceConnected() {
@@ -32,7 +35,7 @@ class ClipboardCopyAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.packageName?.toString() == packageName) return
-        if (ClipboardProbeActivity.isCopyUiEvent(event)) probe("copy ui")
+        if (isInteractive() && ClipboardProbeActivity.isCopyUiEvent(event)) probe("copy ui")
     }
 
     override fun onInterrupt() = Unit
@@ -43,8 +46,14 @@ class ClipboardCopyAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
+    private fun isInteractive(): Boolean {
+        val power = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return true
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) power.isInteractive else @Suppress("DEPRECATION") power.isScreenOn
+    }
+
     private fun probe(source: String) {
-        if (ForegroundTracker.appVisible) return // in-app copies are read by the daemon's own watch
+        if (ForegroundTracker.appVisible || ClipboardProbeActivity.isRunning) return
+        if (!isInteractive()) return
         val now = System.currentTimeMillis()
         synchronized(this) {
             if (now - lastProbeAt < PROBE_DEBOUNCE_MS) return
@@ -56,7 +65,7 @@ class ClipboardCopyAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "QlipbodA11y"
-        private const val PROBE_DEBOUNCE_MS = 350L
+        private const val PROBE_DEBOUNCE_MS = 1_500L
 
         fun isEnabled(context: Context): Boolean {
             val enabled = runCatching {
