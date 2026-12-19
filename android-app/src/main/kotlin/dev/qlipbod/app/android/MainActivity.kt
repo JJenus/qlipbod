@@ -1,6 +1,7 @@
 package dev.qlipbod.app.android
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.content.Intent
 import android.os.Build
@@ -18,6 +19,11 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import dev.qlipbod.sync.pairing.InvalidPairingInviteException
+import dev.qlipbod.sync.pairing.PairingInvite
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -110,23 +116,28 @@ class MainActivity : ComponentActivity() {
         })
         root.addView(gap(12))
 
-        root.addView(label("Connect / Pair (one-time setup)", 16f, true))
+        root.addView(label("Pair a computer", 16f, true))
+        root.addView(label("On the computer run: qlipbod pair --listen, then scan the QR code. Nothing to type; paired devices reconnect on their own."))
+        root.addView(button("Scan QR to pair") { scanToPair() })
+        root.addView(gap(8))
+
+        val manual = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         hostInput = field("Desktop host/IP (e.g. 192.168.0.4)")
         portInput = field("Port (sync 4343 / pairing 4344)", InputType.TYPE_CLASS_NUMBER)
         pinInput = field("PIN (for pairing)", InputType.TYPE_CLASS_NUMBER)
         portInput.setText("4343")
-        root.addView(hostInput)
-        root.addView(portInput)
-        root.addView(button("Connect to host:port") {
+        manual.addView(hostInput)
+        manual.addView(portInput)
+        manual.addView(button("Connect to host:port") {
             val host = hostInput.text.toString().trim()
             val port = portInput.text.toString().trim().toIntOrNull() ?: 0
             if (host.isEmpty() || port <= 0) { toast("Enter host and port"); return@button }
             QlipbodRuntime.connect(host, port) { renderOnMain() }
             toast("Connecting…")
         })
-        root.addView(gap(4))
-        root.addView(pinInput)
-        root.addView(button("Pair with host:pair-port + PIN") {
+        manual.addView(gap(4))
+        manual.addView(pinInput)
+        manual.addView(button("Pair with host:pair-port + PIN") {
             val host = hostInput.text.toString().trim()
             val port = portInput.text.toString().trim().toIntOrNull() ?: 0
             val pin = pinInput.text.toString().trim()
@@ -134,6 +145,10 @@ class MainActivity : ComponentActivity() {
             QlipbodRuntime.pair(host, port, pin) { renderOnMain() }
             toast("Pairing…")
         })
+        root.addView(button("Manual connect (advanced)") {
+            manual.visibility = if (manual.visibility == View.GONE) View.VISIBLE else View.GONE
+        })
+        root.addView(manual)
         root.addView(gap(12))
         root.addView(label("Enable copy listening once in accessibility settings so copies made in other apps reach this service."))
 
@@ -142,6 +157,13 @@ class MainActivity : ComponentActivity() {
 
         startSyncService()
         refresh()
+        handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
     }
 
     override fun onResume() {
@@ -171,6 +193,55 @@ class MainActivity : ComponentActivity() {
     private fun refresh() {
         QlipbodRuntime.refresh { renderOnMain() }
         renderOnMain()
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        val view = intent ?: return
+        if (view.action != Intent.ACTION_VIEW) return
+        val link = view.dataString ?: return
+        view.data = null
+        handlePairLink(link, confirm = true)
+    }
+
+    private fun scanToPair() {
+        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        GmsBarcodeScanning.getClient(this, options).startScan()
+            .addOnSuccessListener { barcode -> handlePairLink(barcode.rawValue, confirm = false) }
+            .addOnFailureListener { error ->
+                AppLog.w("pair:scan-failed", error.javaClass.simpleName)
+                toast("Scan failed: ${error.message ?: error.javaClass.simpleName}")
+            }
+    }
+
+    /** A scanned code was chosen in-app and pairs directly; a link opened from elsewhere always asks first. */
+    private fun handlePairLink(link: String?, confirm: Boolean) {
+        val invite = try {
+            PairingInvite.parse(link.orEmpty())
+        } catch (error: InvalidPairingInviteException) {
+            AppLog.w("pair:bad-link", error.message.orEmpty())
+            toast(error.message ?: "Invalid pairing link")
+            return
+        }
+        if (invite.isExpired(System.currentTimeMillis() / 1000)) {
+            AppLog.w("pair:expired")
+            toast("That pairing code has expired. Run qlipbod pair --listen again.")
+            return
+        }
+        if (!confirm) {
+            startPairing(invite)
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Pair with this computer?")
+            .setMessage("${invite.label ?: invite.deviceId}\nFingerprint ${AppLog.fp(invite.fingerprintHex)}…\n${invite.addresses.joinToString()}")
+            .setPositiveButton("Pair") { _, _ -> startPairing(invite) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun startPairing(invite: PairingInvite) {
+        toast("Pairing…")
+        QlipbodRuntime.pairWithInvite(this, invite) { renderOnMain() }
     }
 
     private fun renderOnMain() {
