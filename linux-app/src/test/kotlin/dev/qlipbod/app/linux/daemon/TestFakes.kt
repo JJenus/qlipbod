@@ -44,6 +44,10 @@ internal class FakeDiscovery : DiscoveryService {
 internal class FakeClipboard(@Volatile var value: String? = null) : ClipboardAdapter {
     var writes = 0
         private set
+
+    /** Whether the platform marks the current clip sensitive (a password manager copy). */
+    @Volatile var sensitive = false
+    override fun isSensitive(): Boolean = sensitive
     override fun read(): String? = value
     override fun write(text: String) {
         writes++

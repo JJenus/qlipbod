@@ -38,6 +38,15 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
         return runOnMain { readNow(appContext) }
     }
 
+    /**
+     * Password managers and OTP fields flag their clips with `android.content.extra.IS_SENSITIVE`
+     * (`ClipDescription.EXTRA_IS_SENSITIVE`, Android 13+). Reading the description needs no window focus,
+     * so this also works for clips observed by the accessibility probe. Older Android never sets the flag.
+     */
+    override fun isSensitive(): Boolean = runCatching {
+        manager()?.primaryClipDescription?.extras?.getBoolean(SENSITIVE_EXTRA, false) ?: false
+    }.getOrDefault(false)
+
     override fun write(text: String) {
         runOnMain {
             val cm = manager() ?: error("clipboard manager unavailable")
@@ -91,6 +100,8 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
     }
 
     companion object {
+        private const val SENSITIVE_EXTRA = "android.content.extra.IS_SENSITIVE"
+
         /** Direct read from a focused window (activity/probe or a main-thread callback). */
         fun readNow(context: Context): String? = runCatching {
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null

@@ -154,6 +154,10 @@ class SyncDaemon(
         lastWritten = null // suppress one accounted-for echo, never all future copies of this text
         lastSeen = value
         if (echoOfOurOwnWrite) return false // the OS echoed our own apply; never rebroadcast (§9)
+        if (runCatching { clipboard.isSensitive() }.getOrDefault(false)) {
+            onNotice("skipped a clip the platform marks sensitive; it stays on this device")
+            return false // password-manager/OTP content never leaves the device (§10.4)
+        }
         try { engine.onLocalClipChanged(value) }
         catch (_: Exception) { onNotice("local clipboard processing failed; check state directory access"); return false }
         return true
