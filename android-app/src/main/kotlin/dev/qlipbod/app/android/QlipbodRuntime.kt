@@ -57,6 +57,7 @@ object QlipbodRuntime {
     private var appContext: Context? = null
     private var androidClipboard: AndroidClipboard? = null
     private var knownAddresses: KnownAddresses? = null
+    private var wifiBinder: WifiBinder? = null
     private var closing: java.util.concurrent.Future<*>? = null
     private val snap = AtomicReference(Snapshot())
 
@@ -104,6 +105,7 @@ object QlipbodRuntime {
                     onNotice = { msg -> update { it.copy(status = msg) }; onChange() },
                 )
                 val holder = arrayOfNulls<DaemonRuntime>(1)
+                wifiBinder = WifiBinder(app).also { it.start() }
                 val known = KnownAddresses(File(dir, "known-addresses"))
                 knownAddresses = known
                 val remembered = known.all()
@@ -160,11 +162,13 @@ object QlipbodRuntime {
                         update { it.copy(running = false, status = "start failed", error = e.message ?: e.toString()) }
                         runCatching { r.close() }
                         runCatching { dirLock.close() }
-                        synchronized(lock) { if (runtime === r) { runtime = null; daemon = null; directoryLock = null } }
+                        synchronized(lock) { if (runtime === r) { runtime = null; daemon = null; directoryLock = null; runCatching { wifiBinder?.close() }; wifiBinder = null } }
                         onChange()
                     }
                 }
             } catch (e: Exception) {
+                runCatching { wifiBinder?.close() }
+                wifiBinder = null
                 update { it.copy(running = false, status = "start failed", error = e.message ?: e.toString()) }
                 onChange()
             }
@@ -172,13 +176,14 @@ object QlipbodRuntime {
     }
 
     fun stop(onChange: () -> Unit = {}) {
-        val (r, l) = synchronized(lock) {
-            val rr = runtime; val ll = directoryLock
-            runtime = null; daemon = null; directoryLock = null
-            rr to ll
+        val (r, l, w) = synchronized(lock) {
+            val rr = runtime; val ll = directoryLock; val ww = wifiBinder
+            runtime = null; daemon = null; directoryLock = null; wifiBinder = null
+            Triple(rr, ll, ww)
         }
         val pending = io.submit(Runnable {
             AppLog.i("service:stop")
+            runCatching { w?.close() }
             runCatching { r?.close() }
             runCatching { l?.close() }
             update { it.copy(running = false, status = "stopped") }

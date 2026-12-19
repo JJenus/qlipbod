@@ -64,7 +64,7 @@ that worked (stored per peer) when multicast is filtered.
 | S6 | Android: diagnostics log file + debug broadcasts (`DUMP`, `PAIR`) + `scripts/adb/qlipbod-adb.sh` | Debuggable over adb | done, builds in CI; script syntax-checked and redaction self-tested only |
 | S7 | Reliability: `connectedDevice` foreground type instead of `dataSync` (no Android 15 cap), stop/start race fixed; `watch()` already landed on `main` | Prevents silent death | done, builds in CI; Android 14/15 behavior unverified (test phone is Android 13) |
 | S8 | Sensitive-clip flag plumbed through `ClipboardAdapter` (`EXTRA_IS_SENSITIVE`, API 33+) | Password-manager copies must not sync | done, CI green (core); Android read unverified on device |
-| S9 | Wi-Fi socket binding (`requestNetwork` + `bindSocket`) for hotspots without internet | Plan §8 | |
+| S9 | Wi-Fi binding (`requestNetwork` + `bindProcessToNetwork`) for routers/hotspots without internet | Plan §8 | done, builds in CI; unverified on device (test with Wi-Fi that has no internet) |
 | S10 | Nearby-pair list (browse a pairing advert, tap, type nothing but confirm) | Camera-less fallback | |
 
 ## Wireless-adb test runbook
