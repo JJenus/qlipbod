@@ -3,7 +3,10 @@ package dev.qlipbod.app.android
 import android.content.Context
 import dev.qlipbod.sync.daemon.DaemonRuntime
 import dev.qlipbod.sync.daemon.SyncDaemon
-import dev.qlipbod.sync.discovery.DiscoveryService
+import dev.qlipbod.sync.crypto.Fingerprint
+import dev.qlipbod.sync.discovery.DiscoveryStatus
+import dev.qlipbod.sync.pairing.PairingInvite
+import dev.qlipbod.sync.pairing.PairingPeer
 import dev.qlipbod.sync.engine.SystemMonotonicClock
 import dev.qlipbod.sync.history.ClipHistory
 import dev.qlipbod.sync.pairing.PairingFailedException
@@ -53,6 +56,7 @@ object QlipbodRuntime {
     private var dataDir: File? = null
     private var appContext: Context? = null
     private var androidClipboard: AndroidClipboard? = null
+    private var knownAddresses: KnownAddresses? = null
     private val snap = AtomicReference(Snapshot())
 
     fun snapshot(): Snapshot = snap.get()
@@ -64,6 +68,8 @@ object QlipbodRuntime {
             appContext = app
             val dir = File(app.filesDir, "qlipbod").also { it.mkdirs() }
             dataDir = dir
+            AppLog.init(File(dir, "logs"))
+            AppLog.i("service:start", "sdk=${android.os.Build.VERSION.SDK_INT}")
             try {
                 val dirLock = StateDirectoryLock.acquire(dir)
                 val identity = FileIdentityStorage(dir).loadOrCreate()
@@ -94,18 +100,33 @@ object QlipbodRuntime {
                     onNotice = { msg -> update { it.copy(status = msg) }; onChange() },
                 )
                 val holder = arrayOfNulls<DaemonRuntime>(1)
-                val noopDiscovery = object : DiscoveryService {
-                    override fun advertise(identity: dev.qlipbod.sync.identity.LocalIdentity, port: Int) {}
-                    override fun browse(listener: dev.qlipbod.sync.discovery.DiscoveryListener) {}
-                    override fun close() {}
-                }
+                val known = KnownAddresses(File(dir, "known-addresses"))
+                knownAddresses = known
+                val remembered = known.all()
+                    .filter { e -> runCatching { trust.isTrusted(Fingerprint(e.fingerprintHex)) }.getOrDefault(false) }
+                    .map { e -> DaemonRuntime.HostPort(e.host, e.port) }
+                AppLog.i("service:remembered", "addresses=${remembered.size} paired=${trust.all().size}")
                 val r = DaemonRuntime(
                     daemon = d,
-                    discovery = noopDiscovery,
+                    discovery = NsdDiscovery(app),
                     port = 0,
-                    initialDials = emptyList(),
+                    initialDials = remembered,
+                    onStatus = { status ->
+                        when (status) {
+                            is DiscoveryStatus.Paired -> {
+                                known.remember(status.peer.fingerprint.hex, status.device.address, status.device.port)
+                                AppLog.i("conn:discovered-paired", "fp=${AppLog.fp(status.peer.fingerprint.hex)} address=${status.device.address}:${status.device.port}")
+                            }
+                            is DiscoveryStatus.Unpaired ->
+                                AppLog.i("conn:discovered-unpaired", "label=${status.device.label.take(32)}")
+                        }
+                    },
+                    onDialFailure = { address, error ->
+                        AppLog.w("conn:dial-failed", "address=${address.host}:${address.port} reason=${error.javaClass.simpleName}")
+                    },
                     onStart = {
                         val p = holder[0]?.boundPort ?: 0
+                        AppLog.i("service:listening", "port=$p fp=${AppLog.fp(identity.fingerprint.hex)}")
                         update { it.copy(running = true, status = "listening", port = p, error = null) }
                         onChange()
                     },
@@ -218,6 +239,78 @@ object QlipbodRuntime {
             }
             onChange()
         }
+    }
+
+    /**
+     * Scan-to-pair (docs/seamless-sync-plan.md S4): pair with the computer that issued [invite], verify it is the
+     * device the link named, remember how to reach it, and dial it immediately. The link's secret is used once
+     * and never logged or stored.
+     */
+    fun pairWithInvite(context: Context, invite: PairingInvite, onChange: () -> Unit = {}) {
+        start(context)
+        val d = daemon ?: run {
+            update { it.copy(status = "pair failed", error = "service is not running") }
+            onChange()
+            return
+        }
+        update { it.copy(status = "pairing with ${invite.label ?: invite.deviceId}…", error = null) }
+        onChange()
+        io.execute {
+            AppLog.i("pair:start", "device=${invite.deviceId.take(16)} fp=${AppLog.fp(invite.fingerprintHex)} addresses=${invite.addresses.size}")
+            if (invite.isExpired(System.currentTimeMillis() / 1000)) {
+                AppLog.w("pair:expired")
+                update { it.copy(status = "pair failed", error = "the pairing code has expired") }
+                refresh(onChange)
+                return@execute
+            }
+            var peer: PairingPeer? = null
+            var usedAddress: String? = null
+            var failure: String? = null
+            for (address in invite.addresses) {
+                try {
+                    peer = PairingTransport.initiator(address, invite.pairingPort, d.identity, invite.secret)
+                    usedAddress = address
+                    break
+                } catch (e: PairingFailedException) {
+                    failure = e.message
+                    AppLog.w("pair:attempt-failed", "address=$address reason=${e.message}")
+                }
+            }
+            val paired = peer
+            val address = usedAddress
+            if (paired == null || address == null) {
+                AppLog.w("pair:failed", failure.orEmpty())
+                update { it.copy(status = "pair failed", error = failure ?: "could not reach the computer") }
+                refresh(onChange)
+                return@execute
+            }
+            if (paired.fingerprint.hex != invite.fingerprintHex) {
+                AppLog.e("pair:fingerprint-mismatch", "expected=${AppLog.fp(invite.fingerprintHex)} got=${AppLog.fp(paired.fingerprint.hex)}")
+                update { it.copy(status = "pair failed", error = "the computer did not match its pairing code; nothing was trusted") }
+                refresh(onChange)
+                return@execute
+            }
+            d.trustStore.add(TrustedPeer(paired.fingerprint, invite.label ?: paired.deviceId.value, System.currentTimeMillis(), paired.deviceId))
+            knownAddresses?.remember(paired.fingerprint.hex, address, invite.syncPort)
+            AppLog.i("pair:ok", "fp=${AppLog.fp(paired.fingerprint.hex)} address=$address:${invite.syncPort}")
+            update { it.copy(status = "paired ${invite.label ?: paired.deviceId.value}; connecting", error = null) }
+            runtime?.let { dialWhenReady(it, DaemonRuntime.HostPort(address, invite.syncPort)) }
+            refresh(onChange)
+        }
+    }
+
+    /** The service may still be inside `DaemonRuntime.start()`; wait briefly instead of dropping the first dial. */
+    private fun dialWhenReady(target: DaemonRuntime, address: DaemonRuntime.HostPort) {
+        repeat(50) {
+            try {
+                target.dial(address)
+                AppLog.i("conn:dial", "address=${address.host}:${address.port}")
+                return
+            } catch (_: IllegalStateException) {
+                Thread.sleep(100)
+            }
+        }
+        AppLog.w("conn:dial-skipped", "runtime never became ready")
     }
 
     fun connect(host: String, port: Int, onChange: () -> Unit = {}) {

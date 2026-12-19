@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: drive and inspect the app over adb (scripts/adb/qlipbod-adb.sh). -->
+        <receiver
+            android:name="dev.qlipbod.app.android.DebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.qlipbod.debug.DUMP" />
+                <action android:name="dev.qlipbod.debug.PAIR" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
