@@ -12,17 +12,17 @@ import java.nio.file.attribute.PosixFilePermissions
 object SecureFiles {
     fun directory(dir: File) {
         Files.createDirectories(dir.toPath())
-        if (Files.getFileStore(dir.toPath()).supportsFileAttributeView("posix")) {
+        if (PosixSupport.supports(dir.toPath())) {
             Files.setPosixFilePermissions(dir.toPath(), PosixFilePermissions.fromString("rwx------"))
         }
     }
 
     fun write(file: File, bytes: ByteArray) {
-        val parent = file.absoluteFile.parentFile
+        val parent = file.absoluteFile.parentFile ?: error("state file has no parent directory: ${file.path}")
         // A storage file may be in an existing shared directory (e.g. /tmp in tests).
         // Never chmod that parent as a side effect of writing one file.
         if (!parent.exists()) directory(parent)
-        val attributes = if (Files.getFileStore(parent.toPath()).supportsFileAttributeView("posix")) {
+        val attributes = if (PosixSupport.supports(parent.toPath())) {
             arrayOf(PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
         } else emptyArray()
         val temporary = Files.createTempFile(parent.toPath(), ".qlipbod-", ".tmp", *attributes)

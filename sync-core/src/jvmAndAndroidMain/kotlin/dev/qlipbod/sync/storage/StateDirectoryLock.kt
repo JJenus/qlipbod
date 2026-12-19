@@ -41,7 +41,7 @@ class StateDirectoryLock private constructor(
         fun acquire(directory: File): StateDirectoryLock {
             SecureFiles.directory(directory)
             val path = File(directory, "runtime.lock").toPath()
-            val attributes = if (Files.getFileStore(directory.toPath()).supportsFileAttributeView("posix"))
+            val attributes = if (PosixSupport.supports(directory.toPath()))
                 arrayOf(PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
             else emptyArray()
             val channel = FileChannel.open(path, setOf(CREATE, WRITE), *attributes)

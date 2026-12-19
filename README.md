@@ -19,7 +19,7 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary + live connection health, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
-| Tests | **108 core + 78 Linux**; latest run: no failures or skips |
+| Tests | **109 core + 78 Linux**; latest run: no failures or skips |
 | Android app | Auto sync via copy-event focus probe + foreground service; `Manual sync` is the only explicit resend; real-device boot, copy listening, and pairing verified, end-to-end sync check still outstanding |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both

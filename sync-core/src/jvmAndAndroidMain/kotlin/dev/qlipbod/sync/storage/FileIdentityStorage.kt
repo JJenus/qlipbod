@@ -62,7 +62,7 @@ class FileIdentityStorage(private val dir: File) {
         load()?.let { identity ->
             SecureFiles.directory(dir)
             listOf(deviceIdFile, keyFile, certFile).forEach { file ->
-                if (java.nio.file.Files.getFileStore(file.toPath()).supportsFileAttributeView("posix")) {
+                if (PosixSupport.supports(file.toPath())) {
                     java.nio.file.Files.setPosixFilePermissions(file.toPath(),
                         java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"))
                 }
