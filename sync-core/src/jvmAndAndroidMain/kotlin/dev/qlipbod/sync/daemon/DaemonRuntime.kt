@@ -46,7 +46,7 @@ class DaemonRuntime(
     private val threads = CopyOnWriteArrayList<Thread>()
     private val autoConnect = AutoConnect(daemon, discovery, onStatus)
     @Volatile private var closed = false
-    private var started = false
+    @Volatile private var started = false
     private var clipboardWatch: ClipboardWatch? = null
     private val terminated = CountDownLatch(1)
     private val pending = ConcurrentHashMap.newKeySet<Socket>()
@@ -79,6 +79,16 @@ class DaemonRuntime(
             autoConnect.connectManual(address) { error -> onDialFailure(address, error) }
         }
         onStart()
+    }
+
+    /**
+     * Dial [address] now and keep retrying with bounded backoff while the runtime is open. Used right after
+     * scan-to-pair so the first sync needs no discovery, and for remembered last-known addresses (§9). The
+     * connection is still fingerprint-verified by the handshake, so a stale address only fails.
+     */
+    fun dial(address: HostPort) {
+        check(started) { "runtime not started" }
+        autoConnect.connectManual(address) { error -> onDialFailure(address, error) }
     }
 
     /** Block the calling thread until the runtime is closed (used by the real CLI main). */
