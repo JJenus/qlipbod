@@ -32,7 +32,15 @@ sealed interface CliCommand {
     ) : CliCommand
 
     /** Explicit, time-limited pairing consent on the receiving device (§4). */
-    data class PairListen(val pin: String?, val pairingPort: Int, val dataDir: File) : CliCommand
+    data class PairListen(
+        val pin: String?,
+        val pairingPort: Int,
+        val dataDir: File,
+        /** Sync port written into the scan-to-pair link so the phone can connect right after pairing. */
+        val syncPort: Int = QlipbodDefaults.SYNC_PORT,
+        /** Scan-to-pair QR + link (default). An explicit --pin or --no-qr keeps the typed-PIN flow. */
+        val qr: Boolean = true,
+    ) : CliCommand
 
     data class BrowserInit(val hosts: List<String>, val dataDir: File) : CliCommand
 
@@ -119,17 +127,24 @@ private fun parsePair(args: List<String>): CliCommand {
         ?: throw CliError("pair expects a host address, e.g. 'pair 192.168.1.20'"))
     var pin: String? = null
     var pairingPort = QlipbodDefaults.PAIRING_PORT
+    var syncPort = QlipbodDefaults.SYNC_PORT
+    var qr = true
     var dataDir = defaultDataDir()
     val tokens = args.drop(1).iterator()
     while (tokens.hasNext()) {
         when (val flag = tokens.next()) {
             "--pin" -> pin = requireValue(tokens, flag)
             "--pairing-port" -> pairingPort = requirePort(tokens, flag)
+            "--sync-port" -> syncPort = requirePort(tokens, flag)
+            "--no-qr" -> qr = false
             "--data-dir" -> dataDir = File(requireValue(tokens, flag))
             else -> throw CliError("pair: unknown option '$flag'")
         }
     }
-    return if (listen) CliCommand.PairListen(pin, pairingPort, dataDir)
+    if (!listen && (!qr || syncPort != QlipbodDefaults.SYNC_PORT)) {
+        throw CliError("pair: --no-qr and --sync-port only apply to 'pair --listen'")
+    }
+    return if (listen) CliCommand.PairListen(pin, pairingPort, dataDir, syncPort, qr)
         else CliCommand.Pair(checkNotNull(host), pin, pairingPort, dataDir)
 }
 
@@ -187,7 +202,7 @@ usage:
   qlipbod start [--port N] [--pairing-port N] [--poll-ms N] [--data-dir DIR]
                 [--connect HOST[:PORT]] [--web] [--web-port N] [--web-bind ADDRESS] [--web-host NAME]
   qlipbod pair <HOST> [--pin PIN] [--pairing-port N] [--data-dir DIR]
-  qlipbod pair --listen [--pin PIN] [--pairing-port N] [--data-dir DIR]
+  qlipbod pair --listen [--pin PIN | --no-qr] [--pairing-port N] [--sync-port N] [--data-dir DIR]
   qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
   qlipbod unpair <FINGERPRINT> [--data-dir DIR]
   qlipbod browser-init --host <LAN IP or DNS name> [--host NAME] [--data-dir DIR]
@@ -200,7 +215,9 @@ commands:
            the plan §9 "add by IP" fallback when mDNS is blocked.
   pair     Pair with a device at HOST using the same PIN shown on both sides.
             The confirmed fingerprint is pinned in the trust store.
-            --listen opens one pairing attempt for up to 120 seconds, showing a generated PIN.
+            --listen opens a 120-second pairing window and shows a QR code and link for the phone
+            app to scan: nothing to type, and it works while the daemon is running. With --pin or
+            --no-qr it instead allows one attempt with a typed PIN (daemon must be stopped).
   status   Show persisted state, plus live connections while the daemon runs.
   devices  List paired fingerprints; unpair removes one (stop the daemon first).
   pause    Disable sends and incoming clipboard writes until resume.

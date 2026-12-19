@@ -1,0 +1,96 @@
+package dev.qlipbod.app.linux.pairing
+
+import dev.qlipbod.app.linux.daemon.MemTrustStorage
+import dev.qlipbod.app.linux.daemon.await
+import dev.qlipbod.app.linux.daemon.wireIdentity
+import dev.qlipbod.sync.pairing.PairingFailedException
+import dev.qlipbod.sync.pairing.PairingTransport
+import dev.qlipbod.sync.storage.SecureFiles
+import dev.qlipbod.sync.trust.TrustStore
+import java.io.File
+import java.net.ServerSocket
+import kotlin.io.path.createTempDirectory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class PairingControlTest {
+    private val secret = "K7Q2M9XPD4RTW3HZ6VNB"
+    private fun tempDir(): File = createTempDirectory("qlipbod-control").toFile()
+    private fun freePort(): Int = ServerSocket(0).use { it.localPort }
+
+    @Test
+    fun `a request is validated strictly`() {
+        val dir = tempDir()
+        val file = File(dir, PairingControl.REQUEST_FILE)
+        PairingControl.write(dir, PairingControl.Request("REQ1", secret, 120, 4344))
+        assertEquals(PairingControl.Request("REQ1", secret, 120, 4344), PairingControl.readRequest(file))
+        listOf(
+            "id=REQ1\nsecret=short\nttl=120\nport=4344\n",
+            "id=REQ1\nsecret=$secret\nttl=5\nport=4344\n",
+            "id=REQ1\nsecret=$secret\nttl=9999\nport=4344\n",
+            "id=REQ1\nsecret=$secret\nttl=120\nport=0\n",
+            "id=bad id\nsecret=$secret\nttl=120\nport=4344\n",
+            "garbage",
+        ).forEach { content ->
+            SecureFiles.write(file, content)
+            assertNull(PairingControl.readRequest(file), "should reject: $content")
+        }
+    }
+
+    @Test
+    fun `the daemon opens a window on request, pairs the phone live, and reports back`() {
+        val dir = tempDir()
+        val host = wireIdentity("desktop")
+        val phone = wireIdentity("phone")
+        val trust = TrustStore(MemTrustStorage())
+        val port = freePort()
+        PairingControlServer(dir, host, trust, {}, pollMillis = 20).use { server ->
+            server.start()
+            PairingControl.write(dir, PairingControl.Request("REQ1", secret, 30, port))
+            var paired = false
+            val deadline = System.currentTimeMillis() + 10_000
+            while (!paired && System.currentTimeMillis() < deadline) {
+                try {
+                    PairingTransport.initiator("127.0.0.1", port, phone, secret)
+                    paired = true
+                } catch (_: PairingFailedException) {
+                    Thread.sleep(50) // the window is not open yet
+                }
+            }
+            assertTrue(paired, "the daemon never opened the pairing window")
+            val result = assertNotNull(PairingControl.awaitResult(dir, "REQ1", 10_000))
+            assertEquals("paired", result["status"])
+            assertEquals(phone.fingerprint.hex, result["fingerprint"])
+            assertNotNull(trust.find(phone.fingerprint))
+            assertTrue(!File(dir, PairingControl.REQUEST_FILE).exists(), "the secret-bearing request must be deleted")
+        }
+    }
+
+    @Test
+    fun `a malformed request is discarded without opening anything`() {
+        val dir = tempDir()
+        PairingControlServer(dir, wireIdentity("desktop"), TrustStore(MemTrustStorage()), {}, pollMillis = 20).use { server ->
+            server.start()
+            SecureFiles.write(File(dir, PairingControl.REQUEST_FILE), "id=x\n")
+            await(5_000) { !File(dir, PairingControl.REQUEST_FILE).exists() }
+            assertTrue(!File(dir, PairingControl.RESULT_FILE).exists())
+        }
+    }
+
+    @Test
+    fun `a busy pairing port is reported as a failure not a hang`() {
+        val dir = tempDir()
+        ServerSocket(0).use { taken ->
+            PairingControlServer(dir, wireIdentity("desktop"), TrustStore(MemTrustStorage()), {}, pollMillis = 20).use { server ->
+                server.start()
+                PairingControl.write(dir, PairingControl.Request("REQ2", secret, 30, taken.localPort))
+                val result = assertNotNull(PairingControl.awaitResult(dir, "REQ2", 10_000))
+                assertEquals("failed", result["status"])
+                assertTrue(result["detail"]!!.contains("unavailable"))
+            }
+        }
+    }
+}

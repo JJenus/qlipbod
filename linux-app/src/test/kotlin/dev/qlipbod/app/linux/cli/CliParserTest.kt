@@ -32,6 +32,19 @@ class CliParserTest {
     }
 
     @Test
+    fun `pair listen defaults to scan to pair and honours no-qr, pin and sync-port`() {
+        val default = parseCli(arrayOf("pair", "--listen"))
+        assertIs<CliCommand.PairListen>(default)
+        kotlin.test.assertTrue(default.qr)
+        kotlin.test.assertEquals(null, default.pin)
+        val typed = parseCli(arrayOf("pair", "--listen", "--no-qr", "--sync-port", "5000"))
+        assertIs<CliCommand.PairListen>(typed)
+        kotlin.test.assertFalse(typed.qr)
+        kotlin.test.assertEquals(5000, typed.syncPort)
+        assertIs<CliCommand.Error>(parseCli(arrayOf("pair", "192.168.1.20", "--no-qr")))
+    }
+
+    @Test
     fun `no arguments is help`() {
         assertIs<CliCommand.Help>(parseCli(arrayOf()))
     }
