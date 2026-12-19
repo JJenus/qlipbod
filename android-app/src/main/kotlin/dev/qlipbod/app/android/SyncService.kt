@@ -12,9 +12,9 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 
 /**
- * Keeps the sync daemon alive while the phone is being used for LAN sync testing.
- * Clipboard background reads are restricted on Android 10+ (plan §8), so this service
- * owns the connection/listener; manual send/receive is the measurable MVP path.
+ * Keeps the sync daemon alive (plan §8/§13). Copies drive the daemon automatically: a native
+ * clipboard listener while the app is focused, and [ClipboardCopyAccessibilityService]'s focus
+ * probe for copies in other apps. Received clips are applied by the core engine; no send action.
  */
 class SyncService : Service() {
 

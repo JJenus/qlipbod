@@ -2,4 +2,13 @@
     <style name="Theme.Qlipbod" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:statusBarColor">#1B5E20</item>
     </style>
+
+    <!-- Focus probe: no UI, no task, no animation. Only long enough to read a copied text. -->
+    <style name="Theme.Qlipbod.Probe" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
 </resources>

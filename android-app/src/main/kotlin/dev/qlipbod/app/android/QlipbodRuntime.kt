@@ -21,11 +21,13 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * In-process Android MVP owner for the sync daemon. Keeps the reusable JVM/Android core
- * (`SyncDaemon`/`DaemonRuntime`) alive while the app/service is running.
+ * In-process Android owner for the sync daemon. Keeps the reusable JVM/Android core
+ * (`SyncDaemon`/`DaemonRuntime`) alive while the foreground service is running (plan §8/§13).
  *
- * Background clipboard read is restricted on Android 10+ (plan §8), so measurable proof is
- * explicit/manual send + receive over a paired LAN connection, not silent background capture.
+ * There is no send action: a copy is detected by the clipboard watcher or the accessibility
+ * focus probe, then the same core [SyncDaemon.poll] path used on Linux surfaces it to the
+ * engine. The only explicit control is [manualSync], a recovery re-broadcast for delayed or
+ * failed copies. Received clips are written to the OS clipboard by the core engine path (§9/§14).
  */
 object QlipbodRuntime {
     data class Snapshot(
@@ -33,6 +35,7 @@ object QlipbodRuntime {
         val fingerprint: String = "not initialized",
         val port: Int = 0,
         val paused: Boolean = false,
+        val copyListening: Boolean = false,
         val paired: List<String> = emptyList(),
         val connections: List<String> = emptyList(),
         val lastReceived: String? = null,
@@ -48,6 +51,8 @@ object QlipbodRuntime {
     private var daemon: SyncDaemon? = null
     private var directoryLock: StateDirectoryLock? = null
     private var dataDir: File? = null
+    private var appContext: Context? = null
+    private var androidClipboard: AndroidClipboard? = null
     private val snap = AtomicReference(Snapshot())
 
     fun snapshot(): Snapshot = snap.get()
@@ -56,6 +61,7 @@ object QlipbodRuntime {
         synchronized(lock) {
             if (runtime != null) return
             val app = context.applicationContext
+            appContext = app
             val dir = File(app.filesDir, "qlipbod").also { it.mkdirs() }
             dataDir = dir
             try {
@@ -67,15 +73,15 @@ object QlipbodRuntime {
                 val winner = JsonWinnerStorage(File(dir, "winner.json"))
                 val pauseFile = File(dir, "paused")
                 val policyFile = File(dir, "sync-policy")
-                val clipboard = object : dev.qlipbod.sync.clipboard.ClipboardAdapter {
-                    private val delegate = AndroidClipboard(app)
-                    override fun read(): String? = runCatching { delegate.read() }.getOrNull()
+                val adapter = AndroidClipboard(app)
+                val clipboard = object : dev.qlipbod.sync.clipboard.ClipboardAdapter by adapter {
                     override fun write(text: String) {
-                        delegate.write(text)
+                        adapter.write(text)
                         update { it.copy(lastReceived = text, lastReceivedAt = System.currentTimeMillis(), status = "received clip") }
                         onChange()
                     }
                 }
+                androidClipboard = adapter
                 val d = SyncDaemon(
                     identity = identity,
                     trustStore = trust,
@@ -115,6 +121,7 @@ object QlipbodRuntime {
                         fingerprint = identity.fingerprint.hex,
                         port = 0,
                         paused = pauseFile.exists(),
+                        copyListening = ClipboardCopyAccessibilityService.isEnabled(app),
                         paired = trust.all().map { p -> "${p.label} (${p.fingerprint.hex.take(12)}…)" },
                         status = "starting",
                         error = null,
@@ -158,6 +165,7 @@ object QlipbodRuntime {
         val r = runtime
         val dir = dataDir
         val paused = dir?.let { File(it, "paused").exists() } ?: false
+        val copyListening = appContext?.let { ClipboardCopyAccessibilityService.isEnabled(it) } ?: false
         val paired = d?.trustStore?.all()?.map { p -> "${p.label} (${p.fingerprint.hex.take(12)}…)" } ?: emptyList()
         val connections = d?.let { daemonConnections(it) } ?: emptyList()
         update {
@@ -166,6 +174,7 @@ object QlipbodRuntime {
                 fingerprint = d?.identity?.fingerprint?.hex ?: it.fingerprint,
                 port = r?.boundPort ?: it.port,
                 paused = paused,
+                copyListening = copyListening,
                 paired = paired,
                 connections = connections,
             )
@@ -173,16 +182,39 @@ object QlipbodRuntime {
         onChange()
     }
 
-    fun sendText(text: String, onChange: () -> Unit = {}) {
-        val d = daemon ?: run {
-            update { it.copy(error = "not running") }; onChange(); return
+    /** A copy observed by the focus probe: feed it through the same core decision as a Linux poll. */
+    fun acceptObservedClipboard(text: String?, onChange: () -> Unit = {}) {
+        val d = daemon ?: run { onChange(); return }
+        val adapter = androidClipboard ?: run { onChange(); return }
+        if (text.isNullOrEmpty()) { onChange(); return }
+        adapter.observeOnce(text)
+        io.execute {
+            val sent = runCatching { d.poll() }.getOrDefault(false)
+            val status = if (sent) "auto-synced copy (${text.length} chars)" else "copy observed"
+            update { it.copy(status = status, error = null, lastSentAt = if (sent) System.currentTimeMillis() else it.lastSentAt) }
+            onChange()
+        }
+    }
+
+    /** The one explicit control: force a re-broadcast when an automatic copy was delayed or lost. */
+    fun manualSync(text: String?, onChange: () -> Unit = {}) {
+        val d = daemon ?: run { update { it.copy(error = "not running") }; onChange(); return }
+        if (text.isNullOrEmpty()) {
+            update { it.copy(error = "clipboard empty or unreadable", status = "manual sync skipped") }
+            onChange()
+            return
         }
         io.execute {
             runCatching {
                 d.publishManualClip(text)
-                update { it.copy(lastSentAt = System.currentTimeMillis(), status = "sent ${text.toByteArray().size} bytes", error = null) }
+                update {
+                    it.copy(
+                        lastSentAt = System.currentTimeMillis(), status = "manual sync (${text.length} chars)",
+                        error = null,
+                    )
+                }
             }.onFailure { e ->
-                update { it.copy(error = e.message ?: e.toString(), status = "send failed") }
+                update { it.copy(error = e.message ?: e.toString(), status = "manual sync failed") }
             }
             onChange()
         }

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Qlipbod</string>
+    <string name="accessibility_service_label">Qlipbod copy sync</string>
 </resources>

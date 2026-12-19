@@ -1,7 +1,8 @@
 # Qlipbod — LAN Clipboard Sync
 
-Text clipboard sharing over a local network. The Linux JVM application is implemented;
-the Android application is **not built yet**. An opt-in browser companion supports
+Text clipboard sharing over a local network. The Linux JVM daemon and an Android phone
+client are implemented: copy text on either device and the other clipboard is updated
+automatically over a paired LAN connection. An opt-in browser companion supports
 manual phone↔desktop text sharing without a phone app. Design authority:
 [`clipboard-sync-plan.md`](clipboard-sync-plan.md).
 
@@ -9,7 +10,7 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 
 | Area | State |
 | --- | --- |
-| Shared Kotlin engine | Implemented; JVM target registered, shared JVM/Android source set wired |
+| Shared Kotlin engine | Implemented; JVM + Android targets, shared JVM/Android source set |
 | Secure sync transport | Protocol **v2**, pinned mutual TLS; no plaintext fallback |
 | Pairing | BouncyCastle NIST-3072 J-PAKE, mandatory key confirmation, HKDF-derived identity MAC key |
 | Ordering | Lamport `(sequence, device ID)`; counter persisted independently of history |
@@ -18,8 +19,8 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary + live connection health, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
-| Tests | **107 core + 78 Linux**; latest run: no failures or skips |
-| Android app | Not implemented; clipboard-access feasibility must be proven on real devices |
+| Tests | **108 core + 78 Linux**; latest run: no failures or skips |
+| Android app | Auto sync via copy-event focus probe + foreground service; `Manual sync` is the only explicit resend; real-device boot, copy listening, and pairing verified, end-to-end sync check still outstanding |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
 peers together. Existing certificates/fingerprint pins survive; new pairings also bind
@@ -157,11 +158,17 @@ sync-core/src/jvmTest/            JVM crypto, storage, pairing and socket integr
 linux-app/src/main/              CLI, clipboard adapters, authenticated web server and bundled UI
 linux-app/src/test/              CLI journeys, runtime/reconnect, clipboard integration tests
 linux-app/packaging/             systemd user unit and NetworkManager instructions
+android-app/src/main/            Android foreground service, copy-event probe, accessibility listener, UI
 .github/workflows/build.yml      JDK 21 build/test/distribution smoke test
 ```
 
-No Android Gradle target, Android SDK requirement, or Android UI is added yet. The
-registered shared source set is a reuse seam, not evidence of Android compatibility.
+Android is an opt-in Gradle module gated on a local SDK (`local.properties`), so JVM builds
+stay SDK-free. The phone app has no send button: a native clipboard change or an accessibility
+copy event launches a brief focus probe, which hands the copied text to the shared daemon;
+received clips are written straight to the phone clipboard. Enable **Qlipbod copy sync** once
+in accessibility settings for copies made in other apps. `Manual sync` re-broadcasts the current
+clipboard if an automatic copy was delayed or lost. Real-device end-to-end validation is still
+outstanding; Android 10+ background read limits make this the only unproven link.
 
 ## Verification and remaining work
 
@@ -182,7 +189,8 @@ incorrectly report the daemon/TLS code as untested. Latest full-run line coverag
 [`docs/browser-verification.md`](docs/browser-verification.md). Branch coverage is lower;
 see the evidence reports.
 
-Remaining: real-device Android feasibility/app, real Wayland/compositor validation,
+Remaining: real-device validation of the Android focus-probe copy path and battery-exemption
+onboarding, real Wayland/compositor validation,
 hotspot/suspend/network-change testing, and clean-machine validation of the systemd
 package. `status` shows connect age and last clip time per peer, but not throughput,
 history, or reconnect attempts; the browser companion has no live view of connections

@@ -6,35 +6,66 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import dev.qlipbod.sync.clipboard.ClipboardAdapter
+import dev.qlipbod.sync.clipboard.ClipboardWatch
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Android clipboard adapter. Reads are best-effort: Android 10+ blocks background reads,
- * so automatic polling is unreliable outside the foreground. The measurable MVP path is
- * explicit send via [dev.qlipbod.sync.daemon.SyncDaemon.publishManualClip].
+ * Android clipboard adapter behind the shared [ClipboardAdapter] contract (plan §8/§13).
+ *
+ * Android 10+ only lets a focused app read the clipboard, so two things are separate:
+ * native change notifications (this adapter's [watch], used while the app has focus) and a
+ * [ClipboardCopyAccessibilityService]-driven focus probe for copies made in other apps.
+ * A probe hands its observed text to [observeOnce], so the daemon still decides what is a
+ * new user copy and still suppresses the echo of its own writes (§9/§14).
  */
 class AndroidClipboard(context: Context) : ClipboardAdapter {
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
+    private val observedOnce = AtomicReference<String?>(null)
 
     private fun manager(): ClipboardManager? =
         appContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
 
-    override fun read(): String? = runOnMain {
-        runCatching {
-            val clip = manager()?.primaryClip ?: return@runCatching null
-            if (clip.itemCount <= 0) return@runCatching null
-            clip.getItemAt(0).coerceToText(appContext)?.toString()
-        }.getOrNull()
+    /** Preload a value read while this process briefly owned window focus. */
+    fun observeOnce(text: String?) {
+        if (!text.isNullOrEmpty()) observedOnce.set(text)
+    }
+
+    override fun read(): String? {
+        observedOnce.getAndSet(null)?.let { return it }
+        return runOnMain { readNow(appContext) }
     }
 
     override fun write(text: String) {
         runOnMain {
+            val cm = manager() ?: error("clipboard manager unavailable")
+            cm.setPrimaryClip(ClipData.newPlainText("qlipbod", text))
+        }
+    }
+
+    /** Native copy events. Reads in the callback may be denied when unfocused; the
+     * accessibility service's focus probe covers that case (§8). */
+    override fun watch(onChange: () -> Unit): ClipboardWatch {
+        val listener = ClipboardManager.OnPrimaryClipChangedListener { onChange() }
+        val registered = AtomicReference(false)
+        main.post {
             runCatching {
-                manager()?.setPrimaryClip(ClipData.newPlainText("qlipbod", text))
-            }.getOrThrow()
+                manager()?.addPrimaryClipChangedListener(listener)
+                registered.set(true)
+            }
+        }
+        return object : ClipboardWatch {
+            @Volatile override var active: Boolean = true
+
+            override fun close() {
+                if (!active) return
+                active = false
+                main.post {
+                    if (registered.get()) runCatching { manager()?.removePrimaryClipChangedListener(listener) }
+                }
+            }
         }
     }
 
@@ -57,5 +88,15 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
         err.get()?.let { throw it }
         @Suppress("UNCHECKED_CAST")
         return ref.get() as T
+    }
+
+    companion object {
+        /** Direct read from a focused window (activity/probe or a main-thread callback). */
+        fun readNow(context: Context): String? = runCatching {
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
+            val clip = cm.primaryClip ?: return null
+            if (clip.itemCount <= 0) return null
+            clip.getItemAt(0).coerceToText(context)?.toString()
+        }.getOrNull()
     }
 }

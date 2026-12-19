@@ -1,10 +1,8 @@
 package dev.qlipbod.app.android
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.pm.PackageManager
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -25,11 +23,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Android MVP for real-device LAN testing (plan §8/§13).
- *
- * Measurable proof: pair with desktop, connect by host:port, manual send/receive text, and
- * visible connection/activity timestamps. Background clipboard capture is intentionally not
- * relied on because Android 10+ restricts background reads.
+ * Android phone client for LAN clipboard sync (plan §8/§13/§14). There is no send action:
+ * copying text triggers a copy-event probe, and received clips are written straight to the
+ * phone clipboard by the shared core engine. The only explicit button is [Manual sync] for
+ * delayed/failed copies. Setup controls (pair/connect/pause) stay visible for real-device tests.
  */
 class MainActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
@@ -38,10 +35,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var peersView: TextView
     private lateinit var connectionsView: TextView
     private lateinit var receivedView: TextView
+    private lateinit var copyListeningView: TextView
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
     private lateinit var pinInput: EditText
-    private lateinit var sendInput: EditText
     private val ticker = object : Runnable {
         override fun run() {
             if (!isFinishing) {
@@ -75,10 +72,12 @@ class MainActivity : ComponentActivity() {
             this.text = text
             setOnClickListener { onClick() }
         }
-        fun gap(h: Int = 8) = View(this).apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(h)) }
+        fun gap(h: Int = 8) = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(h))
+        }
 
-        root.addView(label("Qlipbod Android MVP", 22f, true))
-        root.addView(label("Manual LAN sync proof (pair/connect/send/receive)."))
+        root.addView(label("Qlipbod Android", 22f, true))
+        root.addView(label("Auto clipboard sync: copy once, available everywhere. No send action."))
         root.addView(gap(12))
 
         statusView = label("Status: stopped")
@@ -86,11 +85,13 @@ class MainActivity : ComponentActivity() {
         peersView = label("Paired: -")
         connectionsView = label("Connections: -")
         receivedView = label("Last received: -")
+        copyListeningView = label("Copy listening: -")
         root.addView(statusView)
         root.addView(fingerprintView)
         root.addView(peersView)
         root.addView(connectionsView)
         root.addView(receivedView)
+        root.addView(copyListeningView)
         root.addView(gap(8))
 
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -99,13 +100,20 @@ class MainActivity : ComponentActivity() {
         controls.addView(button("Refresh") { refresh() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(controls)
         root.addView(button("Pause / Resume sync") { QlipbodRuntime.togglePause { renderOnMain() } })
+        root.addView(button("Enable copy listening") {
+            runCatching { startActivity(ClipboardCopyAccessibilityService.settingsIntent()) }
+                .onFailure { toast("Could not open accessibility settings") }
+        })
+        root.addView(button("Manual sync") {
+            QlipbodRuntime.manualSync(AndroidClipboard.readNow(this)) { renderOnMain() }
+            toast("Re-syncing current clipboard")
+        })
         root.addView(gap(12))
 
-        root.addView(label("Connect / Pair", 16f, true))
+        root.addView(label("Connect / Pair (one-time setup)", 16f, true))
         hostInput = field("Desktop host/IP (e.g. 192.168.0.4)")
         portInput = field("Port (sync 4343 / pairing 4344)", InputType.TYPE_CLASS_NUMBER)
         pinInput = field("PIN (for pairing)", InputType.TYPE_CLASS_NUMBER)
-        sendInput = field("Text to send manually")
         portInput.setText("4343")
         root.addView(hostInput)
         root.addView(portInput)
@@ -127,27 +135,7 @@ class MainActivity : ComponentActivity() {
             toast("Pairing…")
         })
         root.addView(gap(12))
-
-        root.addView(label("Manual send / receive proof", 16f, true))
-        root.addView(sendInput)
-        root.addView(button("Send typed text") {
-            val text = sendInput.text.toString()
-            if (text.isEmpty()) { toast("Type text to send"); return@button }
-            QlipbodRuntime.sendText(text) { renderOnMain() }
-        })
-        root.addView(button("Send current clipboard text") {
-            val text = readLocalClipboard()
-            if (text.isNullOrEmpty()) { toast("Clipboard is empty/unreadable"); return@button }
-            QlipbodRuntime.sendText(text) { renderOnMain() }
-        })
-        root.addView(button("Copy last received to clipboard") {
-            val text = QlipbodRuntime.snapshot().lastReceived
-            if (text.isNullOrEmpty()) { toast("Nothing received yet"); return@button }
-            writeLocalClipboard(text)
-            toast("Copied received text")
-        })
-        root.addView(gap(8))
-        root.addView(label("Tip: start desktop daemon, pair (or pair-listen), then connect. Timestamps shown are device-local."))
+        root.addView(label("Enable copy listening once in accessibility settings so copies made in other apps reach this service."))
 
         val scroll = ScrollView(this).apply { addView(root) }
         setContentView(scroll)
@@ -158,6 +146,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        ForegroundTracker.resumedActivities++
         refresh()
         main.removeCallbacks(ticker)
         main.postDelayed(ticker, 2000)
@@ -165,6 +154,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         main.removeCallbacks(ticker)
+        ForegroundTracker.resumedActivities = (ForegroundTracker.resumedActivities - 1).coerceAtLeast(0)
         super.onPause()
     }
 
@@ -172,12 +162,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                // Still start; notification may be suppressed by OS but service can run foreground.
-                SyncService.start(this)
-                return
-            }
+            if (!granted) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         SyncService.start(this)
         refresh()
@@ -200,20 +185,9 @@ class MainActivity : ComponentActivity() {
         fingerprintView.text = "Fingerprint: ${s.fingerprint}"
         peersView.text = "Paired (${s.paired.size}):\n" + s.paired.ifEmpty { listOf("(none)") }.joinToString("\n")
         connectionsView.text = "Connections (${s.connections.size}):\n" + s.connections.ifEmpty { listOf("(none)") }.joinToString("\n")
-        receivedView.text = "Last received: ${time(s.lastReceivedAt)}\nLast sent: ${time(s.lastSentAt)}\n" +
-            "Received text: ${s.lastReceived?.take(200) ?: "-"}"
-    }
-
-    private fun readLocalClipboard(): String? {
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
-        val clip = cm.primaryClip ?: return null
-        if (clip.itemCount <= 0) return null
-        return clip.getItemAt(0).coerceToText(this)?.toString()
-    }
-
-    private fun writeLocalClipboard(text: String) {
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-        cm.setPrimaryClip(ClipData.newPlainText("qlipbod", text))
+        receivedView.text = "Last received: ${time(s.lastReceivedAt)}\nLast auto/manual sync: ${time(s.lastSentAt)}\n" +
+            "Clipboard text: ${s.lastReceived?.take(200) ?: "-"}"
+        copyListeningView.text = "Copy listening: ${if (s.copyListening) "on" else "off (enable above)"}"
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
