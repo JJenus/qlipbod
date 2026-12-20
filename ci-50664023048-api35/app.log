@@ -1,0 +1,70 @@
+2026-12-20T18:38:46.435Z I service:start sdk=35
+2026-12-20T18:38:46.768Z I service:remembered addresses=0 paired=0
+2026-12-20T18:38:46.912Z I net:bind-wifi bound=true
+2026-12-20T18:38:47.486Z I service:listening port=35835 fp=7ccd12ae0aa1
+2026-12-20T18:38:47.541Z I net:available initial
+2026-12-20T18:38:47.880Z I nsd:browse-started _clipsync._tcp
+2026-12-20T18:38:48.616Z I nsd:registered name=Clipsync-c897a442579616945947dff530c3bb2b port=35835
+2026-12-20T18:38:51.388Z I debug:pair fp=424f792a3b9a addresses=1
+2026-12-20T18:38:51.390Z I pair:start device=c5f9ce61987c6a0f fp=424f792a3b9a addresses=1
+2026-12-20T18:38:51.957Z I pair:ok fp=424f792a3b9a address=10.0.2.2:4343
+2026-12-20T18:38:51.959Z I conn:dial address=10.0.2.2:4343
+2026-12-20T18:38:58.948Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:38:58.950Z I debug:connection 424f792a3b9a connected 6s ago last=2s ago
+2026-12-20T18:38:58.951Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:02.231Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:02.232Z I debug:connection 424f792a3b9a connected 9s ago last=3s ago
+2026-12-20T18:39:02.232Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:05.541Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:05.543Z I debug:connection 424f792a3b9a connected 13s ago last=6s ago
+2026-12-20T18:39:05.543Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:09.233Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:09.234Z I debug:connection 424f792a3b9a connected 16s ago last=10s ago
+2026-12-20T18:39:09.234Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:12.377Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:12.378Z I debug:connection 424f792a3b9a connected 20s ago last=13s ago
+2026-12-20T18:39:12.378Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:15.683Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:15.685Z I debug:connection 424f792a3b9a connected 23s ago last=16s ago
+2026-12-20T18:39:15.686Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:18.840Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:18.841Z I debug:connection 424f792a3b9a connected 26s ago last=19s ago
+2026-12-20T18:39:18.841Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:21.951Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:21.952Z I debug:connection 424f792a3b9a connected 29s ago last=22s ago
+2026-12-20T18:39:21.952Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:25.134Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:25.135Z I debug:connection 424f792a3b9a connected 32s ago last=26s ago
+2026-12-20T18:39:25.135Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:28.270Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:28.272Z I debug:connection 424f792a3b9a connected 35s ago last=29s ago
+2026-12-20T18:39:28.273Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:31.520Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:31.523Z I debug:connection 424f792a3b9a connected 39s ago last=32s ago
+2026-12-20T18:39:31.525Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:34.762Z I debug:dump running=true port=35835 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:39:34.763Z I debug:connection 424f792a3b9a connected 42s ago last=35s ago
+2026-12-20T18:39:34.765Z I debug:paired ip-10-0-137-102 (424f792a3b9a…)
+2026-12-20T18:39:37.971Z I debug:copy chars=26
+2026-12-20T18:39:45.045Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-20T18:39:45.649Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-20T18:39:46.701Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-20T18:39:57.041Z I service:start sdk=35
+2026-12-20T18:39:57.262Z I service:remembered addresses=1 paired=1
+2026-12-20T18:39:57.331Z I net:bind-wifi bound=true
+2026-12-20T18:39:58.141Z I nsd:registered name=Clipsync-c897a442579616945947dff530c3bb2b port=36317
+2026-12-20T18:39:58.512Z I service:listening port=36317 fp=7ccd12ae0aa1
+2026-12-20T18:39:58.624Z I net:available initial
+2026-12-20T18:39:58.647Z I nsd:browse-started _clipsync._tcp
+2026-12-20T18:40:03.463Z I debug:pair fp=424f792a3b9a addresses=1
+2026-12-20T18:40:03.464Z I pair:start device=c5f9ce61987c6a0f fp=424f792a3b9a addresses=1
+2026-12-20T18:40:03.465Z W pair:expired
+2026-12-20T18:40:05.521Z I debug:pair fp=424f792a3b9a addresses=1
+2026-12-20T18:40:05.524Z I pair:start device=c5f9ce61987c6a0f fp=424f792a3b9a addresses=1
+2026-12-20T18:40:06.067Z W pair:attempt-failed address=10.0.2.2 reason=pairing authentication failed
+2026-12-20T18:40:06.068Z W pair:failed pairing authentication failed
+2026-12-20T18:40:07.602Z I debug:pair fp=424f792a3b9a addresses=1
+2026-12-20T18:40:07.603Z I pair:start device=c5f9ce61987c6a0f fp=424f792a3b9a addresses=1
+2026-12-20T18:40:08.169Z I pair:ok fp=424f792a3b9a address=10.0.2.2:4343
+2026-12-20T18:40:08.170Z I conn:dial address=10.0.2.2:4343
+2026-12-20T18:40:11.644Z I debug:pair-pin host=10.0.2.2 port=4344

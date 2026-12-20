@@ -1,0 +1,23 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as c5f9ce61987c6a0f1567b67791c945aa (424f792a3b9a9843ec808ad301603caa246b702bba006e89ff618b2ad5170edb)
+qlipbod: found unpaired device c897a442579616945947dff530c3bb2b; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with c897a442579616945947dff530c3bb2b (7ccd12ae0aa19cf6eb81b231b4310427d5c3338c7a91ca21a7cbad4cd743b30a)
+qlipbod: clip received seq=2 origin=c897a4425796… sentAt=1797791939022 deltaMs=1130 receivedAt=1797791940152
+qlipbod: clip received seq=3 origin=c897a4425796… sentAt=1797791978015 deltaMs=1127 receivedAt=1797791979142
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as c5f9ce61987c6a0f1567b67791c945aa (424f792a3b9a9843ec808ad301603caa246b702bba006e89ff618b2ad5170edb)
+qlipbod: found paired device c897a442579616945947dff530c3bb2b (7ccd12ae0aa19cf6eb81b231b4310427d5c3338c7a91ca21a7cbad4cd743b30a); checking compatible connection
+qlipbod: found paired device c897a442579616945947dff530c3bb2b (7ccd12ae0aa19cf6eb81b231b4310427d5c3338c7a91ca21a7cbad4cd743b30a); checking compatible connection
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with c897a442579616945947dff530c3bb2b (7ccd12ae0aa19cf6eb81b231b4310427d5c3338c7a91ca21a7cbad4cd743b30a)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with c897a442579616945947dff530c3bb2b (7ccd12ae0aa19cf6eb81b231b4310427d5c3338c7a91ca21a7cbad4cd743b30a)
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (11 known processed) with 0 events remaining.
