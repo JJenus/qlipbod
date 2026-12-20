@@ -5,6 +5,9 @@ import javax.jmdns.JmDNS
 import javax.jmdns.ServiceEvent
 import javax.jmdns.ServiceInfo
 import javax.jmdns.ServiceListener
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
 
 /**
  * mDNS/DNS-SD discovery on the JVM via JmDNS (plan §3; Avahi-free, pure multicast).
@@ -27,6 +30,7 @@ class JmDnsDiscovery(
 
     private var advertisement: ServiceInfo? = null
     private var listener: ServiceListener? = null
+    private var retries: ScheduledExecutorService? = null
 
     override fun advertise(identity: LocalIdentity, port: Int) {
         check(advertisement == null) { "already advertising on $serviceType" }
@@ -44,12 +48,18 @@ class JmDnsDiscovery(
 
     override fun browse(listener: DiscoveryListener) {
         check(this.listener == null) { "already browsing $serviceType" }
+        val executor = Executors.newSingleThreadScheduledExecutor { task ->
+            Thread(task, "qlipbod-mdns-retry").apply { isDaemon = true }
+        }
+        retries = executor
         val adapter = object : ServiceListener {
             /** Instance names already reported, so periodic re-announcements stay silent. */
             private val announced = mutableSetOf<String>()
 
-            /** How many resolves we have seen without TXT, per instance name. */
-            private val noTxtResolves = mutableMapOf<String, Int>()
+            /** Names reported before their TXT arrived; reported again once TXT shows up. */
+            private val announcedWithoutTxt = mutableSetOf<String>()
+
+            private val tracker = ResolveRetryTracker(MAX_NO_TXT_RESOLVES)
 
             override fun serviceAdded(event: ServiceEvent) {
                 // The full record is delivered via serviceResolved once requested.
@@ -60,27 +70,41 @@ class JmDnsDiscovery(
                 val info = event.info
                 val txt = readTxt(info)
 
-                // JmDNS can resolve a service before its TXT records have arrived (the
-                // DATA_PENDING resolve). Wait a bounded number of retries so our TXT —
-                // label + fingerprint — is present when we report the device; without it
-                // the badge logic would mislabel everything as unpaired (§4).
+                // JmDNS can resolve a service before its TXT records have arrived (the DATA_PENDING resolve), and
+                // without our TXT (label + fingerprint) the badge logic would mislabel it as unpaired (§4). Retry a
+                // bounded number of times, never from inside this callback and never persistently: a synchronous,
+                // persistent re-request re-drives this callback and, once the counter reset, spun forever until the
+                // heap was exhausted (device run 2026-12-20, Bug 1).
                 if (txt.isEmpty()) {
-                    val tries = (noTxtResolves[info.name] ?: 0) + 1
-                    noTxtResolves[info.name] = tries
-                    if (tries < MAX_NO_TXT_RESOLVES) {
-                        jmdns.requestServiceInfo(event.type, event.name, true)
+                    val attempt = tracker.nextAttempt(info.name)
+                    if (attempt != null) {
+                        runCatching {
+                            executor.schedule(
+                                Runnable { runCatching { jmdns.requestServiceInfo(event.type, event.name, false) } },
+                                attempt * RETRY_STEP_MS,
+                                TimeUnit.MILLISECONDS,
+                            )
+                        }
                         return
                     }
+                    if (announced.add(info.name)) {
+                        announcedWithoutTxt.add(info.name)
+                        listener.onDeviceFound(info.toDiscoveredDevice(txt))
+                    }
+                    return
                 }
-                noTxtResolves.remove(info.name)
 
-                if (announced.add(info.name)) listener.onDeviceFound(info.toDiscoveredDevice(txt))
+                tracker.forget(info.name)
+                if (announced.add(info.name) || announcedWithoutTxt.remove(info.name)) {
+                    listener.onDeviceFound(info.toDiscoveredDevice(txt))
+                }
             }
 
             override fun serviceRemoved(event: ServiceEvent) {
                 listener.onDeviceLost(event.info.toDiscoveredDevice(readTxt(event.info)))
                 announced.remove(event.info.name)
-                noTxtResolves.remove(event.info.name)
+                announcedWithoutTxt.remove(event.info.name)
+                tracker.forget(event.info.name)
             }
         }
         jmdns.addServiceListener(serviceType, adapter)
@@ -91,6 +115,8 @@ class JmDnsDiscovery(
     override fun close() {
         listener?.let { runCatching { jmdns.removeServiceListener(serviceType, it) } }
         listener = null
+        retries?.shutdownNow()
+        retries = null
         advertisement?.let { runCatching { jmdns.unregisterService(it) } }
         advertisement = null
     }
@@ -98,6 +124,9 @@ class JmDnsDiscovery(
     private companion object {
         /** Resolves JmDNS can deliver without TXT before we report a device anyway. */
         const val MAX_NO_TXT_RESOLVES = 5
+
+        /** Back-off step between TXT retries: 300 ms, 600 ms, ... */
+        const val RETRY_STEP_MS = 300L
     }
 }
 
