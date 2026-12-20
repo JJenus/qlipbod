@@ -28,7 +28,7 @@ fun main(args: Array<String>) {
 
         override fun newDiscovery(): DiscoveryService =
             runCatching {
-                JmDNS.create().also { jmdns = it }
+                MdnsFactory.create().also { jmdns = it }
             }.map { JmDnsDiscovery(it) }
                 .getOrElse { e ->
                     System.err.println("qlipbod: mDNS unavailable (${e.message}); continuing without discovery")
@@ -36,7 +36,7 @@ fun main(args: Array<String>) {
                 }
 
         override fun newPairingAdvertiser() = PairingAdvertiser { identity, port ->
-            val mdns = synchronized(this) { jmdns ?: JmDNS.create().also { jmdns = it } }
+            val mdns = synchronized(this) { jmdns ?: MdnsFactory.create().also { jmdns = it } }
             val info = ServiceInfo.create(
                 ClipboardService.PAIR_TYPE,
                 ClipboardService.instanceName(identity.deviceId.value),
