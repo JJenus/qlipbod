@@ -25,7 +25,8 @@ internal object PairingControl {
     private val ID = Regex("[A-Za-z0-9]{1,64}")
     private val SECRET = Regex("[A-Za-z0-9]{6,64}")
 
-    data class Request(val id: String, val secret: String, val ttlSeconds: Int, val pairingPort: Int)
+    /** [nearby]: a typed-PIN window: one attempt, and advertised over mDNS for the phone's nearby list. */
+    data class Request(val id: String, val secret: String, val ttlSeconds: Int, val pairingPort: Int, val nearby: Boolean = false)
 
     private val random = SecureRandom()
 
@@ -40,7 +41,7 @@ internal object PairingControl {
     fun write(directory: File, request: Request) {
         SecureFiles.write(
             File(directory, REQUEST_FILE),
-            "id=${request.id}\nsecret=${request.secret}\nttl=${request.ttlSeconds}\nport=${request.pairingPort}\n",
+            "id=${request.id}\nsecret=${request.secret}\nttl=${request.ttlSeconds}\nport=${request.pairingPort}\nnearby=${if (request.nearby) 1 else 0}\n",
         )
     }
 
@@ -51,7 +52,7 @@ internal object PairingControl {
         val secret = values["secret"]?.takeIf { SECRET.matches(it) } ?: return null
         val ttl = values["ttl"]?.toIntOrNull()?.takeIf { it in MIN_TTL_SECONDS..MAX_TTL_SECONDS } ?: return null
         val port = values["port"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
-        return Request(id, secret, ttl, port)
+        return Request(id, secret, ttl, port, nearby = values["nearby"] == "1")
     }
 
     fun writeResult(directory: File, id: String, status: String, fingerprint: String? = null, device: String? = null, detail: String? = null) {
@@ -101,6 +102,7 @@ internal class PairingControlServer(
     private val identity: LocalIdentity,
     private val trust: TrustStore,
     private val notice: (String) -> Unit,
+    private val advertiser: PairingAdvertiser = PairingAdvertiser.None,
     private val pollMillis: Long = 250,
 ) : AutoCloseable {
     private val closed = AtomicBoolean(false)
@@ -134,13 +136,14 @@ internal class PairingControlServer(
             return
         }
         val opened = try {
-            PairingWindow(identity, trust, request.pairingPort, request.secret, request.ttlSeconds * 1000L, retryOnFailure = true)
+            PairingWindow(identity, trust, request.pairingPort, request.secret, request.ttlSeconds * 1000L, retryOnFailure = !request.nearby)
         } catch (error: IOException) {
             PairingControl.writeResult(directory, request.id, "failed", detail = "pairing port ${request.pairingPort} is unavailable")
             notice("could not open pairing port ${request.pairingPort}: ${error.message}")
             return
         }
         window = opened
+        val advert = if (request.nearby) runCatching { advertiser.advertise(identity, opened.port) }.getOrNull() else null
         notice("pairing window open on port ${opened.port} for ${request.ttlSeconds} seconds")
         try {
             when (val outcome = opened.await()) {
@@ -163,6 +166,7 @@ internal class PairingControlServer(
             }
         } finally {
             window = null
+            runCatching { advert?.close() }
             opened.close()
         }
     }

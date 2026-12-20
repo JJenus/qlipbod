@@ -26,6 +26,7 @@ import dev.qlipbod.sync.trust.TrustedPeer
 import java.io.File
 import java.net.ServerSocket
 import dev.qlipbod.app.linux.pairing.LanAddresses
+import dev.qlipbod.app.linux.pairing.PairingAdvertiser
 import dev.qlipbod.app.linux.pairing.PairingControl
 import dev.qlipbod.app.linux.pairing.PairingControlServer
 import dev.qlipbod.app.linux.pairing.PairingWindow
@@ -43,6 +44,9 @@ import dev.qlipbod.sync.crypto.Fingerprint
 interface QlipbodPlatform {
     fun newClipboard(): ClipboardAdapter
     fun newDiscovery(): DiscoveryService
+
+    /** Advertise an open typed-PIN pairing window; platforms without mDNS keep the no-op default. */
+    fun newPairingAdvertiser(): PairingAdvertiser = PairingAdvertiser.None
 
     /** Release platform resources (e.g. the shared JmDNS instance); called at shutdown. */
     fun close() = Unit
@@ -96,7 +100,7 @@ object QlipbodCli {
 
             is CliCommand.Start -> runStart(command, platform, out)
             is CliCommand.Pair -> runPair(command, out, readPin)
-            is CliCommand.PairListen -> runListen(command, out)
+            is CliCommand.PairListen -> runListen(command, platform.newPairingAdvertiser(), out)
             is CliCommand.Control -> runControl(command, platform, out)
             is CliCommand.BrowserInit -> StateDirectoryLock.acquire(command.dataDir).use {
                 val directory = File(command.dataDir, "web")
@@ -142,7 +146,7 @@ object QlipbodCli {
                 winnerStorage = JsonWinnerStorage(File(command.dataDir, "winner.json")),
             )
             ownedDaemon = daemon
-            pairingControl = PairingControlServer(command.dataDir, state.identity, state.trust, { out("qlipbod: $it") })
+            pairingControl = PairingControlServer(command.dataDir, state.identity, state.trust, { out("qlipbod: $it") }, advertiser = platform.newPairingAdvertiser())
             command.webPort?.let { port ->
                 val bind = java.net.InetAddress.getByName(command.webBind)
                 val tls = if (!bind.isLoopbackAddress || command.webHost != null)
@@ -253,7 +257,10 @@ object QlipbodCli {
 
     /** An explicit PIN or --no-qr keeps the typed-PIN flow; otherwise the phone scans a QR (docs/seamless-sync-plan.md). */
     internal fun runListen(command: CliCommand.PairListen, out: (String) -> Unit): Int =
-        if (command.pin == null && command.qr) runInviteListen(command, out) else runPinListen(command, out)
+        runListen(command, PairingAdvertiser.None, out)
+
+    internal fun runListen(command: CliCommand.PairListen, advertiser: PairingAdvertiser, out: (String) -> Unit): Int =
+        if (command.pin == null && command.qr) runInviteListen(command, out) else runPinListen(command, advertiser, out)
 
     private fun runInviteListen(command: CliCommand.PairListen, out: (String) -> Unit): Int {
         val addresses = lanAddresses()
@@ -293,23 +300,25 @@ object QlipbodCli {
         out("qlipbod: the running daemon opens the pairing window")
         showInvite(invite, out)
         val result = PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L)
-        return when (result?.get("status")) {
-            "paired" -> {
-                out("qlipbod: paired with ${safeLabel(result["device"] ?: "device")} (${result["fingerprint"]}); the phone connects on its own")
-                EXIT_OK
-            }
-            "expired" -> {
-                out("qlipbod: pairing window expired without a successful scan; nothing was trusted")
-                EXIT_FAILURE
-            }
-            "failed" -> {
-                out("qlipbod: pairing failed (${result["detail"] ?: "unknown reason"}); window closed")
-                EXIT_FAILURE
-            }
-            else -> {
-                out("qlipbod: the running daemon did not answer; is it an older build? Stop it, or use 'pair --listen --no-qr'")
-                EXIT_FAILURE
-            }
+        return reportDaemonResult(result, out)
+    }
+
+    private fun reportDaemonResult(result: Map<String, String>?, out: (String) -> Unit): Int = when (result?.get("status")) {
+        "paired" -> {
+            out("qlipbod: paired with ${safeLabel(result["device"] ?: "device")} (${result["fingerprint"]}); the phone connects on its own")
+            EXIT_OK
+        }
+        "expired" -> {
+            out("qlipbod: pairing window expired without a successful pairing; nothing was trusted")
+            EXIT_FAILURE
+        }
+        "failed" -> {
+            out("qlipbod: pairing failed (${result["detail"] ?: "unknown reason"}); window closed")
+            EXIT_FAILURE
+        }
+        else -> {
+            out("qlipbod: the running daemon did not answer; is it an older build? Stop it, or use 'pair --listen --no-qr'")
+            EXIT_FAILURE
         }
     }
 
@@ -354,14 +363,23 @@ object QlipbodCli {
         }
     }
 
-    /** One explicit consent window, one attempt, then the pairing port is closed (§4/§10). */
-    private fun runPinListen(command: CliCommand.PairListen, out: (String) -> Unit): Int =
+    /**
+     * Typed-PIN window: one attempt, then the port closes (§4/§10). The window also advertises itself over mDNS so the
+     * phone app can list this computer and ask only for the PIN (S10). While a daemon runs, it hosts the window.
+     */
+    private fun runPinListen(command: CliCommand.PairListen, advertiser: PairingAdvertiser, out: (String) -> Unit): Int {
+        val pin = command.pin ?: java.security.SecureRandom().nextInt(1_000_000).toString().padStart(6, '0')
+        return if (StateDirectoryLock.isHeld(command.dataDir)) pinViaDaemon(command, pin, out)
+        else pinLocally(command, pin, advertiser, out)
+    }
+
+    private fun pinLocally(command: CliCommand.PairListen, pin: String, advertiser: PairingAdvertiser, out: (String) -> Unit): Int =
         StateDirectoryLock.acquire(command.dataDir).use {
             val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
-            val pin = command.pin ?: java.security.SecureRandom().nextInt(1_000_000).toString().padStart(6, '0')
             ServerSocket(command.pairingPort).use { server ->
                 server.soTimeout = 120_000
                 out("qlipbod: pairing port ${server.localPort}; PIN $pin; one attempt, expires in 120 seconds")
+                val advert = runCatching { advertiser.advertise(state.identity, server.localPort) }.getOrNull()
                 try {
                     val peer = PairingTransport.responder(server, state.identity, pin)
                     state.trust.add(TrustedPeer(peer.fingerprint, peer.deviceId.value, System.currentTimeMillis(), peer.deviceId))
@@ -370,9 +388,23 @@ object QlipbodCli {
                 } catch (error: Exception) {
                     out("qlipbod: pairing failed (${error.message}); listener closed")
                     EXIT_FAILURE
+                } finally {
+                    runCatching { advert?.close() }
                 }
             }
         }
+
+    private fun pinViaDaemon(command: CliCommand.PairListen, pin: String, out: (String) -> Unit): Int {
+        if (command.pairingPort !in 1..65535) {
+            out("qlipbod: a running daemon needs an explicit --pairing-port")
+            return EXIT_FAILURE
+        }
+        val id = PairingControl.newRequestId()
+        PairingControl.clearResult(command.dataDir)
+        PairingControl.write(command.dataDir, PairingControl.Request(id, pin, INVITE_TTL_SECONDS, command.pairingPort, nearby = true))
+        out("qlipbod: pairing port ${command.pairingPort}; PIN $pin; one attempt, expires in $INVITE_TTL_SECONDS seconds (hosted by the running daemon)")
+        return reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
+    }
 
     private fun runControl(command: CliCommand.Control, platform: QlipbodPlatform, out: (String) -> Unit): Int {
         val paused = File(command.dataDir, "paused")

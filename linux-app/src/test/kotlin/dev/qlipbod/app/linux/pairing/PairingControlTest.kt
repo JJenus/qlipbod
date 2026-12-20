@@ -8,6 +8,7 @@ import dev.qlipbod.sync.pairing.PairingTransport
 import dev.qlipbod.sync.storage.SecureFiles
 import dev.qlipbod.sync.trust.TrustStore
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import java.net.ServerSocket
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -91,6 +92,50 @@ class PairingControlTest {
                 assertEquals("failed", result["status"])
                 assertTrue(result["detail"]!!.contains("unavailable"))
             }
+        }
+    }
+
+    @Test
+    fun `a nearby request carries its flag and defaults to false`() {
+        val dir = tempDir()
+        val file = File(dir, PairingControl.REQUEST_FILE)
+        PairingControl.write(dir, PairingControl.Request("REQ3", "482913", 120, 4344, nearby = true))
+        assertEquals(true, PairingControl.readRequest(file)?.nearby)
+        SecureFiles.write(file, "id=REQ3\nsecret=482913\nttl=120\nport=4344\n")
+        assertEquals(false, PairingControl.readRequest(file)?.nearby)
+    }
+
+    @Test
+    fun `a nearby window is advertised while open, withdrawn afterwards, and allows exactly one attempt`() {
+        val dir = tempDir()
+        val host = wireIdentity("desktop")
+        val phone = wireIdentity("phone")
+        val trust = TrustStore(MemTrustStorage())
+        val port = freePort()
+        val events = CopyOnWriteArrayList<String>()
+        val advertiser = PairingAdvertiser { _, advertisedPort ->
+            events += "advertise:$advertisedPort"
+            AutoCloseable { events += "withdraw" }
+        }
+        PairingControlServer(dir, host, trust, {}, advertiser = advertiser, pollMillis = 20).use { server ->
+            server.start()
+            PairingControl.write(dir, PairingControl.Request("REQ4", "482913", 30, port, nearby = true))
+            await(5_000) { events.contains("advertise:$port") }
+            var failed = false
+            val deadline = System.currentTimeMillis() + 10_000
+            while (!failed && System.currentTimeMillis() < deadline) {
+                try {
+                    PairingTransport.initiator("127.0.0.1", port, phone, "000000")
+                } catch (error: PairingFailedException) {
+                    failed = !(error.message ?: "").startsWith("could not connect")
+                    if (!failed) Thread.sleep(50)
+                }
+            }
+            assertTrue(failed, "the wrong PIN must be rejected")
+            val result = assertNotNull(PairingControl.awaitResult(dir, "REQ4", 10_000))
+            assertEquals("failed", result["status"], "a typed PIN gets one attempt")
+            await { events.contains("withdraw") }
+            assertNull(trust.find(phone.fingerprint))
         }
     }
 }

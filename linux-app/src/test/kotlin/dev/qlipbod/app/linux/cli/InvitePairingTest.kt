@@ -4,6 +4,7 @@ import dev.qlipbod.app.linux.daemon.FakeClipboard
 import dev.qlipbod.app.linux.daemon.FakeDiscovery
 import dev.qlipbod.app.linux.daemon.await
 import dev.qlipbod.app.linux.daemon.wireIdentity
+import dev.qlipbod.app.linux.pairing.PairingAdvertiser
 import dev.qlipbod.sync.clipboard.ClipboardAdapter
 import dev.qlipbod.sync.discovery.DiscoveryService
 import dev.qlipbod.sync.pairing.PairingFailedException
@@ -105,6 +106,58 @@ class InvitePairingTest {
             assertTrue(output.joinToString().contains("no LAN IPv4 address"))
         } finally {
             QlipbodCli.lanAddresses = original
+        }
+    }
+
+    @Test
+    fun `typed PIN listen advertises the window while the daemon is stopped`() {
+        val dir = tempDir()
+        val phone = wireIdentity("phone")
+        val output = CopyOnWriteArrayList<String>()
+        val events = CopyOnWriteArrayList<String>()
+        val advertiser = PairingAdvertiser { _, port -> events += "advertise:$port"; AutoCloseable { events += "withdraw" } }
+        val result = CompletableFuture<Int>()
+        thread(name = "test-pin-listener") {
+            try { result.complete(QlipbodCli.runListen(CliCommand.PairListen(null, 0, dir, qr = false), advertiser) { output += it }) }
+            catch (error: Throwable) { result.completeExceptionally(error) }
+        }
+        await(10_000) { output.any { it.contains("PIN ") } }
+        val line = output.first { it.contains("pairing port") }
+        val port = Regex("pairing port (\\d+)").find(line)!!.groupValues[1].toInt()
+        val pin = Regex("PIN (\\d{6})").find(line)!!.groupValues[1]
+        PairingTransport.initiator("127.0.0.1", port, phone, pin)
+        assertEquals(0, result.get(10, TimeUnit.SECONDS))
+        assertEquals(listOf("advertise:$port", "withdraw"), events.toList())
+        assertNotNull(QlipbodState.at(dir).trust.find(phone.fingerprint))
+    }
+
+    @Test
+    fun `typed PIN listen is hosted by a running daemon so nothing has to be stopped`() {
+        val dir = tempDir()
+        val phone = wireIdentity("phone")
+        val runtime = QlipbodCli.buildRuntime(CliCommand.Start(syncPort = 0, dataDir = dir), Platform(), {})
+        try {
+            runtime.start()
+            val pairingPort = ServerSocket(0).use { it.localPort }
+            val output = CopyOnWriteArrayList<String>()
+            val result = listenInBackground(CliCommand.PairListen(null, pairingPort, dir, qr = false), output)
+            await(10_000) { output.any { it.contains("PIN ") } }
+            val pin = Regex("PIN (\\d{6})").find(output.first { it.contains("PIN ") })!!.groupValues[1]
+            var paired = false
+            val deadline = System.currentTimeMillis() + 10_000
+            while (!paired && System.currentTimeMillis() < deadline) {
+                try {
+                    PairingTransport.initiator("127.0.0.1", pairingPort, phone, pin)
+                    paired = true
+                } catch (_: PairingFailedException) {
+                    Thread.sleep(50)
+                }
+            }
+            assertTrue(paired)
+            assertEquals(0, result.get(20, TimeUnit.SECONDS))
+            assertNotNull(runtime.daemon.trustStore.find(phone.fingerprint))
+        } finally {
+            runtime.close()
         }
     }
 }

@@ -6,7 +6,10 @@ import dev.qlipbod.sync.discovery.DiscoveryListener
 import dev.qlipbod.sync.discovery.DiscoveryService
 import dev.qlipbod.sync.discovery.JmDnsDiscovery
 import dev.qlipbod.sync.identity.LocalIdentity
+import dev.qlipbod.app.linux.pairing.PairingAdvertiser
+import dev.qlipbod.sync.discovery.ClipboardService
 import javax.jmdns.JmDNS
+import javax.jmdns.ServiceInfo
 import kotlin.system.exitProcess
 
 /**
@@ -31,6 +34,18 @@ fun main(args: Array<String>) {
                     System.err.println("qlipbod: mDNS unavailable (${e.message}); continuing without discovery")
                     NoopDiscovery
                 }
+
+        override fun newPairingAdvertiser() = PairingAdvertiser { identity, port ->
+            val mdns = synchronized(this) { jmdns ?: JmDNS.create().also { jmdns = it } }
+            val info = ServiceInfo.create(
+                ClipboardService.PAIR_TYPE,
+                ClipboardService.instanceName(identity.deviceId.value),
+                port, 0, 0,
+                ClipboardService.txt(identity.deviceId.value, identity.fingerprint.hex),
+            )
+            mdns.registerService(info)
+            AutoCloseable { runCatching { mdns.unregisterService(info) } }
+        }
 
         override fun close() {
             jmdns?.let { runCatching { it.close() } } // JmDNS threads are non-daemon; stop them at exit
