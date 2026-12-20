@@ -49,9 +49,15 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
 
     override fun write(text: String) {
         ClipboardEchoGuard.suppressFor()
-        runOnMain {
-            val cm = manager() ?: error("clipboard manager unavailable")
-            cm.setPrimaryClip(ClipData.newPlainText("qlipbod", text))
+        try {
+            runOnMain {
+                val cm = manager() ?: error("clipboard manager unavailable")
+                cm.setPrimaryClip(ClipData.newPlainText("qlipbod", text))
+            }
+        } catch (error: Throwable) {
+            // Never the text: only why the OS refused (device runs on Android 14/15 showed "clip was not applied").
+            AppLog.w("clip:write-failed", "${error.javaClass.simpleName}: ${error.message.orEmpty().take(160)}")
+            throw error
         }
     }
 
