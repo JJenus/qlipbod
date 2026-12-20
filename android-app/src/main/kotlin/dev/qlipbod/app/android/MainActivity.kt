@@ -2,6 +2,8 @@ package dev.qlipbod.app.android
 
 import android.Manifest
 import android.app.AlertDialog
+import android.widget.ArrayAdapter
+import android.widget.ListView
 import android.content.pm.PackageManager
 import android.content.Intent
 import android.os.Build
@@ -117,8 +119,9 @@ class MainActivity : ComponentActivity() {
         root.addView(gap(12))
 
         root.addView(label("Pair a computer", 16f, true))
-        root.addView(label("On the computer run: qlipbod pair --listen, then scan the QR code. Nothing to type; paired devices reconnect on their own."))
+        root.addView(label("On the computer run: qlipbod pair --listen, then scan the QR code. No camera: run qlipbod pair --listen --no-qr, then pick the computer here and type the 6-digit PIN. Paired devices reconnect on their own."))
         root.addView(button("Scan QR to pair") { scanToPair() })
+        root.addView(button("No camera? Pair with a nearby computer (PIN)") { showNearbyComputers() })
         root.addView(gap(8))
 
         val manual = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -235,6 +238,53 @@ class MainActivity : ComponentActivity() {
             .setTitle("Pair with this computer?")
             .setMessage("${invite.label ?: invite.deviceId}\nFingerprint ${AppLog.fp(invite.fingerprintHex)}…\n${invite.addresses.joinToString()}")
             .setPositiveButton("Pair") { _, _ -> startPairing(invite) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /** Lists computers with an open typed-PIN window; picking one asks only for the PIN. */
+    private fun showNearbyComputers() {
+        val browser = NsdPairBrowser(this)
+        val labels = ArrayList<String>()
+        var computers = emptyList<NsdPairBrowser.Nearby>()
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, labels)
+        val list = ListView(this).apply { this.adapter = adapter }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Computers ready to pair")
+            .setMessage("On the computer run: qlipbod pair --listen --no-qr")
+            .setView(list)
+            .setNegativeButton("Close", null)
+            .create()
+        dialog.setOnDismissListener { browser.stop() }
+        list.setOnItemClickListener { _, _, position, _ ->
+            computers.getOrNull(position)?.let { chosen ->
+                dialog.dismiss()
+                askForPin(chosen)
+            }
+        }
+        browser.start { found ->
+            runOnUiThread {
+                computers = found
+                labels.clear()
+                labels.addAll(found.map { "${it.label} (${it.host})" })
+                adapter.notifyDataSetChanged()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun askForPin(nearby: NsdPairBrowser.Nearby) {
+        val pin = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; hint = "6-digit PIN shown on the computer" }
+        AlertDialog.Builder(this)
+            .setTitle("Pair with ${nearby.label}")
+            .setView(pin)
+            .setPositiveButton("Pair") { _, _ ->
+                val typed = pin.text.toString().trim()
+                if (typed.isEmpty()) toast("Enter the PIN") else {
+                    toast("Pairing…")
+                    QlipbodRuntime.pairWithPin(this, nearby, typed) { renderOnMain() }
+                }
+            }
             .setNegativeButton("Cancel", null)
             .show()
     }

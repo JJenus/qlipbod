@@ -64,7 +64,10 @@ the printed link on the phone (the app asks before pairing), or over adb on a de
 `scripts/adb/qlipbod-adb.sh pair '<link>'`. See `docs/seamless-sync-plan.md` for the design,
 the wireless-adb test runbook, and how to collect diagnostics.
 
-### Typed PIN (two computers, or no camera)
+### Typed PIN (no camera, or two computers)
+
+On the phone, `qlipbod pair --listen --no-qr` shows up under **Pair with a nearby computer** and asks only for the
+PIN. A running daemon hosts the window, so nothing has to be stopped for that path.
 
 Stop the daemon on both devices before changing trust in this mode. Each data directory has an
 exclusive owner lock; two processes must not allocate sequences or overwrite trust

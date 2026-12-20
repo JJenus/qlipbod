@@ -310,6 +310,41 @@ object QlipbodRuntime {
         }
     }
 
+    /**
+     * Camera-less pairing (S10): pair with a computer picked from the nearby list using only the PIN it displays. The
+     * advertised fingerprint is a hint; a mismatch means the advert and the device that answered disagree, so
+     * nothing is trusted. After pairing, mDNS discovery connects the two on its own.
+     */
+    fun pairWithPin(context: Context, nearby: NsdPairBrowser.Nearby, pin: String, onChange: () -> Unit = {}) {
+        start(context)
+        val d = daemon ?: run {
+            update { it.copy(status = "pair failed", error = "service is not running") }
+            onChange()
+            return
+        }
+        update { it.copy(status = "pairing with ${nearby.label}…", error = null) }
+        onChange()
+        io.execute {
+            AppLog.i("pair:pin-start", "label=${nearby.label.take(32)} fp=${AppLog.fp(nearby.fingerprintHex.orEmpty())}")
+            try {
+                val peer = PairingTransport.initiator(nearby.host, nearby.port, d.identity, pin)
+                val advertised = nearby.fingerprintHex
+                if (advertised != null && advertised != peer.fingerprint.hex) {
+                    AppLog.e("pair:fingerprint-mismatch", "expected=${AppLog.fp(advertised)} got=${AppLog.fp(peer.fingerprint.hex)}")
+                    update { it.copy(status = "pair failed", error = "the computer did not match its advert; nothing was trusted") }
+                } else {
+                    d.trustStore.add(TrustedPeer(peer.fingerprint, nearby.label, System.currentTimeMillis(), peer.deviceId))
+                    AppLog.i("pair:ok", "fp=${AppLog.fp(peer.fingerprint.hex)} via=pin")
+                    update { it.copy(status = "paired ${nearby.label}; connecting", error = null) }
+                }
+            } catch (e: PairingFailedException) {
+                AppLog.w("pair:failed", e.message.orEmpty())
+                update { it.copy(status = "pair failed", error = e.message ?: "pairing failed") }
+            }
+            refresh(onChange)
+        }
+    }
+
     /** The service may still be inside `DaemonRuntime.start()`; wait briefly instead of dropping the first dial. */
     private fun dialWhenReady(target: DaemonRuntime, address: DaemonRuntime.HostPort) {
         repeat(50) {

@@ -1,6 +1,6 @@
 # Seamless pairing and sync plan (Android + Linux)
 
-Status: S0-S8 implemented on branch `seamless-pairing` (based on `main`); CI green (builds and tests the Android module). On-device verification pending; see "Verification status". Design authority remains
+Status: S0-S10 implemented on branch `seamless-pairing` (based on `main`); CI green (builds and tests the Android module). On-device verification pending; see "Verification status". Design authority remains
 `clipboard-sync-plan.md`; this file is the execution plan for §5 (auto-connect), §8 (Android) and §9
 (manual fallback becomes the exception, not the path). Update the status column as slices land.
 
@@ -65,7 +65,7 @@ that worked (stored per peer) when multicast is filtered.
 | S7 | Reliability: `connectedDevice` foreground type instead of `dataSync` (no Android 15 cap), stop/start race fixed; `watch()` already landed on `main` | Prevents silent death | done, builds in CI; Android 14/15 behavior unverified (test phone is Android 13) |
 | S8 | Sensitive-clip flag plumbed through `ClipboardAdapter` (`EXTRA_IS_SENSITIVE`, API 33+) | Password-manager copies must not sync | done, CI green (core); Android read unverified on device |
 | S9 | Wi-Fi binding (`requestNetwork` + `bindProcessToNetwork`) for routers/hotspots without internet | Plan §8 | done, builds in CI; unverified on device (test with Wi-Fi that has no internet) |
-| S10 | Nearby-pair list (browse a pairing advert, tap, type nothing but confirm) | Camera-less fallback | |
+| S10 | Nearby-pair list: `pair --listen --no-qr` advertises the PIN window over mDNS (hosted by a running daemon); the phone lists computers and asks only for the 6-digit PIN | Camera-less fallback | done, CI green on desktop side, Android builds in CI; unverified on device (test T10) |
 
 ## Wireless-adb test runbook
 
@@ -90,6 +90,8 @@ Run `qlipbod start` on the desktop (same Wi-Fi as the phone), then in a second t
 | T7 | Pair link with a wrong secret or past expiry | Clear failure, nothing trusted | `pair: failed` line |
 | T8 | Block multicast (or phone on hotspot) | Falls back to last-known address | `fallback` lines |
 | T9 | Leave idle 10 min with screen off | Service alive, still connected | `status`, notification |
+| T10 | `qlipbod pair --listen --no-qr`, phone: "Pair with a nearby computer", pick it, type the PIN | Paired, then connects on its own | `nearby:` and `pair:` lines |
+| T11 | Phone on Wi-Fi without internet (mobile data on), then T2/T3 | Sync still works | `net:bind-wifi` line |
 
 ## Diagnostics: getting logs back
 
@@ -115,5 +117,4 @@ sensitive clips) and the full Android build, lint and Android unit tests (the mo
 
 Not yet proven: anything that needs the phone. In particular NSD discovery and advertising on a real network, the QR
 scanner, the deep link, `connectedDevice` on Android 14/15, and reading `EXTRA_IS_SENSITIVE` from a real password manager.
-Run T1-T9 above and send the diagnostics folder; S9 (Wi-Fi socket binding) and S10 (nearby-pair list) stay open until
-those runs say whether they are needed.
+Run T1-T9 above and send the diagnostics folder; S9 and S10 are implemented but equally unverified on a device.
