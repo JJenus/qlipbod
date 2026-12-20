@@ -1,0 +1,77 @@
+2026-12-20T18:45:39.043Z I service:start sdk=35
+2026-12-20T18:45:39.658Z I service:remembered addresses=0 paired=0
+2026-12-20T18:45:39.670Z I net:bind-wifi bound=true
+2026-12-20T18:45:40.723Z I service:listening port=40329 fp=a32a5566345a
+2026-12-20T18:45:40.789Z I net:available initial
+2026-12-20T18:45:40.988Z I nsd:browse-started _clipsync._tcp
+2026-12-20T18:45:41.098Z I nsd:found name=Clipsync-7c428e0c3f4eb2f6dcd094684ff773f7
+2026-12-20T18:45:41.153Z I nsd:resolved name=Clipsync-7c428e0c3f4eb2f6dcd094684ff773f7 address=10.1.0.124:4343 fp=0ef3349f5cae
+2026-12-20T18:45:41.181Z I conn:discovered-unpaired label=7c428e0c3f4eb2f6dcd094684ff773f7
+2026-12-20T18:45:41.392Z I nsd:registered name=Clipsync-c31d9bb7f9b054b65daf80cce8ef8163 port=40329
+2026-12-20T18:45:43.486Z I debug:pair fp=0ef3349f5cae addresses=1
+2026-12-20T18:45:43.491Z I pair:start device=7c428e0c3f4eb2f6 fp=0ef3349f5cae addresses=1
+2026-12-20T18:45:44.460Z I pair:ok fp=0ef3349f5cae address=10.0.2.2:4343
+2026-12-20T18:45:44.463Z I conn:dial address=10.0.2.2:4343
+2026-12-20T18:45:53.033Z W clip:write-failed IllegalStateException: clipboard main-thread timeout
+2026-12-20T18:45:53.120Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:45:53.120Z I debug:connection 0ef3349f5cae connected 7s ago last=2s ago
+2026-12-20T18:45:53.121Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:45:56.636Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:45:56.642Z I debug:connection 0ef3349f5cae connected 11s ago last=5s ago
+2026-12-20T18:45:56.642Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:00.332Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:00.332Z I debug:connection 0ef3349f5cae connected 14s ago last=9s ago
+2026-12-20T18:46:00.333Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:03.661Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:03.662Z I debug:connection 0ef3349f5cae connected 18s ago last=12s ago
+2026-12-20T18:46:03.662Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:07.042Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:07.043Z I debug:connection 0ef3349f5cae connected 21s ago last=16s ago
+2026-12-20T18:46:07.043Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:10.197Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:10.198Z I debug:connection 0ef3349f5cae connected 24s ago last=19s ago
+2026-12-20T18:46:10.200Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:13.374Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:13.374Z I debug:connection 0ef3349f5cae connected 27s ago last=22s ago
+2026-12-20T18:46:13.375Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:16.513Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:16.514Z I debug:connection 0ef3349f5cae connected 31s ago last=25s ago
+2026-12-20T18:46:16.514Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:19.682Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:19.683Z I debug:connection 0ef3349f5cae connected 34s ago last=28s ago
+2026-12-20T18:46:19.683Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:22.857Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:22.859Z I debug:connection 0ef3349f5cae connected 37s ago last=31s ago
+2026-12-20T18:46:22.860Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:26.088Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:26.088Z I debug:connection 0ef3349f5cae connected 40s ago last=35s ago
+2026-12-20T18:46:26.089Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:29.261Z I debug:dump running=true port=40329 paired=1 connections=1 copyListening=false paused=false status=clipboard write failed; clip was not applied error=-
+2026-12-20T18:46:29.261Z I debug:connection 0ef3349f5cae connected 43s ago last=38s ago
+2026-12-20T18:46:29.261Z I debug:paired runnervmee2he (0ef3349f5cae…)
+2026-12-20T18:46:32.518Z I debug:copy chars=26
+2026-12-20T18:46:39.280Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-20T18:46:39.929Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-20T18:46:41.021Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-20T18:46:51.617Z I service:start sdk=35
+2026-12-20T18:46:51.801Z I service:remembered addresses=1 paired=1
+2026-12-20T18:46:51.832Z I net:bind-wifi bound=true
+2026-12-20T18:46:52.752Z I service:listening port=38391 fp=a32a5566345a
+2026-12-20T18:46:52.780Z I nsd:registered name=Clipsync-c31d9bb7f9b054b65daf80cce8ef8163 port=38391
+2026-12-20T18:46:52.885Z I net:available initial
+2026-12-20T18:46:52.903Z I nsd:browse-started _clipsync._tcp
+2026-12-20T18:46:52.927Z I nsd:found name=Clipsync-7c428e0c3f4eb2f6dcd094684ff773f7
+2026-12-20T18:46:52.963Z I nsd:resolved name=Clipsync-7c428e0c3f4eb2f6dcd094684ff773f7 address=10.1.0.124:4343 fp=0ef3349f5cae
+2026-12-20T18:46:53.132Z I conn:discovered-paired fp=0ef3349f5cae address=10.1.0.124:4343
+2026-12-20T18:46:58.238Z I debug:pair fp=0ef3349f5cae addresses=1
+2026-12-20T18:46:58.240Z I pair:start device=7c428e0c3f4eb2f6 fp=0ef3349f5cae addresses=1
+2026-12-20T18:46:58.246Z W pair:expired
+2026-12-20T18:47:00.338Z I debug:pair fp=0ef3349f5cae addresses=1
+2026-12-20T18:47:00.339Z I pair:start device=7c428e0c3f4eb2f6 fp=0ef3349f5cae addresses=1
+2026-12-20T18:47:00.672Z W pair:attempt-failed address=10.0.2.2 reason=pairing authentication failed
+2026-12-20T18:47:00.673Z W pair:failed pairing authentication failed
+2026-12-20T18:47:02.456Z I debug:pair fp=0ef3349f5cae addresses=1
+2026-12-20T18:47:02.457Z I pair:start device=7c428e0c3f4eb2f6 fp=0ef3349f5cae addresses=1
+2026-12-20T18:47:02.836Z I pair:ok fp=0ef3349f5cae address=10.0.2.2:4343
+2026-12-20T18:47:02.837Z I conn:dial address=10.0.2.2:4343
+2026-12-20T18:47:06.504Z I debug:pair-pin host=10.0.2.2 port=4344
