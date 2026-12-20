@@ -49,15 +49,21 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
 
     override fun write(text: String) {
         ClipboardEchoGuard.suppressFor()
+        val clip = ClipData.newPlainText("qlipbod", text)
         try {
-            runOnMain {
-                val cm = manager() ?: error("clipboard manager unavailable")
-                cm.setPrimaryClip(ClipData.newPlainText("qlipbod", text))
+            // setPrimaryClip is a binder call and safe off the main thread. Doing it here means a busy UI thread cannot
+            // delay or fail a sync (emulator runs on Android 14/15 lost a received clip to a 2 s main-thread timeout).
+            val cm = manager() ?: error("clipboard manager unavailable")
+            cm.setPrimaryClip(clip)
+        } catch (direct: Throwable) {
+            AppLog.w("clip:write-direct-failed", "${direct.javaClass.simpleName}: ${direct.message.orEmpty().take(120)}")
+            try {
+                runOnMain { (manager() ?: error("clipboard manager unavailable")).setPrimaryClip(clip) }
+            } catch (error: Throwable) {
+                // Never the text: only why the OS refused.
+                AppLog.w("clip:write-failed", "${error.javaClass.simpleName}: ${error.message.orEmpty().take(160)}")
+                throw error
             }
-        } catch (error: Throwable) {
-            // Never the text: only why the OS refused (device runs on Android 14/15 showed "clip was not applied").
-            AppLog.w("clip:write-failed", "${error.javaClass.simpleName}: ${error.message.orEmpty().take(160)}")
-            throw error
         }
     }
 
@@ -100,7 +106,7 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
             }
         }
         if (!posted) return block()
-        if (!latch.await(2, TimeUnit.SECONDS)) error("clipboard main-thread timeout")
+        if (!latch.await(5, TimeUnit.SECONDS)) error("clipboard main-thread timeout")
         err.get()?.let { throw it }
         @Suppress("UNCHECKED_CAST")
         return ref.get() as T
