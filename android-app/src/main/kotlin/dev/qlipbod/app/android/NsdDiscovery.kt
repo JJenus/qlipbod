@@ -205,6 +205,10 @@ class NsdDiscovery(context: Context) : DiscoveryService {
             fingerprintHex = attribute(ClipboardService.TXT_FINGERPRINT),
             protocolVersion = attribute(ClipboardService.TXT_VERSION)?.toIntOrNull() ?: ClipboardService.PROTOCOL_VERSION,
         )
+        if (device.fingerprintHex != null && device.fingerprintHex == synchronized(lock) { identity }?.fingerprint?.hex) {
+            AppLog.i("nsd:skip-self", "name=${info.serviceName}")
+            return
+        }
         synchronized(lock) { found[info.serviceName] = device }
         AppLog.i("nsd:resolved", "name=${info.serviceName} address=${device.address}:${device.port} fp=${AppLog.fp(device.fingerprintHex.orEmpty())}")
         synchronized(lock) { listener }?.onDeviceFound(device)
@@ -241,12 +245,18 @@ class NsdDiscovery(context: Context) : DiscoveryService {
         AppLog.i("nsd:restart")
         unregister()
         stopBrowse()
-        register()
-        startBrowse()
+        // Re-registering at once races the unregister and Android renames the service "(2)" (device run 2026-12-20),
+        // which then shows up in our own browse. Give the unregister a moment first.
+        handler.postDelayed({
+            if (synchronized(lock) { closed }) return@postDelayed
+            register()
+            startBrowse()
+        }, REREGISTER_DELAY_MS)
     }
 
     private companion object {
         const val SERVICE_TYPE = "_clipsync._tcp"
         const val RESTART_DEBOUNCE_MS = 1_500L
+        const val REREGISTER_DELAY_MS = 600L
     }
 }
