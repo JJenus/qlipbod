@@ -1,0 +1,4 @@
+qlipbod: sync enabled; state: /home/jjenus/.local/share/qlipbod
+identity: eff67c52d6d5ec63521998f728175dc3f1411f9c3eeabdae9823e028ac4ac0a9
+paired devices: 2
+daemon: not running; last heartbeat 840s ago (stale); persisted state only
