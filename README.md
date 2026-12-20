@@ -60,7 +60,7 @@ In the Android app tap **Scan QR to pair**. The scan pairs both devices (the lin
 one-time secret and the computer's fingerprint, and the phone checks it paired with that
 fingerprint), the phone dials the computer straight away, and from then on both reconnect on
 their own through mDNS, falling back to the last address that worked. Without a camera, open
-the printed link on the phone (the app asks before pairing), or over adb on a debug build:
+the printed link on the phone (the app asks before pairing), or over adb on a debug build (full test guide: `docs/android-device-testing.md`):
 `scripts/adb/qlipbod-adb.sh pair '<link>'`. See `docs/seamless-sync-plan.md` for the design,
 the wireless-adb test runbook, and how to collect diagnostics.
 

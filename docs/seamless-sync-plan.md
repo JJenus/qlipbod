@@ -69,6 +69,9 @@ that worked (stored per peer) when multicast is filtered.
 
 ## Wireless-adb test runbook
 
+The complete step-by-step guide (setup, firewall, wireless adb, expected output, troubleshooting) is in
+`docs/android-device-testing.md`. This section keeps the short form.
+
 Setup (once per session):
 
 ```bash

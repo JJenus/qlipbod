@@ -16,6 +16,8 @@ set -euo pipefail
 PKG="dev.qlipbod.app.android"
 ADB="${ADB:-adb}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# The desktop CLI: `qlipbod` on PATH, else the build output of ./gradlew :linux-app:installDist.
+if command -v qlipbod >/dev/null 2>&1; then QLIPBOD="qlipbod"; else QLIPBOD="$ROOT/linux-app/build/install/linux-app/bin/linux-app"; fi
 
 die() { echo "qlipbod-adb: $*" >&2; exit 1; }
 
@@ -133,9 +135,9 @@ cmd_collect() {
   sh_ dumpsys activity services "$PKG" > "$out/service.txt" 2>/dev/null || true
   sh_ dumpsys deviceidle whitelist 2>/dev/null | grep -i qlipbod > "$out/battery-exemption.txt" || echo "not exempt" > "$out/battery-exemption.txt"
   # Desktop side, when this script runs on the same machine as the daemon.
-  if command -v qlipbod >/dev/null 2>&1; then
-    { qlipbod status 2>&1 || true; } > "$out/desktop-status.txt"
-    { qlipbod doctor 2>&1 || true; } > "$out/desktop-doctor.txt"
+  if command -v "$QLIPBOD" >/dev/null 2>&1 || [ -x "$QLIPBOD" ]; then
+    { "$QLIPBOD" status 2>&1 || true; } > "$out/desktop-status.txt"
+    { "$QLIPBOD" doctor 2>&1 || true; } > "$out/desktop-doctor.txt"
   fi
   [ -f "$HOME/.local/share/qlipbod/runtime-status.json" ] && cp "$HOME/.local/share/qlipbod/runtime-status.json" "$out/desktop-runtime-status.json" || true
   if command -v journalctl >/dev/null 2>&1; then
