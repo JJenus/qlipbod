@@ -18,6 +18,7 @@ ADB="${ADB:-adb}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # The desktop CLI: `qlipbod` on PATH, else the build output of ./gradlew :linux-app:installDist.
 if command -v qlipbod >/dev/null 2>&1; then QLIPBOD="qlipbod"; else QLIPBOD="$ROOT/linux-app/build/install/linux-app/bin/linux-app"; fi
+DATA_DIR="${QLIPBOD_DATA_DIR:-$HOME/.local/share/qlipbod}"
 
 die() { echo "qlipbod-adb: $*" >&2; exit 1; }
 
@@ -35,31 +36,8 @@ sh_() { "$ADB" shell "$@"; }
 app_pid() { sh_ pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'; }
 start_app() { sh_ am start -n "$PKG/.MainActivity" >/dev/null; }
 
-# Redact anything that must not leave the machine: pairing secrets/links, public IPs, MACs, SSIDs.
-redact_dir() {
-  python3 - "$1" <<'PY'
-import os, re, sys
-root = sys.argv[1]
-private = re.compile(r'^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|255\.)')
-ipv4 = re.compile(r'\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b')
-def fix_ip(m):
-    text = m.group(0)
-    return text if private.match(text) or any(int(p) > 255 for p in m.groups()) else 'x.x.x.x'
-for base, _, files in os.walk(root):
-    for name in files:
-        path = os.path.join(base, name)
-        try:
-            text = open(path, encoding='utf-8', errors='replace').read()
-        except OSError:
-            continue
-        text = re.sub(r'qlipbod://pair\?\S*', 'qlipbod://pair?REDACTED', text)
-        text = re.sub(r'\b(k|secret|pin)=[A-Za-z0-9]+', r'\1=REDACTED', text)
-        text = ipv4.sub(fix_ip, text)
-        text = re.sub(r'(?i)\b([0-9a-f]{2}:){5}[0-9a-f]{2}\b', 'xx:xx:xx:xx:xx:xx', text)
-        text = re.sub(r'(?i)(ssid[=: ]+)("[^"]*"|\S+)', r'\1<redacted>', text)
-        open(path, 'w', encoding='utf-8').write(text)
-PY
-}
+# Redact anything that must not leave the machine: pairing secrets/links, public IPs, MACs, SSIDs (scripts/adb/redact.py).
+redact_dir() { python3 "$ROOT/scripts/adb/redact.py" "$1"; }
 
 cmd_status() {
   need_device
@@ -147,10 +125,10 @@ cmd_collect() {
   sh_ dumpsys deviceidle whitelist 2>/dev/null | grep -i qlipbod > "$out/battery-exemption.txt" || echo "not exempt" > "$out/battery-exemption.txt"
   # Desktop side, when this script runs on the same machine as the daemon.
   if command -v "$QLIPBOD" >/dev/null 2>&1 || [ -x "$QLIPBOD" ]; then
-    { "$QLIPBOD" status 2>&1 || true; } > "$out/desktop-status.txt"
-    { "$QLIPBOD" doctor 2>&1 || true; } > "$out/desktop-doctor.txt"
+    { "$QLIPBOD" status --data-dir "$DATA_DIR" 2>&1 || true; } > "$out/desktop-status.txt"
+    { "$QLIPBOD" doctor --data-dir "$DATA_DIR" 2>&1 || true; } > "$out/desktop-doctor.txt"
   fi
-  [ -f "$HOME/.local/share/qlipbod/runtime-status.json" ] && cp "$HOME/.local/share/qlipbod/runtime-status.json" "$out/desktop-runtime-status.json" || true
+  [ -f "$DATA_DIR/runtime-status.json" ] && cp "$DATA_DIR/runtime-status.json" "$out/desktop-runtime-status.json" || true
   if command -v journalctl >/dev/null 2>&1; then
     journalctl --user -u qlipbod -n 300 --no-pager > "$out/desktop-journal.txt" 2>/dev/null || true
   fi
