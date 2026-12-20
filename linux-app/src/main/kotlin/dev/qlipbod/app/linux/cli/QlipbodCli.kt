@@ -263,7 +263,7 @@ object QlipbodCli {
         if (command.pin == null && command.qr) runInviteListen(command, out) else runPinListen(command, advertiser, out)
 
     private fun runInviteListen(command: CliCommand.PairListen, out: (String) -> Unit): Int {
-        val addresses = lanAddresses()
+        val addresses = command.addresses.ifEmpty { lanAddresses() }
         if (addresses.isEmpty()) {
             out("qlipbod: no LAN IPv4 address found; join a network, or use 'pair --listen --no-qr' and type the PIN")
             return EXIT_FAILURE

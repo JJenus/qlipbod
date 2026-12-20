@@ -45,6 +45,14 @@ class CliParserTest {
     }
 
     @Test
+    fun `pair listen accepts repeated --address overrides and rejects them elsewhere`() {
+        val command = parseCli(arrayOf("pair", "--listen", "--address", "10.0.2.2", "--address", "192.168.1.5"))
+        assertIs<CliCommand.PairListen>(command)
+        kotlin.test.assertEquals(listOf("10.0.2.2", "192.168.1.5"), command.addresses)
+        assertIs<CliCommand.Error>(parseCli(arrayOf("pair", "192.168.1.20", "--address", "10.0.2.2")))
+    }
+
+    @Test
     fun `no arguments is help`() {
         assertIs<CliCommand.Help>(parseCli(arrayOf()))
     }

@@ -12,6 +12,8 @@ import dev.qlipbod.sync.pairing.PairingInvite
  *
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.DUMP
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.PAIR --es link '<qlipbod://pair?...>'
+ *   ... -a dev.qlipbod.debug.COPY --es text 'hello'                 (as if the user copied text on the phone)
+ *   ... -a dev.qlipbod.debug.PAIRPIN --es host 10.0.2.2 --ei port 4344 --es pin 123456   (typed-PIN pairing)
  *
  * Results are written to the app log (`Qlipbod` logcat tag and files/qlipbod/logs/qlipbod.log). The link's secret is
  * never logged.
@@ -31,6 +33,20 @@ class DebugReceiver : BroadcastReceiver() {
                 s.connections.forEach { AppLog.i("debug:connection", it) }
                 s.paired.forEach { AppLog.i("debug:paired", it) }
             }
+            ACTION_COPY -> {
+                QlipbodRuntime.start(context)
+                val text = intent.getStringExtra("text").orEmpty()
+                AppLog.i("debug:copy", "chars=${text.length}")
+                QlipbodRuntime.acceptObservedClipboard(text)
+            }
+            ACTION_PAIRPIN -> {
+                QlipbodRuntime.start(context)
+                val host = intent.getStringExtra("host").orEmpty()
+                val port = intent.getIntExtra("port", 0)
+                val pin = intent.getStringExtra("pin").orEmpty()
+                AppLog.i("debug:pair-pin", "host=$host port=$port")
+                if (host.isNotEmpty() && port > 0 && pin.isNotEmpty()) QlipbodRuntime.pair(host, port, pin)
+            }
             ACTION_PAIR -> {
                 QlipbodRuntime.start(context)
                 val link = intent.getStringExtra("link").orEmpty()
@@ -48,5 +64,7 @@ class DebugReceiver : BroadcastReceiver() {
     private companion object {
         const val ACTION_DUMP = "dev.qlipbod.debug.DUMP"
         const val ACTION_PAIR = "dev.qlipbod.debug.PAIR"
+        const val ACTION_COPY = "dev.qlipbod.debug.COPY"
+        const val ACTION_PAIRPIN = "dev.qlipbod.debug.PAIRPIN"
     }
 }

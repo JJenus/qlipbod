@@ -40,6 +40,8 @@ sealed interface CliCommand {
         val syncPort: Int = QlipbodDefaults.SYNC_PORT,
         /** Scan-to-pair QR + link (default). An explicit --pin or --no-qr keeps the typed-PIN flow. */
         val qr: Boolean = true,
+        /** IPv4 addresses to put in the scan-to-pair link instead of the detected LAN ones (several NICs, VPNs, emulators). */
+        val addresses: List<String> = emptyList(),
     ) : CliCommand
 
     data class BrowserInit(val hosts: List<String>, val dataDir: File) : CliCommand
@@ -129,6 +131,7 @@ private fun parsePair(args: List<String>): CliCommand {
     var pairingPort = QlipbodDefaults.PAIRING_PORT
     var syncPort = QlipbodDefaults.SYNC_PORT
     var qr = true
+    val addresses = mutableListOf<String>()
     var dataDir = defaultDataDir()
     val tokens = args.drop(1).iterator()
     while (tokens.hasNext()) {
@@ -137,14 +140,15 @@ private fun parsePair(args: List<String>): CliCommand {
             "--pairing-port" -> pairingPort = requirePort(tokens, flag)
             "--sync-port" -> syncPort = requirePort(tokens, flag)
             "--no-qr" -> qr = false
+            "--address" -> addresses += requireValue(tokens, flag)
             "--data-dir" -> dataDir = File(requireValue(tokens, flag))
             else -> throw CliError("pair: unknown option '$flag'")
         }
     }
-    if (!listen && (!qr || syncPort != QlipbodDefaults.SYNC_PORT)) {
-        throw CliError("pair: --no-qr and --sync-port only apply to 'pair --listen'")
+    if (!listen && (!qr || syncPort != QlipbodDefaults.SYNC_PORT || addresses.isNotEmpty())) {
+        throw CliError("pair: --no-qr, --sync-port and --address only apply to 'pair --listen'")
     }
-    return if (listen) CliCommand.PairListen(pin, pairingPort, dataDir, syncPort, qr)
+    return if (listen) CliCommand.PairListen(pin, pairingPort, dataDir, syncPort, qr, addresses.toList())
         else CliCommand.Pair(checkNotNull(host), pin, pairingPort, dataDir)
 }
 
@@ -202,7 +206,7 @@ usage:
   qlipbod start [--port N] [--pairing-port N] [--poll-ms N] [--data-dir DIR]
                 [--connect HOST[:PORT]] [--web] [--web-port N] [--web-bind ADDRESS] [--web-host NAME]
   qlipbod pair <HOST> [--pin PIN] [--pairing-port N] [--data-dir DIR]
-  qlipbod pair --listen [--pin PIN | --no-qr] [--pairing-port N] [--sync-port N] [--data-dir DIR]
+  qlipbod pair --listen [--pin PIN | --no-qr] [--pairing-port N] [--sync-port N] [--address IP]... [--data-dir DIR]
   qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
   qlipbod unpair <FINGERPRINT> [--data-dir DIR]
   qlipbod browser-init --host <LAN IP or DNS name> [--host NAME] [--data-dir DIR]

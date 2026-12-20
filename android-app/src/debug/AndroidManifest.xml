@@ -8,6 +8,8 @@
             <intent-filter>
                 <action android:name="dev.qlipbod.debug.DUMP" />
                 <action android:name="dev.qlipbod.debug.PAIR" />
+                <action android:name="dev.qlipbod.debug.COPY" />
+                <action android:name="dev.qlipbod.debug.PAIRPIN" />
             </intent-filter>
         </receiver>
     </application>

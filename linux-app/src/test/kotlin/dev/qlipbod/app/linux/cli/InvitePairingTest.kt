@@ -160,4 +160,22 @@ class InvitePairingTest {
             runtime.close()
         }
     }
+
+    @Test
+    fun `an explicit address override goes into the link instead of the detected LAN addresses`() {
+        val dir = tempDir()
+        val phone = wireIdentity("phone")
+        val original = QlipbodCli.lanAddresses
+        QlipbodCli.lanAddresses = { listOf("203.0.113.9") } // must be ignored
+        try {
+            val output = CopyOnWriteArrayList<String>()
+            val result = listenInBackground(CliCommand.PairListen(null, 0, dir, addresses = listOf("127.0.0.1")), output)
+            val invite = awaitInvite(output)
+            assertEquals(listOf("127.0.0.1"), invite.addresses)
+            PairingTransport.initiator("127.0.0.1", invite.pairingPort, phone, invite.secret)
+            assertEquals(0, result.get(10, TimeUnit.SECONDS))
+        } finally {
+            QlipbodCli.lanAddresses = original
+        }
+    }
 }
