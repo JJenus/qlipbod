@@ -16,6 +16,7 @@ do when it does not work, and what to send back. The design and priorities are i
 ```bash
 git fetch && git checkout seamless-pairing
 ./gradlew :linux-app:installDist
+# Rebuild after every pull: a stale build/install makes `pair --listen` ignore a running daemon.
 # The CLI is built to linux-app/build/install/linux-app/bin/linux-app. Give it the name used in this guide:
 alias qlipbod="$PWD/linux-app/build/install/linux-app/bin/linux-app"
 qlipbod doctor      # lists missing prerequisites (xclip, multicast, ...)
@@ -29,6 +30,9 @@ adb connect <phone-ip>:<port>           # the IP and port shown on the main Wire
 adb devices -l                          # must list the phone as "device"
 export ANDROID_SERIAL=<phone-ip>:<port> # only needed when several devices are attached
 ```
+
+If `adb` is not on your PATH (for example `~/Android/Sdk/platform-tools/adb`), run `export ADB=~/Android/Sdk/platform-tools/adb`;
+the script honours it.
 
 Build and install the app, then check it:
 
@@ -82,7 +86,7 @@ Phone log (`scripts/adb/qlipbod-adb.sh logs`), roughly in this order:
 | T3 | Copy text on the phone (app focused or copy listening on) | It arrives on the computer clipboard |
 | T4 | Stop and restart `qlipbod start` | Reconnects by itself within about 30 s, no taps |
 | T5 | Phone Wi-Fi off, then on | Reconnects by itself (`net:available changed`, `nsd:restart`) |
-| T6 | `scripts/adb/qlipbod-adb.sh restart-service` | Service returns and reconnects |
+| T6 | `scripts/adb/qlipbod-adb.sh restart-service` | App is force-stopped and reopened (new pid), service returns and reconnects |
 | T7 | Run `pair --listen`, wait 2+ minutes, then scan | Rejected as expired; nothing trusted |
 | T8 | Router blocks multicast or isolates clients | Falls back to the last address (`conn:dial` lines) |
 | T9 | Screen off 10 minutes | `status` still shows the service; still connected |

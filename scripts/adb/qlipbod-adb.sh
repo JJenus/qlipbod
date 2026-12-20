@@ -6,7 +6,7 @@
 #   qlipbod-adb.sh launch                  open the app
 #   qlipbod-adb.sh pair '<qlipbod://...>'  pair with the link printed by `qlipbod pair --listen` (no taps)
 #   qlipbod-adb.sh dump                    write the app's current state to its log and show it
-#   qlipbod-adb.sh restart-service         stop and start the foreground service
+#   qlipbod-adb.sh restart-service         force-stop the app and reopen it (restarts the service; checks the pid changed)
 #   qlipbod-adb.sh logs [-f]               show (or follow) the app's Qlipbod log lines
 #   qlipbod-adb.sh collect [--push]        redacted diagnostics into diagnostics/<timestamp>/ (+ push to branch `diagnostics`)
 #
@@ -29,6 +29,11 @@ need_device() {
 }
 
 sh_() { "$ADB" shell "$@"; }
+
+# The service is not exported, so the shell cannot start or stop it directly (Android 13: "Requires permission not
+# exported"). Opening the activity starts it; force-stop ends the whole app.
+app_pid() { sh_ pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'; }
+start_app() { sh_ am start -n "$PKG/.MainActivity" >/dev/null; }
 
 # Redact anything that must not leave the machine: pairing secrets/links, public IPs, MACs, SSIDs.
 redact_dir() {
@@ -74,8 +79,8 @@ cmd_status() {
 cmd_install() {
   need_device
   (cd "$ROOT" && ./gradlew :android-app:installDebug)
-  sh_ am start-foreground-service -n "$PKG/.SyncService" >/dev/null
-  echo "installed; service started. Next: qlipbod-adb.sh dump"
+  start_app
+  echo "installed; app opened, which starts the service. Next: qlipbod-adb.sh dump"
 }
 
 cmd_launch() { need_device; sh_ am start -n "$PKG/.MainActivity" >/dev/null; }
@@ -85,8 +90,7 @@ cmd_pair() {
   local link="${1:-}"
   [[ "$link" == qlipbod://pair\?* ]] || die "usage: pair 'qlipbod://pair?...' (the link printed by: qlipbod pair --listen)"
   [[ "$link" != *\'* ]] || die "link contains a quote; copy it exactly as printed"
-  sh_ am start-foreground-service -n "$PKG/.SyncService" >/dev/null 2>&1 || true
-  sleep 1
+  if [ -z "$(app_pid)" ]; then start_app; sleep 4; fi
   sh_ "am broadcast -n $PKG/.DebugReceiver -a dev.qlipbod.debug.PAIR --es link '$link'" >/dev/null
   echo "pairing requested; waiting for the result..."
   sleep 6
@@ -102,10 +106,17 @@ cmd_dump() {
 
 cmd_restart() {
   need_device
-  sh_ am stopservice -n "$PKG/.SyncService" >/dev/null || true
+  local before after i
+  before="$(app_pid)"
+  sh_ am force-stop "$PKG" >/dev/null
   sleep 2
-  sh_ am start-foreground-service -n "$PKG/.SyncService" >/dev/null
-  echo "service restarted"
+  start_app
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    after="$(app_pid)"; [ -n "$after" ] && [ "$after" != "$before" ] && break
+    sleep 1
+  done
+  [ -n "$after" ] && [ "$after" != "$before" ] || die "the app did not restart (pid before=${before:-none} after=${after:-none}); unlock the phone and retry"
+  echo "app restarted: pid $before -> $after"
 }
 
 cmd_logs() {
