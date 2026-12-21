@@ -1,0 +1,41 @@
+2026-12-21T22:04:38.648Z I service:start sdk=33
+2026-12-21T22:04:39.645Z I service:remembered addresses=0 paired=0
+2026-12-21T22:04:40.025Z I service:listening port=38029 fp=5ce0b852f71b
+2026-12-21T22:04:40.032Z I net:bind-wifi bound=true
+2026-12-21T22:04:40.036Z I nsd:browse-started _clipsync._tcp
+2026-12-21T22:04:40.069Z I net:available initial
+2026-12-21T22:04:40.703Z I nsd:registered name=Clipsync-cda3ae372cd0a1725d1f15465f09c1cb port=38029
+2026-12-21T22:04:46.504Z I nsd:lost name=Clipsync-cda3ae372cd0a1725d1f15465f09c1cb
+2026-12-21T22:04:46.510Z I nsd:lost name=Clipsync-cda3ae372cd0a1725d1f15465f09c1cb
+2026-12-21T22:04:46.511Z I nsd:lost name=Clipsync-cda3ae372cd0a1725d1f15465f09c1cb
+2026-12-21T22:04:53.521Z I debug:pair fp=efdf0454458c addresses=1
+2026-12-21T22:04:53.525Z I pair:start device=a87efe04c7e53a48 fp=efdf0454458c addresses=1
+2026-12-21T22:04:53.911Z I pair:ok fp=efdf0454458c address=10.0.2.2:4343
+2026-12-21T22:04:53.915Z I conn:dial address=10.0.2.2:4343
+2026-12-21T22:04:56.584Z I debug:dump running=true port=38029 paired=1 connections=1 copyListening=false paused=false status=received clip error=-
+2026-12-21T22:04:56.585Z I debug:connection efdf0454458c connected 2s ago last=0s ago
+2026-12-21T22:04:56.586Z I debug:paired runnervmee2he (efdf0454458c…)
+2026-12-21T22:04:57.769Z I debug:copy chars=25
+2026-12-21T22:05:02.374Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-21T22:05:02.964Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-21T22:05:04.059Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-21T22:05:16.675Z I service:start sdk=33
+2026-12-21T22:05:17.542Z I service:remembered addresses=1 paired=1
+2026-12-21T22:05:17.582Z I net:bind-wifi bound=true
+2026-12-21T22:05:17.619Z I service:listening port=39655 fp=5ce0b852f71b
+2026-12-21T22:05:17.630Z I net:available initial
+2026-12-21T22:05:17.633Z I nsd:browse-started _clipsync._tcp
+2026-12-21T22:05:18.354Z I nsd:registered name=Clipsync-cda3ae372cd0a1725d1f15465f09c1cb port=39655
+2026-12-21T22:05:21.603Z I debug:pair fp=efdf0454458c addresses=1
+2026-12-21T22:05:21.609Z I pair:start device=a87efe04c7e53a48 fp=efdf0454458c addresses=1
+2026-12-21T22:05:21.611Z W pair:expired
+2026-12-21T22:05:45.303Z I debug:pair fp=efdf0454458c addresses=1
+2026-12-21T22:05:45.316Z I pair:start device=a87efe04c7e53a48 fp=efdf0454458c addresses=1
+2026-12-21T22:05:45.652Z W pair:attempt-failed address=10.0.2.2 round=1 reason=pairing authentication failed
+2026-12-21T22:05:45.654Z W pair:failed pairing authentication failed
+2026-12-21T22:05:59.096Z I debug:pair fp=efdf0454458c addresses=1
+2026-12-21T22:05:59.106Z I pair:start device=a87efe04c7e53a48 fp=efdf0454458c addresses=1
+2026-12-21T22:05:59.321Z I pair:ok fp=efdf0454458c address=10.0.2.2:4343
+2026-12-21T22:05:59.323Z I conn:dial address=10.0.2.2:4343
+2026-12-21T22:06:16.077Z I debug:pair-pin host=10.0.2.2 port=4344
+2026-12-21T22:06:26.409Z I pair:unpaired fp=efdf0454458c removed=true
