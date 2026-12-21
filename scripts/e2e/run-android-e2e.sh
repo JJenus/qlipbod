@@ -49,6 +49,7 @@ except Exception:
 sys.exit(0 if any(c.get("connectedSinceEpochMillis", 0) >= since for c in data.get("connections", [])) else 1)
 PY
 }
+reach_daemon() { adb shell "echo | toybox nc -w 2 $HOST 4343 >/dev/null 2>&1; echo rc=\$?" 2>/dev/null | tr -d '\r' | grep -q '^rc=0'; }
 dump_has_received() { dump | grep -q 'status=received'; }
 desktop_clip_is() { [ "$(xclip -selection clipboard -o 2>/dev/null)" = "$1" ]; }
 app_restarted() { local p; p="$(app_pid)"; [ -n "$p" ] && [ "$p" != "$1" ]; }
@@ -119,6 +120,13 @@ adb wait-for-device
 adb install -r -g "$APK" >/dev/null 2>&1 && pass "S1 install" "debug APK installed with runtime permissions" || { fail "S1 install" "adb install failed"; exit 1; }
 start_daemon
 check "S2 daemon" "desktop daemon wrote its runtime status" 40 test -s "$DATA/runtime-status.json"
+# The emulator's virtual Wi-Fi sometimes comes up half-configured (no route to the host alias; seen on Android 15, run
+# 50824532030). Prove the phone can reach the desktop before blaming the app, and reset Wi-Fi once if it cannot.
+if ! wait_for 40 reach_daemon; then
+  log "emulator cannot reach the desktop at $HOST; resetting Wi-Fi"
+  adb shell svc wifi disable >/dev/null 2>&1; sleep 3; adb shell svc wifi enable >/dev/null 2>&1; sleep 8
+fi
+check "S2b emulator network" "the emulator can reach the desktop at $HOST:4343" 60 reach_daemon
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
 check "S3 service" "app started its foreground service and listens (service:listening)" 60 applog_has "service:listening"
 
