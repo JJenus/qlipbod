@@ -277,15 +277,26 @@ object QlipbodRuntime {
             var peer: PairingPeer? = null
             var usedAddress: String? = null
             var failure: String? = null
-            for (address in invite.addresses) {
-                try {
-                    peer = PairingTransport.initiator(address, invite.pairingPort, d.identity, invite.secret)
-                    usedAddress = address
-                    break
-                } catch (e: PairingFailedException) {
-                    failure = e.message
-                    AppLog.w("pair:attempt-failed", "address=$address reason=${e.message}")
+            // The computer's window may open a moment after the code appears, and Wi-Fi hiccups happen: keep trying to
+            // *connect* for a short budget, but stop at once on an authentication failure (wrong or used secret).
+            val deadline = System.currentTimeMillis() + PAIR_CONNECT_BUDGET_MS
+            var round = 0
+            rounds@ while (round == 0 || System.currentTimeMillis() < deadline) {
+                round++
+                var connectFailed = false
+                for (address in invite.addresses) {
+                    try {
+                        peer = PairingTransport.initiator(address, invite.pairingPort, d.identity, invite.secret)
+                        usedAddress = address
+                        break@rounds
+                    } catch (e: PairingFailedException) {
+                        failure = e.message
+                        AppLog.w("pair:attempt-failed", "address=$address round=$round reason=${e.message}")
+                        if (e.message?.startsWith("could not connect") == true) connectFailed = true else break@rounds
+                    }
                 }
+                if (!connectFailed) break
+                Thread.sleep(PAIR_RETRY_PAUSE_MS)
             }
             val paired = peer
             val address = usedAddress
@@ -344,6 +355,9 @@ object QlipbodRuntime {
             refresh(onChange)
         }
     }
+
+    private const val PAIR_CONNECT_BUDGET_MS = 15_000L
+    private const val PAIR_RETRY_PAUSE_MS = 700L
 
     /** The service may still be inside `DaemonRuntime.start()`; wait briefly instead of dropping the first dial. */
     private fun dialWhenReady(target: DaemonRuntime, address: DaemonRuntime.HostPort) {

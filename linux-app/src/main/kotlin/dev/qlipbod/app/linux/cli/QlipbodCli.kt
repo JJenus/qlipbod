@@ -255,6 +255,9 @@ object QlipbodCli {
 
     private const val INVITE_TTL_SECONDS = 120
 
+    /** How long the daemon gets to bind the pairing port before the CLI gives up (it polls every 250 ms). */
+    private const val WINDOW_OPEN_TIMEOUT_MS = 10_000L
+
     /** An explicit PIN or --no-qr keeps the typed-PIN flow; otherwise the phone scans a QR (docs/seamless-sync-plan.md). */
     internal fun runListen(command: CliCommand.PairListen, out: (String) -> Unit): Int =
         runListen(command, PairingAdvertiser.None, out)
@@ -297,10 +300,11 @@ object QlipbodCli {
         val id = PairingControl.newRequestId()
         PairingControl.clearResult(command.dataDir)
         PairingControl.write(command.dataDir, PairingControl.Request(id, secret, INVITE_TTL_SECONDS, command.pairingPort))
-        out("qlipbod: the running daemon opens the pairing window")
+        out("qlipbod: asking the running daemon to open the pairing window")
+        val opened = PairingControl.awaitResult(command.dataDir, id, WINDOW_OPEN_TIMEOUT_MS) { it == "open" || it == "failed" }
+        if (opened == null || opened["status"] != "open") return reportDaemonResult(opened, out)
         showInvite(invite, out)
-        val result = PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L)
-        return reportDaemonResult(result, out)
+        return reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
     }
 
     private fun reportDaemonResult(result: Map<String, String>?, out: (String) -> Unit): Int = when (result?.get("status")) {
@@ -402,6 +406,8 @@ object QlipbodCli {
         val id = PairingControl.newRequestId()
         PairingControl.clearResult(command.dataDir)
         PairingControl.write(command.dataDir, PairingControl.Request(id, pin, INVITE_TTL_SECONDS, command.pairingPort, nearby = true))
+        val opened = PairingControl.awaitResult(command.dataDir, id, WINDOW_OPEN_TIMEOUT_MS) { it == "open" || it == "failed" }
+        if (opened == null || opened["status"] != "open") return reportDaemonResult(opened, out)
         out("qlipbod: pairing port ${command.pairingPort}; PIN $pin; one attempt, expires in $INVITE_TTL_SECONDS seconds (hosted by the running daemon)")
         return reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
     }

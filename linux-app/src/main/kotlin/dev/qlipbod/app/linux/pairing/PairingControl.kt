@@ -71,13 +71,22 @@ internal object PairingControl {
         runCatching { Files.deleteIfExists(File(directory, RESULT_FILE).toPath()) }
     }
 
-    /** Poll for the daemon's answer to [id]; null when it never answers within [timeoutMillis]. */
-    fun awaitResult(directory: File, id: String, timeoutMillis: Long): Map<String, String>? {
+    /**
+     * Poll for the daemon's answer to [id]; null when no acceptable answer arrives within [timeoutMillis]. By default
+     * the interim `open` status (the port is bound and listening) is skipped and only a final outcome is returned;
+     * pass [accept] to wait for `open` itself.
+     */
+    fun awaitResult(
+        directory: File,
+        id: String,
+        timeoutMillis: Long,
+        accept: (String?) -> Boolean = { it != "open" },
+    ): Map<String, String>? {
         val deadline = System.currentTimeMillis() + timeoutMillis
         while (System.currentTimeMillis() < deadline) {
             val file = File(directory, RESULT_FILE)
             val values = if (file.isFile) parse(file) else null
-            if (values != null && values["id"] == id) return values
+            if (values != null && values["id"] == id && accept(values["status"])) return values
             Thread.sleep(200)
         }
         return null
@@ -143,6 +152,9 @@ internal class PairingControlServer(
             return
         }
         window = opened
+        // The port is bound and listening from here on: the CLI waits for this before it shows a QR, so a phone that
+        // scans instantly can never reach a window that is not open yet.
+        PairingControl.writeResult(directory, request.id, "open", detail = "port ${opened.port}")
         val advert = if (request.nearby) runCatching { advertiser.advertise(identity, opened.port) }.getOrNull() else null
         notice("pairing window open on port ${opened.port} for ${request.ttlSeconds} seconds")
         try {

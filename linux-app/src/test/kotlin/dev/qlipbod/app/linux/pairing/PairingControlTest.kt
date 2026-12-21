@@ -138,4 +138,21 @@ class PairingControlTest {
             assertNull(trust.find(phone.fingerprint))
         }
     }
+
+    @Test
+    fun `the daemon reports open once the port is listening, before anyone connects, then the final outcome`() {
+        val dir = tempDir()
+        val host = wireIdentity("desktop")
+        val phone = wireIdentity("phone")
+        val port = freePort()
+        PairingControlServer(dir, host, TrustStore(MemTrustStorage()), {}, pollMillis = 20).use { server ->
+            server.start()
+            PairingControl.write(dir, PairingControl.Request("REQ5", secret, 30, port))
+            val open = assertNotNull(PairingControl.awaitResult(dir, "REQ5", 10_000) { it == "open" || it == "failed" })
+            assertEquals("open", open["status"])
+            // The advertised port must already accept a pairing: this is what makes an instant scan safe.
+            PairingTransport.initiator("127.0.0.1", port, phone, secret)
+            assertEquals("paired", assertNotNull(PairingControl.awaitResult(dir, "REQ5", 10_000))["status"])
+        }
+    }
 }
