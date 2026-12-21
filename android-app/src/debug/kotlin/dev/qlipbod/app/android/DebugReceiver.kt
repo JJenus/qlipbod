@@ -13,6 +13,7 @@ import dev.qlipbod.sync.pairing.PairingInvite
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.DUMP
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.PAIR --es link '<qlipbod://pair?...>'
  *   ... -a dev.qlipbod.debug.COPY --es text 'hello'                 (as if the user copied text on the phone)
+ *   ... -a dev.qlipbod.debug.UNPAIR                                (forget every paired computer)
  *   ... -a dev.qlipbod.debug.NETDIAG --es host 10.0.2.2 --ei port 4344   (why can this phone not reach that address?)
  *   ... -a dev.qlipbod.debug.PAIRPIN --es host 10.0.2.2 --ei port 4344 --es pin 123456   (typed-PIN pairing)
  *
@@ -39,6 +40,15 @@ class DebugReceiver : BroadcastReceiver() {
                 val text = intent.getStringExtra("text").orEmpty()
                 AppLog.i("debug:copy", "chars=${text.length}")
                 QlipbodRuntime.acceptObservedClipboard(text)
+            }
+            ACTION_UNPAIR -> {
+                QlipbodRuntime.start(context)
+                Thread {
+                    // Give the async start a moment, then forget every paired computer (what the app's Forget button does).
+                    Thread.sleep(500)
+                    QlipbodRuntime.refresh()
+                    QlipbodRuntime.snapshot().pairedDevices.forEach { QlipbodRuntime.unpair(it.fingerprintHex) }
+                }.start()
             }
             ACTION_NETDIAG -> {
                 QlipbodRuntime.start(context)
@@ -74,5 +84,6 @@ class DebugReceiver : BroadcastReceiver() {
         const val ACTION_COPY = "dev.qlipbod.debug.COPY"
         const val ACTION_PAIRPIN = "dev.qlipbod.debug.PAIRPIN"
         const val ACTION_NETDIAG = "dev.qlipbod.debug.NETDIAG"
+        const val ACTION_UNPAIR = "dev.qlipbod.debug.UNPAIR"
     }
 }

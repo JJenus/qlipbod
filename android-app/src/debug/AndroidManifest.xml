@@ -11,6 +11,7 @@
                 <action android:name="dev.qlipbod.debug.COPY" />
                 <action android:name="dev.qlipbod.debug.PAIRPIN" />
                 <action android:name="dev.qlipbod.debug.NETDIAG" />
+                <action android:name="dev.qlipbod.debug.UNPAIR" />
             </intent-filter>
         </receiver>
     </application>

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.AlertDialog
 import android.widget.ArrayAdapter
 import android.widget.ListView
+import android.widget.Switch
 import android.content.pm.PackageManager
 import android.content.Intent
 import android.os.Build
@@ -124,6 +125,32 @@ class MainActivity : ComponentActivity() {
         root.addView(button("No camera? Pair with a nearby computer (PIN)") { showNearbyComputers() })
         root.addView(gap(8))
 
+        root.addView(button("Manage paired computers") { showPairedComputers() })
+        root.addView(gap(8))
+        var syncSensitiveProgrammatic = false
+        val syncSensitiveSwitch = Switch(this).apply {
+            text = "Also sync passwords and other secret copies"
+            isChecked = QlipbodRuntime.syncSensitive(this@MainActivity)
+        }
+        syncSensitiveSwitch.setOnCheckedChangeListener { _, checked ->
+            if (syncSensitiveProgrammatic) return@setOnCheckedChangeListener
+            if (!checked) {
+                QlipbodRuntime.setSyncSensitive(this, false)
+                toast("Secret copies stay on this phone")
+                return@setOnCheckedChangeListener
+            }
+            AlertDialog.Builder(this)
+                .setTitle("Sync secret copies?")
+                .setMessage("Passwords and one-time codes copied from a password manager will be sent to every paired computer and may appear in clip history there. Off by default for a reason.")
+                .setPositiveButton("Sync them") { _, _ -> QlipbodRuntime.setSyncSensitive(this, true) }
+                .setNegativeButton("Cancel") { _, _ -> syncSensitiveProgrammatic = true; syncSensitiveSwitch.isChecked = false; syncSensitiveProgrammatic = false }
+                .setOnCancelListener { syncSensitiveProgrammatic = true; syncSensitiveSwitch.isChecked = false; syncSensitiveProgrammatic = false }
+                .show()
+        }
+        root.addView(syncSensitiveSwitch)
+        root.addView(label("Off by default: copies from password managers and one-time-code fields stay on this phone."))
+        root.addView(gap(8))
+
         val manual = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         hostInput = field("Desktop host/IP (e.g. 192.168.0.4)")
         portInput = field("Port (sync 4343 / pairing 4344)", InputType.TYPE_CLASS_NUMBER)
@@ -209,14 +236,17 @@ class MainActivity : ComponentActivity() {
     private fun scanToPair() {
         val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
         GmsBarcodeScanning.getClient(this, options).startScan()
-            .addOnSuccessListener { barcode -> handlePairLink(barcode.rawValue, confirm = false) }
+            .addOnSuccessListener { barcode -> handlePairLink(barcode.rawValue, confirm = true) }
             .addOnFailureListener { error ->
                 AppLog.w("pair:scan-failed", error.javaClass.simpleName)
                 toast("Scan failed: ${error.message ?: error.javaClass.simpleName}")
             }
     }
 
-    /** A scanned code was chosen in-app and pairs directly; a link opened from elsewhere always asks first. */
+    /**
+     * Every pairing asks first, scanned or opened: whoever holds the link's computer will receive everything copied on this
+     * phone, and a QR shown by someone else looks exactly like yours.
+     */
     private fun handlePairLink(link: String?, confirm: Boolean) {
         val invite = try {
             PairingInvite.parse(link.orEmpty())
@@ -225,7 +255,7 @@ class MainActivity : ComponentActivity() {
             toast(error.message ?: "Invalid pairing link")
             return
         }
-        if (invite.isExpired(System.currentTimeMillis() / 1000)) {
+        if (invite.isExpired(System.currentTimeMillis() / 1000, PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS)) {
             AppLog.w("pair:expired")
             toast("That pairing code has expired. Run qlipbod pair --listen again.")
             return
@@ -236,7 +266,10 @@ class MainActivity : ComponentActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle("Pair with this computer?")
-            .setMessage("${invite.label ?: invite.deviceId}\nFingerprint ${AppLog.fp(invite.fingerprintHex)}…\n${invite.addresses.joinToString()}")
+            .setMessage(
+                "${invite.label ?: invite.deviceId}\nFingerprint ${AppLog.fp(invite.fingerprintHex)}…\n${invite.addresses.joinToString()}\n\n" +
+                    "Only continue if this is YOUR computer: it will receive everything you copy on this phone.",
+            )
             .setPositiveButton("Pair") { _, _ -> startPairing(invite) }
             .setNegativeButton("Cancel", null)
             .show()
@@ -286,6 +319,29 @@ class MainActivity : ComponentActivity() {
                 }
             }
             .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /** Lists paired computers; tapping one offers to forget it (trust, remembered address, live connection). */
+    private fun showPairedComputers() {
+        val devices = QlipbodRuntime.snapshot().pairedDevices
+        if (devices.isEmpty()) {
+            toast("No paired computers yet")
+            return
+        }
+        val names = devices.map { "${it.label} (${AppLog.fp(it.fingerprintHex)}…)" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Paired computers")
+            .setItems(names) { _, index ->
+                val chosen = devices[index]
+                AlertDialog.Builder(this)
+                    .setTitle("Forget ${chosen.label}?")
+                    .setMessage("It will stop syncing with this phone until you pair it again.")
+                    .setPositiveButton("Forget") { _, _ -> QlipbodRuntime.unpair(chosen.fingerprintHex) { renderOnMain() } }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+            .setNegativeButton("Close", null)
             .show()
     }
 

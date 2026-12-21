@@ -1,11 +1,15 @@
 package dev.qlipbod.app.android
 
 import android.content.Context
+import android.os.Looper
 import dev.qlipbod.sync.daemon.DaemonRuntime
 import dev.qlipbod.sync.daemon.SyncDaemon
 import dev.qlipbod.sync.crypto.Fingerprint
 import dev.qlipbod.sync.discovery.DiscoveryStatus
 import dev.qlipbod.sync.pairing.PairingInvite
+import dev.qlipbod.sync.settings.SyncSettings
+import java.net.InetSocketAddress
+import java.net.Socket
 import dev.qlipbod.sync.pairing.PairingPeer
 import dev.qlipbod.sync.engine.SystemMonotonicClock
 import dev.qlipbod.sync.history.ClipHistory
@@ -33,6 +37,8 @@ import java.util.concurrent.atomic.AtomicReference
  * failed copies. Received clips are written to the OS clipboard by the core engine path (§9/§14).
  */
 object QlipbodRuntime {
+    data class PairedDevice(val label: String, val fingerprintHex: String)
+
     data class Snapshot(
         val running: Boolean = false,
         val fingerprint: String = "not initialized",
@@ -40,6 +46,7 @@ object QlipbodRuntime {
         val paused: Boolean = false,
         val copyListening: Boolean = false,
         val paired: List<String> = emptyList(),
+        val pairedDevices: List<PairedDevice> = emptyList(),
         val connections: List<String> = emptyList(),
         val lastReceived: String? = null,
         val lastReceivedAt: Long? = null,
@@ -64,6 +71,11 @@ object QlipbodRuntime {
     fun snapshot(): Snapshot = snap.get()
 
     fun start(context: Context, onChange: () -> Unit = {}) {
+        // Key generation, file IO and the state lock are slow (the first launch makes an RSA key): never on the UI thread.
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            io.execute { start(context, onChange) }
+            return
+        }
         // A restart right after stop must not race the previous close for the state-directory lock.
         val pendingClose = synchronized(lock) { closing }
         pendingClose?.let { runCatching { it.get(5, java.util.concurrent.TimeUnit.SECONDS) } }
@@ -82,6 +94,7 @@ object QlipbodRuntime {
                 val history = ClipHistory(capacity = 50, storage = JsonHistoryStorage(File(dir, "history.json")))
                 val clock = SystemMonotonicClock(File(dir, "sequence"))
                 val winner = JsonWinnerStorage(File(dir, "winner.json"))
+                val settings = SyncSettings(File(dir, SyncSettings.FILE_NAME))
                 val pauseFile = File(dir, "paused")
                 val policyFile = File(dir, "sync-policy")
                 val adapter = AndroidClipboard(app)
@@ -102,10 +115,15 @@ object QlipbodRuntime {
                     isPaused = { pauseFile.exists() },
                     policyToken = { if (policyFile.exists()) policyFile.readText() else "" },
                     winnerStorage = winner,
+                    allowSensitive = { settings.syncSensitive },
                     onNotice = { msg -> update { it.copy(status = msg) }; onChange() },
                 )
                 val holder = arrayOfNulls<DaemonRuntime>(1)
-                wifiBinder = WifiBinder(app).also { it.start() }
+                wifiBinder = WifiBinder(
+                    app,
+                    onAvailable = { redialRemembered() },
+                    onLost = { daemon?.dropConnections() },
+                ).also { it.start() }
                 val known = KnownAddresses(File(dir, "known-addresses"))
                 knownAddresses = known
                 val remembered = known.all()
@@ -117,6 +135,8 @@ object QlipbodRuntime {
                     discovery = NsdDiscovery(app),
                     port = 0,
                     initialDials = remembered,
+                    dialMaxFailures = REMEMBERED_DIAL_MAX_FAILURES,
+                    onDialGiveUp = { address -> AppLog.i("conn:dial-gave-up", "address=${address.host}:${address.port}") },
                     onStatus = { status ->
                         when (status) {
                             is DiscoveryStatus.Paired -> {
@@ -208,6 +228,7 @@ object QlipbodRuntime {
                 paused = paused,
                 copyListening = copyListening,
                 paired = paired,
+                pairedDevices = d?.trustStore?.all()?.map { p -> PairedDevice(p.label, p.fingerprint.hex) } ?: emptyList(),
                 connections = connections,
             )
         }
@@ -258,6 +279,10 @@ object QlipbodRuntime {
      * and never logged or stored.
      */
     fun pairWithInvite(context: Context, invite: PairingInvite, onChange: () -> Unit = {}) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            io.execute { pairWithInvite(context, invite, onChange) }
+            return
+        }
         start(context)
         val d = daemon ?: run {
             update { it.copy(status = "pair failed", error = "service is not running") }
@@ -268,7 +293,7 @@ object QlipbodRuntime {
         onChange()
         io.execute {
             AppLog.i("pair:start", "device=${invite.deviceId.take(16)} fp=${AppLog.fp(invite.fingerprintHex)} addresses=${invite.addresses.size}")
-            if (invite.isExpired(System.currentTimeMillis() / 1000)) {
+            if (invite.isExpired(System.currentTimeMillis() / 1000, PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS)) {
                 AppLog.w("pair:expired")
                 update { it.copy(status = "pair failed", error = "the pairing code has expired") }
                 refresh(onChange)
@@ -284,7 +309,15 @@ object QlipbodRuntime {
             rounds@ while (round == 0 || System.currentTimeMillis() < deadline) {
                 round++
                 var connectFailed = false
-                for (address in invite.addresses) {
+                // Probe every address at once (short timeout) so a black-holed address, such as a VPN's, cannot eat the
+                // whole budget one 5 s timeout at a time; only reachable ones get the real exchange.
+                val live = reachableAddresses(invite.addresses, invite.pairingPort)
+                if (live.isEmpty()) {
+                    failure = "could not connect for pairing"
+                    AppLog.w("pair:attempt-failed", "round=$round reason=no address reachable")
+                    connectFailed = true
+                }
+                for (address in live) {
                     try {
                         peer = PairingTransport.initiator(address, invite.pairingPort, d.identity, invite.secret)
                         usedAddress = address
@@ -330,6 +363,10 @@ object QlipbodRuntime {
      * nothing is trusted. After pairing, mDNS discovery connects the two on its own.
      */
     fun pairWithPin(context: Context, nearby: NsdPairBrowser.Nearby, pin: String, onChange: () -> Unit = {}) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            io.execute { pairWithPin(context, nearby, pin, onChange) }
+            return
+        }
         start(context)
         val d = daemon ?: run {
             update { it.copy(status = "pair failed", error = "service is not running") }
@@ -360,7 +397,58 @@ object QlipbodRuntime {
     }
 
     private const val PAIR_CONNECT_BUDGET_MS = 15_000L
+
+    /** About seven minutes of backoff, then stop knocking on an address from a network we are no longer on. */
+    private const val REMEMBERED_DIAL_MAX_FAILURES = 20
     private const val PAIR_RETRY_PAUSE_MS = 700L
+
+    private fun reachableAddresses(addresses: List<String>, port: Int): List<String> {
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(addresses.size.coerceAtLeast(1))
+        try {
+            val probes = addresses.map { address ->
+                pool.submit<Boolean> {
+                    runCatching { Socket().use { it.connect(InetSocketAddress(address, port), 1_500); true } }.getOrDefault(false)
+                }
+            }
+            return addresses.filterIndexed { index, _ ->
+                runCatching { probes[index].get(2, java.util.concurrent.TimeUnit.SECONDS) }.getOrDefault(false)
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    /** Re-dial remembered addresses after Wi-Fi (re)appears: a network change re-arms targets that gave up earlier. */
+    private fun redialRemembered() {
+        val r = runtime ?: return
+        val d = daemon ?: return
+        knownAddresses?.all()
+            ?.filter { e -> runCatching { d.trustStore.isTrusted(Fingerprint(e.fingerprintHex)) }.getOrDefault(false) }
+            ?.forEach { e -> runCatching { r.dial(DaemonRuntime.HostPort(e.host, e.port)) } }
+    }
+
+    /** Forget a paired computer: trust, remembered address, and any live connection (docs/seamless-sync-plan.md). */
+    fun unpair(fingerprintHex: String, onChange: () -> Unit = {}) {
+        val d = daemon ?: return
+        io.execute {
+            val fingerprint = runCatching { Fingerprint(fingerprintHex) }.getOrNull() ?: return@execute
+            val removed = d.unpair(fingerprint)
+            knownAddresses?.forget(fingerprintHex)
+            AppLog.i("pair:unpaired", "fp=${AppLog.fp(fingerprintHex)} removed=$removed")
+            update { it.copy(status = if (removed) "forgot the computer" else "that computer was not paired") }
+            refresh(onChange)
+        }
+    }
+
+    private fun settingsFile(context: Context) = File(context.applicationContext.filesDir, "qlipbod/${SyncSettings.FILE_NAME}")
+
+    /** Whether copies the OS marks sensitive (passwords, one-time codes) may sync. Off unless the user turned it on. */
+    fun syncSensitive(context: Context): Boolean = SyncSettings(settingsFile(context)).syncSensitive
+
+    fun setSyncSensitive(context: Context, enabled: Boolean) {
+        SyncSettings(settingsFile(context)).setSyncSensitive(enabled)
+        AppLog.i("settings:sync-sensitive", if (enabled) "on" else "off")
+    }
 
     /** The service may still be inside `DaemonRuntime.start()`; wait briefly instead of dropping the first dial. */
     private fun dialWhenReady(target: DaemonRuntime, address: DaemonRuntime.HostPort) {

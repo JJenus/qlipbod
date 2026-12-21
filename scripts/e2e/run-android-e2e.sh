@@ -53,6 +53,7 @@ dump_has_received() { dump | grep -q 'status=received'; }
 desktop_clip_is() { [ "$(xclip -selection clipboard -o 2>/dev/null)" = "$1" ]; }
 app_restarted() { local p; p="$(app_pid)"; [ -n "$p" ] && [ "$p" != "$1" ]; }
 paired_count() { "$QLIPBOD" status --data-dir "$DATA" 2>/dev/null | sed -n 's/^paired devices: \([0-9]*\).*/\1/p'; }
+no_connection() { [ "$(python3 -c "import json; print(len(json.load(open('$DATA/runtime-status.json')).get('connections', [])))" 2>/dev/null || echo 9)" = "0" ]; }
 link_of()    { grep -o 'qlipbod://pair?[^ ]*' "$1" | head -1; }
 start_daemon() { "$QLIPBOD" start --data-dir "$DATA" >>"$OUT/desktop-daemon.log" 2>&1 & DPID=$!; }
 listen()     { # listen <outfile> <args...>: start a pairing window in the background
@@ -175,6 +176,11 @@ check "T10a pin window" "the daemon hosts a typed-PIN window" 40 grep -q "PIN [0
 PIN="$(sed -n 's/.*PIN \([0-9]\{6\}\).*/\1/p' "$OUT/pair3.txt" | head -1)"
 broadcast "-a dev.qlipbod.debug.PAIRPIN --es host $HOST --ei port 4344 --es pin $PIN"
 check "T10b pin pairing" "the phone paired with the typed PIN" 60 grep -q "paired with" "$OUT/pair3.txt"
+
+# ---------------------------------------------------------------- T13 unpair from the phone
+broadcast "-a dev.qlipbod.debug.UNPAIR"
+check "T13a unpair" "the app forgot the computer (pair:unpaired)" 40 applog_has "pair:unpaired"
+check "T13b disconnected" "the connection to the forgotten computer was closed" 40 no_connection
 
 log "scenario finished"
 exit "$FAILED"

@@ -16,7 +16,11 @@ import android.net.NetworkRequest
  * or on [close], leaving normal routing untouched. When the phone is itself the hotspot there is no Wi-Fi client
  * network to bind, and the default routing already reaches the connected computers.
  */
-class WifiBinder(context: Context) : AutoCloseable {
+class WifiBinder(
+    context: Context,
+    private val onAvailable: () -> Unit = {},
+    private val onLost: () -> Unit = {},
+) : AutoCloseable {
     private val connectivity = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private var callback: ConnectivityManager.NetworkCallback? = null
 
@@ -28,11 +32,13 @@ class WifiBinder(context: Context) : AutoCloseable {
             override fun onAvailable(network: Network) {
                 val bound = runCatching { connectivity.bindProcessToNetwork(network) }.getOrDefault(false)
                 AppLog.i("net:bind-wifi", "bound=$bound")
+                runCatching { onAvailable() }
             }
 
             override fun onLost(network: Network) {
                 runCatching { connectivity.bindProcessToNetwork(null) }
                 AppLog.i("net:unbind-wifi")
+                runCatching { onLost() }
             }
         }
         try {

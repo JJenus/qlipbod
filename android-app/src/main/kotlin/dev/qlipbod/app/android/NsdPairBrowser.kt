@@ -1,6 +1,8 @@
 package dev.qlipbod.app.android
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import dev.qlipbod.sync.discovery.ClipboardService
@@ -16,7 +18,9 @@ class NsdPairBrowser(context: Context) {
     data class Nearby(val name: String, val label: String, val host: String, val port: Int, val fingerprintHex: String?)
 
     private val nsd = context.applicationContext.getSystemService(Context.NSD_SERVICE) as NsdManager
+    private val handler = Handler(Looper.getMainLooper())
     private val lock = Any()
+    private var resolveGeneration = 0
     private val found = LinkedHashMap<String, Nearby>()
     private val queue = ArrayDeque<NsdServiceInfo>()
     private var resolving = false
@@ -77,12 +81,14 @@ class NsdPairBrowser(context: Context) {
         val next = synchronized(lock) {
             if (stopped || resolving || queue.isEmpty()) return
             resolving = true
+            resolveGeneration++
             queue.removeFirst()
         }
+        val generation = synchronized(lock) { resolveGeneration }
         val resolveListener = object : NsdManager.ResolveListener {
             override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
                 AppLog.w("nearby:resolve-failed", "code=$errorCode")
-                synchronized(lock) { resolving = false }
+                synchronized(lock) { if (generation == resolveGeneration) resolving = false }
                 pump()
             }
 
@@ -90,13 +96,21 @@ class NsdPairBrowser(context: Context) {
                 try {
                     handleResolved(serviceInfo)
                 } finally {
-                    synchronized(lock) { resolving = false }
+                    synchronized(lock) { if (generation == resolveGeneration) resolving = false }
                     pump()
                 }
             }
         }
         try {
             nsd.resolveService(next, resolveListener)
+            // NsdManager sometimes never answers a resolve; without this the whole queue would stall for good.
+            handler.postDelayed({
+                val stuck = synchronized(lock) { (resolving && generation == resolveGeneration).also { if (it) resolving = false } }
+                if (stuck) {
+                    AppLog.w("nearby:resolve-timeout", "name=${next.serviceName}")
+                    pump()
+                }
+            }, RESOLVE_TIMEOUT_MS)
         } catch (error: Exception) {
             AppLog.w("nearby:resolve-error", error.javaClass.simpleName)
             synchronized(lock) { resolving = false }
@@ -128,6 +142,7 @@ class NsdPairBrowser(context: Context) {
     }
 
     private companion object {
+        const val RESOLVE_TIMEOUT_MS = 10_000L
         const val SERVICE_TYPE = "_clipsync-pair._tcp"
     }
 }

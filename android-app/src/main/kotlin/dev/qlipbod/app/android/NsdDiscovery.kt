@@ -39,6 +39,7 @@ class NsdDiscovery(context: Context) : DiscoveryService {
     private var sawInitialNetwork = false
     private var closed = false
     private var resolving = false
+    private var resolveGeneration = 0
     private val queue = ArrayDeque<NsdServiceInfo>()
     private val found = HashMap<String, DiscoveredDevice>()
     private var ownName: String? = null
@@ -165,12 +166,14 @@ class NsdDiscovery(context: Context) : DiscoveryService {
         val next = synchronized(lock) {
             if (closed || resolving || queue.isEmpty()) return
             resolving = true
+            resolveGeneration++
             queue.removeFirst()
         }
+        val generation = synchronized(lock) { resolveGeneration }
         val resolveListener = object : NsdManager.ResolveListener {
             override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
                 AppLog.w("nsd:resolve-failed", "name=${serviceInfo.serviceName} code=$errorCode")
-                synchronized(lock) { resolving = false }
+                synchronized(lock) { if (generation == resolveGeneration) resolving = false }
                 pump()
             }
 
@@ -178,13 +181,21 @@ class NsdDiscovery(context: Context) : DiscoveryService {
                 try {
                     handleResolved(serviceInfo)
                 } finally {
-                    synchronized(lock) { resolving = false }
+                    synchronized(lock) { if (generation == resolveGeneration) resolving = false }
                     pump()
                 }
             }
         }
         try {
             nsd.resolveService(next, resolveListener)
+            // NsdManager sometimes never answers a resolve; without this the whole queue would stall for good.
+            handler.postDelayed({
+                val stuck = synchronized(lock) { (resolving && generation == resolveGeneration).also { if (it) resolving = false } }
+                if (stuck) {
+                    AppLog.w("nsd:resolve-timeout", "name=${next.serviceName}")
+                    pump()
+                }
+            }, RESOLVE_TIMEOUT_MS)
         } catch (error: Exception) {
             AppLog.w("nsd:resolve-error", error.javaClass.simpleName)
             synchronized(lock) { resolving = false }
@@ -255,6 +266,7 @@ class NsdDiscovery(context: Context) : DiscoveryService {
     }
 
     private companion object {
+        const val RESOLVE_TIMEOUT_MS = 10_000L
         const val SERVICE_TYPE = "_clipsync._tcp"
         const val RESTART_DEBOUNCE_MS = 1_500L
         const val REREGISTER_DELAY_MS = 600L
