@@ -1,0 +1,1 @@
+qlipbod: the running daemon did not answer; is it an older build? Stop it, or use 'pair --listen --no-qr'

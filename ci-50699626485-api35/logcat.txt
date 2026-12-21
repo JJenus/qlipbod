@@ -1,0 +1,308 @@
+--------- beginning of system
+12-21 00:18:31.472   562   562 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+12-21 00:18:31.477   562   562 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+12-21 00:18:31.477   562   562 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService } U=0: not found
+12-21 00:18:31.495   562   562 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationAssistantService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService } U=0: not found
+12-21 00:18:32.517   562   562 W ActivityManager: Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+12-21 00:18:32.517   562   562 W ActivityManager: Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+12-21 00:18:32.603   562   597 W ActivityManager: com.android.systemui inode == 0 (b/152760674)
+12-21 00:18:32.603   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:32.623   562   597 W ActivityManager: com.google.android.permissioncontroller inode == 0 (b/152760674)
+12-21 00:18:32.623   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:32.692   562   597 W ActivityManager: com.android.location.fused inode == 0 (b/152760674)
+12-21 00:18:32.692   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:32.928   562   597 W ActivityManager: com.google.android.networkstack inode == 0 (b/152760674)
+12-21 00:18:32.928   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:33.300   562   597 W ActivityManager: com.google.android.bluetooth inode == 0 (b/152760674)
+12-21 00:18:33.300   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:33.348   562   597 W ActivityManager: com.android.se inode == 0 (b/152760674)
+12-21 00:18:33.348   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:33.389   562   597 W ActivityManager: com.android.ons inode == 0 (b/152760674)
+12-21 00:18:33.389   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:33.400   562   597 W ActivityManager: com.android.location.fused inode == 0 (b/152760674)
+12-21 00:18:33.400   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:33.411   562   597 W ActivityManager: com.google.android.bluetooth inode == 0 (b/152760674)
+12-21 00:18:33.411   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:33.533   562   652 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-21 00:18:33.541   562   579 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-21 00:18:33.548   562   579 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-21 00:18:33.548   562   652 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-21 00:18:34.249   562   597 W ActivityManager: com.google.android.apps.nexuslauncher inode == 0 (b/152760674)
+12-21 00:18:34.249   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:34.263   562   562 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@a76a391
+12-21 00:18:34.263   562   562 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@d8002f6
+12-21 00:18:34.263   562   562 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@ac66f7
+12-21 00:18:34.263   562   562 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@ad14964
+12-21 00:18:34.430   562   562 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+12-21 00:18:34.430   562   562 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService } U=0: not found
+12-21 00:18:34.432   562   562 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationAssistantService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService } U=0: not found
+12-21 00:18:34.454   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:35.624   562   597 W ActivityManager: com.google.android.inputmethod.latin inode == 0 (b/152760674)
+12-21 00:18:35.624   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:35.717   562   597 W ActivityManager: com.google.android.ext.services inode == 0 (b/152760674)
+12-21 00:18:35.717   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:35.723   562   597 W ActivityManager: com.google.android.apps.wellbeing inode == 0 (b/152760674)
+12-21 00:18:35.723   562   597 W ActivityManager: com.google.android.gms inode == 0 (b/152760674)
+12-21 00:18:35.985   562   597 W ActivityManager: com.google.android.gsf inode == 0 (b/152760674)
+12-21 00:18:36.368   562   562 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done creating new process record
+12-21 00:18:36.368   562   562 W ActivityManager: Slow operation: 55ms so far, now at startProcess: stepping in to startProcess
+12-21 00:18:36.378   562   562 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done starting proc!
+12-21 00:18:36.418   562   597 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-21 00:18:36.418   562   597 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-21 00:18:36.418   562   597 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-21 00:18:36.586   562   597 W ActivityManager: Slow operation: 197ms so far, now at startProcess: done updating battery stats
+12-21 00:18:36.587   562   597 W ActivityManager: Slow operation: 197ms so far, now at startProcess: building log message
+12-21 00:18:36.587   562   597 W ActivityManager: Slow operation: 197ms so far, now at startProcess: starting to update pids map
+12-21 00:18:36.587   562   597 W ActivityManager: Slow operation: 197ms so far, now at startProcess: done updating pids map
+12-21 00:18:37.059   562   580 W ActivityManager: Slow operation: 56ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-21 00:18:37.060   562   580 W ActivityManager: Slow operation: 56ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-21 00:18:37.060   562   580 W ActivityManager: Slow operation: 56ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-21 00:18:37.089   562   580 W ActivityManager: Slow operation: 85ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-21 00:18:37.091   562  1536 W ActivityManager: Slow operation: 95ms so far, now at startProcess: done updating battery stats
+12-21 00:18:37.091   562  1536 W ActivityManager: Slow operation: 95ms so far, now at startProcess: building log message
+12-21 00:18:37.091   562  1536 W ActivityManager: Slow operation: 95ms so far, now at startProcess: starting to update pids map
+12-21 00:18:37.091   562  1536 W ActivityManager: Slow operation: 96ms so far, now at startProcess: done updating pids map
+12-21 00:18:37.204   562  1549 W ActivityManager: Slow operation: 92ms so far, now at startProcess: done updating battery stats
+12-21 00:18:37.209   562  1549 W ActivityManager: Slow operation: 106ms so far, now at startProcess: building log message
+12-21 00:18:37.209   562  1549 W ActivityManager: Slow operation: 106ms so far, now at startProcess: starting to update pids map
+12-21 00:18:37.209   562  1549 W ActivityManager: Slow operation: 106ms so far, now at startProcess: done updating pids map
+12-21 00:18:37.248   562  1549 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-21 00:18:37.249   562  1549 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-21 00:18:37.255   562  1549 W ActivityManager: Slow operation: 61ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-21 00:18:37.275   562   597 W ActivityManager: Slow operation: 106ms so far, now at startProcess: asking zygote to start proc
+12-21 00:18:37.286   562  1004 W ActivityManager: Slow operation: 75ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-21 00:18:37.286   562  1004 W ActivityManager: Slow operation: 75ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-21 00:18:37.292   562   597 W ActivityManager: Slow operation: 123ms so far, now at startProcess: returned from zygote!
+12-21 00:18:37.347   562  1536 W ActivityManager: Slow operation: 97ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-21 00:18:37.375   562  1536 W ActivityManager: Slow operation: 115ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-21 00:18:37.377   562   597 W ActivityManager: Slow operation: 209ms so far, now at startProcess: done updating battery stats
+12-21 00:18:37.378   562   597 W ActivityManager: Slow operation: 209ms so far, now at startProcess: building log message
+12-21 00:18:37.378   562   597 W ActivityManager: Slow operation: 209ms so far, now at startProcess: starting to update pids map
+12-21 00:18:37.378   562   597 W ActivityManager: Slow operation: 209ms so far, now at startProcess: done updating pids map
+12-21 00:18:37.934   562   597 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-21 00:18:37.947   562   597 W ActivityManager: Slow operation: 79ms so far, now at startProcess: building log message
+12-21 00:18:37.947   562   597 W ActivityManager: Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-21 00:18:37.956   562   597 W ActivityManager: Slow operation: 81ms so far, now at startProcess: done updating pids map
+12-21 00:18:38.295   562   578 W ActivityManager: pid 1094 com.android.phone sent binder code 54 with flags 2 to frozen apps and got error -74
+12-21 00:18:38.560   562   580 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+12-21 00:18:38.565   562   580 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+12-21 00:18:41.606   562  1538 W ActivityManager: Service lookup failed: association not allowed between packages com.google.android.as.oss and com.google.android.gms
+12-21 00:18:42.852   562   597 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating pids map
+12-21 00:18:44.628   562   597 W ActivityManager: Slow operation: 67ms so far, now at startProcess: starting to update pids map
+12-21 00:18:44.637   562   597 W ActivityManager: Slow operation: 76ms so far, now at startProcess: done updating pids map
+12-21 00:18:45.159   562   579 W ActivityManager: Slow operation: 56ms so far, now at startProcess: done creating new process record
+12-21 00:18:45.159   562   579 W ActivityManager: Slow operation: 56ms so far, now at startProcess: stepping in to startProcess
+12-21 00:18:45.161   562   579 W ActivityManager: Slow operation: 57ms so far, now at startProcess: done starting proc!
+12-21 00:18:47.102   562   597 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating battery stats
+12-21 00:18:47.102   562   597 W ActivityManager: Slow operation: 55ms so far, now at startProcess: building log message
+12-21 00:18:47.102   562   597 W ActivityManager: Slow operation: 55ms so far, now at startProcess: starting to update pids map
+12-21 00:18:47.106   562   597 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-21 00:18:48.070   562   596 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done creating new process record
+12-21 00:18:48.070   562   596 W ActivityManager: Slow operation: 58ms so far, now at startProcess: stepping in to startProcess
+12-21 00:18:48.088   562   596 W ActivityManager: Slow operation: 75ms so far, now at startProcess: done starting proc!
+12-21 00:18:48.145   562   597 W ActivityManager: Slow operation: 74ms so far, now at startProcess: returned from zygote!
+12-21 00:18:48.160   562   597 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating battery stats
+12-21 00:18:48.160   562   597 W ActivityManager: Slow operation: 89ms so far, now at startProcess: building log message
+12-21 00:18:48.160   562   597 W ActivityManager: Slow operation: 89ms so far, now at startProcess: starting to update pids map
+12-21 00:18:48.172   562   597 W ActivityManager: Slow operation: 93ms so far, now at startProcess: done updating pids map
+12-21 00:18:48.327   562  1549 W ActivityManager: Slow operation: 59ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-21 00:18:51.079   562  1975 W ActivityManager: Slow operation: 58ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-21 00:18:51.080   562  1975 W ActivityManager: Slow operation: 58ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-21 00:18:52.313   562   597 W ActivityManager: Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-21 00:18:52.313   562   597 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating battery stats
+12-21 00:18:52.313   562   597 W ActivityManager: Slow operation: 79ms so far, now at startProcess: building log message
+12-21 00:18:52.313   562   597 W ActivityManager: Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-21 00:18:52.313   562   597 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating pids map
+12-21 00:18:54.895   562   597 W ActivityManager: Slow operation: 74ms so far, now at startProcess: returned from zygote!
+12-21 00:18:54.931   562   597 W ActivityManager: Slow operation: 147ms so far, now at startProcess: done updating battery stats
+12-21 00:18:54.931   562   597 W ActivityManager: Slow operation: 147ms so far, now at startProcess: building log message
+12-21 00:18:54.931   562   597 W ActivityManager: Slow operation: 147ms so far, now at startProcess: starting to update pids map
+12-21 00:18:54.931   562   597 W ActivityManager: Slow operation: 147ms so far, now at startProcess: done updating pids map
+12-21 00:18:56.473   562  1977 W ActivityManager: Slow operation: 52ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+--------- beginning of main
+12-21 00:18:56.798  2807  2807 I Qlipbod : service:start sdk=35
+12-21 00:18:56.832   562   597 W ActivityManager: Slow operation: 64ms so far, now at startProcess: done updating battery stats
+12-21 00:18:56.843   562   597 W ActivityManager: Slow operation: 96ms so far, now at startProcess: building log message
+12-21 00:18:56.843   562   597 W ActivityManager: Slow operation: 96ms so far, now at startProcess: starting to update pids map
+12-21 00:18:56.846   562   597 W ActivityManager: Slow operation: 100ms so far, now at startProcess: done updating pids map
+12-21 00:18:56.853   562  1535 W ActivityManager: Slow operation: 53ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-21 00:18:57.384  2807  2807 I Qlipbod : service:remembered addresses=0 paired=0
+12-21 00:18:57.411   562  1456 W ActivityManager: Slow operation: 66ms so far, now at startProcess: done updating battery stats
+12-21 00:18:57.411   562  1456 W ActivityManager: Slow operation: 66ms so far, now at startProcess: building log message
+12-21 00:18:57.411   562  1456 W ActivityManager: Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-21 00:18:57.411   562  1456 W ActivityManager: Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-21 00:18:57.426  2807  2934 I Qlipbod : net:bind-wifi bound=true
+12-21 00:18:57.732   562   596 W ActivityManager: Slow operation: 171ms so far, now at startProcess: done creating new process record
+12-21 00:18:57.732   562   596 W ActivityManager: Slow operation: 171ms so far, now at startProcess: stepping in to startProcess
+12-21 00:18:57.767   562   596 W ActivityManager: Slow operation: 206ms so far, now at startProcess: done starting proc!
+12-21 00:18:57.816   562   597 W ActivityManager: Slow operation: 75ms so far, now at startProcess: returned from zygote!
+12-21 00:18:57.817   562   597 W ActivityManager: Slow operation: 84ms so far, now at startProcess: done updating battery stats
+12-21 00:18:57.817   562   597 W ActivityManager: Slow operation: 84ms so far, now at startProcess: building log message
+12-21 00:18:57.817   562   597 W ActivityManager: Slow operation: 84ms so far, now at startProcess: starting to update pids map
+12-21 00:18:57.823   562   597 W ActivityManager: Slow operation: 91ms so far, now at startProcess: done updating pids map
+12-21 00:18:58.096   562   620 W ActivityManager: Scheduling restart of crashed service com.google.android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl in 1000ms for connection
+12-21 00:18:58.227   562   620 E ActivityManager: Unable to freeze binder for 2132: -11
+12-21 00:18:58.276   562   620 W ActivityManager: Scheduling restart of crashed service com.google.android.devicelockcontroller/androidx.work.impl.background.systemjob.SystemJobService in 20814ms for connection
+12-21 00:18:58.276   562   620 W ActivityManager: Scheduling restart of crashed service com.google.android.devicelockcontroller/com.android.devicelockcontroller.DeviceLockControllerService in 40814ms for connection
+12-21 00:18:58.325  2807  2946 I Qlipbod : service:listening port=33935 fp=17a4bc788458
+12-21 00:18:58.467  2807  2934 I Qlipbod : nsd:browse-started _clipsync._tcp
+12-21 00:18:58.532  2807  2934 I Qlipbod : net:available initial
+12-21 00:18:58.542   562   595 W ActivityManager: Rescheduling restart of crashed service com.google.android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl in 9552ms for mem-pressure-event
+12-21 00:18:58.617  2807  2934 I Qlipbod : nsd:registered name=Clipsync-75806b6b3c2e0695b02f5f87ba8e8097 port=33935
+12-21 00:18:58.637   562   646 W ActivityManager: Slow operation: 88ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-21 00:18:58.661   562   646 W ActivityManager: Slow operation: 112ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-21 00:18:58.670  2807  2934 I Qlipbod : nsd:found name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c
+12-21 00:18:58.698  2807  2934 I Qlipbod : nsd:resolved name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c address=10.1.0.20:4343 fp=c6aa48b507be
+12-21 00:18:58.711  2807  2934 I Qlipbod : conn:discovered-unpaired label=67fa0cd4245e6ed3d6a3e87e2d94b67c
+12-21 00:18:59.128   562   597 W ActivityManager: Slow operation: 67ms so far, now at startProcess: returned from zygote!
+12-21 00:18:59.143   562   597 W ActivityManager: Slow operation: 82ms so far, now at startProcess: done updating battery stats
+12-21 00:18:59.143   562   597 W ActivityManager: Slow operation: 82ms so far, now at startProcess: building log message
+12-21 00:18:59.143   562   597 W ActivityManager: Slow operation: 82ms so far, now at startProcess: starting to update pids map
+12-21 00:18:59.143   562   597 W ActivityManager: Slow operation: 82ms so far, now at startProcess: done updating pids map
+12-21 00:18:59.883   562  1535 W ActivityManager: finishReceiver: no app for android.os.BinderProxy@c7db633
+12-21 00:19:00.821   562  1196 W ActivityManager: finishReceiver: no app for android.os.BinderProxy@2cf68b8
+12-21 00:19:00.836   562   596 W ActivityManager: ProcessRecord{8f1e37f 0:com.google.android.settings.intelligence/u0a140} is attached to a previous process 2491
+12-21 00:19:00.864   562   597 W ActivityManager: ProcessRecord{640f3c5 0:com.google.android.settings.intelligence/u0a140} start not valid, killing pid=3099, killedByAm=true;No entry in mProcessNames;pendingStart=false;
+12-21 00:19:01.542  2807  2807 I Qlipbod : debug:pair fp=c6aa48b507be addresses=1
+12-21 00:19:01.545  2807  2946 I Qlipbod : pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+12-21 00:19:01.550  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+12-21 00:19:02.254  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+12-21 00:19:02.956  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+12-21 00:19:03.322  2807  2934 I Qlipbod : net:available changed
+12-21 00:19:03.661  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+12-21 00:19:04.381  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+12-21 00:19:04.831  2807  2807 I Qlipbod : nsd:restart
+12-21 00:19:04.840  2807  2934 I Qlipbod : nsd:unregistered
+12-21 00:19:04.847  2807  2934 I Qlipbod : nsd:browse-stopped
+12-21 00:19:05.083  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+12-21 00:19:05.449  2807  2934 I Qlipbod : nsd:browse-started _clipsync._tcp
+12-21 00:19:05.450  2807  2934 I Qlipbod : nsd:found name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c
+12-21 00:19:05.464  2807  2934 I Qlipbod : nsd:resolved name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c address=10.1.0.20:4343 fp=c6aa48b507be
+12-21 00:19:05.465  2807  2934 I Qlipbod : conn:discovered-unpaired label=67fa0cd4245e6ed3d6a3e87e2d94b67c
+12-21 00:19:05.794  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+12-21 00:19:06.277   562   597 W ActivityManager: Slow operation: 269ms so far, now at startProcess: done updating battery stats
+12-21 00:19:06.277   562   597 W ActivityManager: Slow operation: 269ms so far, now at startProcess: building log message
+12-21 00:19:06.277   562   597 W ActivityManager: Slow operation: 269ms so far, now at startProcess: starting to update pids map
+12-21 00:19:06.294   562   597 W ActivityManager: Slow operation: 285ms so far, now at startProcess: done updating pids map
+12-21 00:19:06.299  2807  2934 I Qlipbod : nsd:registered name=Clipsync-75806b6b3c2e0695b02f5f87ba8e8097 port=33935
+12-21 00:19:06.497  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+12-21 00:19:06.894   562   578 W ActivityManager: Slow operation: 555ms so far, now at startProcess: done updating battery stats
+12-21 00:19:06.894   562   578 W ActivityManager: Slow operation: 555ms so far, now at startProcess: building log message
+12-21 00:19:06.894   562   578 W ActivityManager: Slow operation: 555ms so far, now at startProcess: starting to update pids map
+12-21 00:19:06.894   562   578 W ActivityManager: Slow operation: 555ms so far, now at startProcess: done updating pids map
+12-21 00:19:06.969   562   578 W ActivityManager: Slow operation: 74ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-21 00:19:06.969   562   578 W ActivityManager: Slow operation: 74ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-21 00:19:06.969   562   578 W ActivityManager: Slow operation: 75ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-21 00:19:07.069   562   578 W ActivityManager: Slow operation: 174ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-21 00:19:07.185   562   597 W ActivityManager: Slow operation: 53ms so far, now at startProcess: returned from zygote!
+12-21 00:19:07.193   562   597 W ActivityManager: Slow operation: 61ms so far, now at startProcess: done updating battery stats
+12-21 00:19:07.193   562   597 W ActivityManager: Slow operation: 61ms so far, now at startProcess: building log message
+12-21 00:19:07.193   562   597 W ActivityManager: Slow operation: 61ms so far, now at startProcess: starting to update pids map
+12-21 00:19:07.200  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+12-21 00:19:07.208   562   597 W ActivityManager: Slow operation: 76ms so far, now at startProcess: done updating pids map
+12-21 00:19:07.906  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+12-21 00:19:08.608  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+12-21 00:19:09.310  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+12-21 00:19:10.012  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+12-21 00:19:10.715  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+12-21 00:19:11.423  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+12-21 00:19:12.125  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+12-21 00:19:12.827  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+12-21 00:19:12.947   562  1536 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-21 00:19:13.529  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+12-21 00:19:14.231  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+12-21 00:19:14.934  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+12-21 00:19:15.524   562  1980 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-21 00:19:15.636  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+12-21 00:19:16.338  2807  2946 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+12-21 00:19:16.903   562  1980 W ActivityManager: pid 1381 com.google.android.gms sent binder code 1 with flags 2 to frozen apps and got error -2147483646
+12-21 00:19:17.041  2807  2946 W Qlipbod : pair:failed could not connect for pairing
+12-21 00:19:33.564   562  1982 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-21 00:19:33.749   562  1978 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-21 00:19:33.893   562   620 E ActivityManager: Unable to freeze binder for 3100: -11
+12-21 00:19:33.937   562   620 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+12-21 00:19:33.946   562   595 W ActivityManager: Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 9991ms for mem-pressure-event
+12-21 00:19:35.539   562  1983 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-21 00:19:42.947   562   595 W ActivityManager: pid 562 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-21 00:19:43.361   562   595 W ActivityManager: pid 562 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-21 00:19:43.496   562   595 W ActivityManager: pid 562 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-21 00:19:43.654   562   595 W ActivityManager: pid 562 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-21 00:21:35.232  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:21:38.373  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:21:41.528  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:21:44.661  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:21:47.790  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:21:50.962  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:21:54.085  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:21:57.216  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:22:00.345  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:22:03.476  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:22:06.634  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:22:09.762  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:22:12.899  2807  2807 I Qlipbod : debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+12-21 00:22:16.050  2807  2807 I Qlipbod : debug:copy chars=26
+12-21 00:25:16.760   562   586 W ActivityManager: setHasOverlayUi called on unknown pid: 2807
+12-21 00:25:17.055   562  1956 W ActivityManager: pid 562 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-21 00:25:19.892  4614  4614 I Qlipbod : service:start sdk=35
+12-21 00:25:19.990  4614  4614 I Qlipbod : service:remembered addresses=0 paired=0
+12-21 00:25:20.007  4614  4633 I Qlipbod : net:bind-wifi bound=true
+12-21 00:25:20.534  4614  4634 I Qlipbod : service:listening port=41391 fp=17a4bc788458
+12-21 00:25:20.560  4614  4633 I Qlipbod : nsd:browse-started _clipsync._tcp
+12-21 00:25:20.569  4614  4633 I Qlipbod : nsd:found name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c
+12-21 00:25:20.573  4614  4633 I Qlipbod : net:available initial
+12-21 00:25:20.576  4614  4633 I Qlipbod : nsd:resolved name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c address=10.1.0.20:4343 fp=c6aa48b507be
+12-21 00:25:20.584  4614  4633 I Qlipbod : conn:discovered-unpaired label=67fa0cd4245e6ed3d6a3e87e2d94b67c
+12-21 00:25:20.808  4614  4633 I Qlipbod : nsd:registered name=Clipsync-75806b6b3c2e0695b02f5f87ba8e8097 port=41391
+12-21 00:27:20.410  4614  4614 I Qlipbod : debug:pair fp=c6aa48b507be addresses=1
+12-21 00:27:20.413  4614  4670 I Qlipbod : pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+12-21 00:27:20.414  4614  4670 W Qlipbod : pair:expired
+12-21 00:27:22.474  4614  4614 I Qlipbod : debug:pair fp=c6aa48b507be addresses=1
+12-21 00:27:22.475  4614  4670 I Qlipbod : pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+12-21 00:27:22.478  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+12-21 00:27:22.521  4614  4614 I Qlipbod : debug:pair fp=c6aa48b507be addresses=1
+12-21 00:27:22.522  4614  4689 I Qlipbod : pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+12-21 00:27:22.523  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+12-21 00:27:23.180  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+12-21 00:27:23.225  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+12-21 00:27:23.881  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+12-21 00:27:23.926  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+12-21 00:27:24.583  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+12-21 00:27:24.627  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+12-21 00:27:25.284  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+12-21 00:27:25.329  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+12-21 00:27:25.985  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+12-21 00:27:26.030  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+12-21 00:27:26.687  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+12-21 00:27:26.731  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+12-21 00:27:27.388  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+12-21 00:27:27.432  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+12-21 00:27:28.090  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+12-21 00:27:28.134  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+12-21 00:27:28.791  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+12-21 00:27:28.835  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+12-21 00:27:29.493  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+12-21 00:27:29.536  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+12-21 00:27:30.194  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+12-21 00:27:30.237  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+12-21 00:27:30.896  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+12-21 00:27:30.938  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+12-21 00:27:31.597  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+12-21 00:27:31.639  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+12-21 00:27:32.298  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+12-21 00:27:32.341  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+12-21 00:27:33.000  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+12-21 00:27:33.042  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+12-21 00:27:33.701  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+12-21 00:27:33.742  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+12-21 00:27:34.402  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+12-21 00:27:34.444  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+12-21 00:27:35.104  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+12-21 00:27:35.145  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+12-21 00:27:35.805  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+12-21 00:27:35.846  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+12-21 00:27:36.507  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+12-21 00:27:36.547  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+12-21 00:27:37.208  4614  4670 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+12-21 00:27:37.248  4614  4689 W Qlipbod : pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+12-21 00:27:37.909  4614  4670 W Qlipbod : pair:failed could not connect for pairing
+12-21 00:27:37.949  4614  4689 W Qlipbod : pair:failed could not connect for pairing

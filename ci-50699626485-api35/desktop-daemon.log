@@ -1,0 +1,21 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 67fa0cd4245e6ed3d6a3e87e2d94b67c (c6aa48b507bec1cde3fa75ee2784804066ccd964c88fba2cd4682913d0f13182)
+qlipbod: found unpaired device 75806b6b3c2e0695b02f5f87ba8e8097; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: found unpaired device 75806b6b3c2e0695b02f5f87ba8e8097; not connecting (pair it first)
+qlipbod: pairing window expired; nothing was trusted
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 67fa0cd4245e6ed3d6a3e87e2d94b67c (c6aa48b507bec1cde3fa75ee2784804066ccd964c88fba2cd4682913d0f13182)
+qlipbod: found unpaired device 75806b6b3c2e0695b02f5f87ba8e8097; not connecting (pair it first)
+qlipbod: found unpaired device 75806b6b3c2e0695b02f5f87ba8e8097; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: pairing window expired; nothing was trusted
+qlipbod: pairing window open on port 4344 for 120 seconds
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (11 known processed) with 0 events remaining.

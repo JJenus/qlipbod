@@ -1,0 +1,121 @@
+2026-12-21T00:18:56.799Z I service:start sdk=35
+2026-12-21T00:18:57.384Z I service:remembered addresses=0 paired=0
+2026-12-21T00:18:57.426Z I net:bind-wifi bound=true
+2026-12-21T00:18:58.328Z I service:listening port=33935 fp=17a4bc788458
+2026-12-21T00:18:58.467Z I nsd:browse-started _clipsync._tcp
+2026-12-21T00:18:58.533Z I net:available initial
+2026-12-21T00:18:58.617Z I nsd:registered name=Clipsync-75806b6b3c2e0695b02f5f87ba8e8097 port=33935
+2026-12-21T00:18:58.670Z I nsd:found name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c
+2026-12-21T00:18:58.698Z I nsd:resolved name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c address=10.1.0.20:4343 fp=c6aa48b507be
+2026-12-21T00:18:58.711Z I conn:discovered-unpaired label=67fa0cd4245e6ed3d6a3e87e2d94b67c
+2026-12-21T00:19:01.542Z I debug:pair fp=c6aa48b507be addresses=1
+2026-12-21T00:19:01.545Z I pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+2026-12-21T00:19:01.550Z W pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+2026-12-21T00:19:02.254Z W pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+2026-12-21T00:19:02.956Z W pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+2026-12-21T00:19:03.322Z I net:available changed
+2026-12-21T00:19:03.661Z W pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+2026-12-21T00:19:04.381Z W pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+2026-12-21T00:19:04.831Z I nsd:restart
+2026-12-21T00:19:04.840Z I nsd:unregistered
+2026-12-21T00:19:04.847Z I nsd:browse-stopped
+2026-12-21T00:19:05.083Z W pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+2026-12-21T00:19:05.449Z I nsd:browse-started _clipsync._tcp
+2026-12-21T00:19:05.450Z I nsd:found name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c
+2026-12-21T00:19:05.464Z I nsd:resolved name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c address=10.1.0.20:4343 fp=c6aa48b507be
+2026-12-21T00:19:05.465Z I conn:discovered-unpaired label=67fa0cd4245e6ed3d6a3e87e2d94b67c
+2026-12-21T00:19:05.794Z W pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+2026-12-21T00:19:06.299Z I nsd:registered name=Clipsync-75806b6b3c2e0695b02f5f87ba8e8097 port=33935
+2026-12-21T00:19:06.497Z W pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+2026-12-21T00:19:07.200Z W pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+2026-12-21T00:19:07.906Z W pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+2026-12-21T00:19:08.608Z W pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+2026-12-21T00:19:09.310Z W pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+2026-12-21T00:19:10.012Z W pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+2026-12-21T00:19:10.715Z W pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+2026-12-21T00:19:11.423Z W pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+2026-12-21T00:19:12.125Z W pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+2026-12-21T00:19:12.827Z W pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+2026-12-21T00:19:13.529Z W pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+2026-12-21T00:19:14.231Z W pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+2026-12-21T00:19:14.934Z W pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+2026-12-21T00:19:15.636Z W pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+2026-12-21T00:19:16.338Z W pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+2026-12-21T00:19:17.041Z W pair:failed could not connect for pairing
+2026-12-21T00:21:35.232Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:21:38.373Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:21:41.528Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:21:44.661Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:21:47.790Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:21:50.962Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:21:54.085Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:21:57.216Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:22:00.347Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:22:03.476Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:22:06.634Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:22:09.762Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:22:12.899Z I debug:dump running=true port=33935 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:22:16.050Z I debug:copy chars=26
+2026-12-21T00:25:19.892Z I service:start sdk=35
+2026-12-21T00:25:19.991Z I service:remembered addresses=0 paired=0
+2026-12-21T00:25:20.007Z I net:bind-wifi bound=true
+2026-12-21T00:25:20.535Z I service:listening port=41391 fp=17a4bc788458
+2026-12-21T00:25:20.561Z I nsd:browse-started _clipsync._tcp
+2026-12-21T00:25:20.569Z I nsd:found name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c
+2026-12-21T00:25:20.573Z I net:available initial
+2026-12-21T00:25:20.577Z I nsd:resolved name=Clipsync-67fa0cd4245e6ed3d6a3e87e2d94b67c address=10.1.0.20:4343 fp=c6aa48b507be
+2026-12-21T00:25:20.585Z I conn:discovered-unpaired label=67fa0cd4245e6ed3d6a3e87e2d94b67c
+2026-12-21T00:25:20.808Z I nsd:registered name=Clipsync-75806b6b3c2e0695b02f5f87ba8e8097 port=41391
+2026-12-21T00:27:20.412Z I debug:pair fp=c6aa48b507be addresses=1
+2026-12-21T00:27:20.413Z I pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+2026-12-21T00:27:20.414Z W pair:expired
+2026-12-21T00:27:22.474Z I debug:pair fp=c6aa48b507be addresses=1
+2026-12-21T00:27:22.475Z I pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+2026-12-21T00:27:22.478Z W pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+2026-12-21T00:27:22.521Z I debug:pair fp=c6aa48b507be addresses=1
+2026-12-21T00:27:22.522Z I pair:start device=67fa0cd4245e6ed3 fp=c6aa48b507be addresses=1
+2026-12-21T00:27:22.523Z W pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+2026-12-21T00:27:23.180Z W pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+2026-12-21T00:27:23.225Z W pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+2026-12-21T00:27:23.881Z W pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+2026-12-21T00:27:23.926Z W pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+2026-12-21T00:27:24.583Z W pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+2026-12-21T00:27:24.627Z W pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+2026-12-21T00:27:25.284Z W pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+2026-12-21T00:27:25.329Z W pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+2026-12-21T00:27:25.986Z W pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+2026-12-21T00:27:26.030Z W pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+2026-12-21T00:27:26.687Z W pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+2026-12-21T00:27:26.731Z W pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+2026-12-21T00:27:27.388Z W pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+2026-12-21T00:27:27.432Z W pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+2026-12-21T00:27:28.090Z W pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+2026-12-21T00:27:28.134Z W pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+2026-12-21T00:27:28.791Z W pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+2026-12-21T00:27:28.835Z W pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+2026-12-21T00:27:29.493Z W pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+2026-12-21T00:27:29.536Z W pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+2026-12-21T00:27:30.194Z W pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+2026-12-21T00:27:30.237Z W pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+2026-12-21T00:27:30.896Z W pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+2026-12-21T00:27:30.938Z W pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+2026-12-21T00:27:31.597Z W pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+2026-12-21T00:27:31.639Z W pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+2026-12-21T00:27:32.298Z W pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+2026-12-21T00:27:32.341Z W pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+2026-12-21T00:27:33.000Z W pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+2026-12-21T00:27:33.042Z W pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+2026-12-21T00:27:33.701Z W pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+2026-12-21T00:27:33.743Z W pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+2026-12-21T00:27:34.402Z W pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+2026-12-21T00:27:34.444Z W pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+2026-12-21T00:27:35.104Z W pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+2026-12-21T00:27:35.145Z W pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+2026-12-21T00:27:35.805Z W pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+2026-12-21T00:27:35.846Z W pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+2026-12-21T00:27:36.507Z W pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+2026-12-21T00:27:36.547Z W pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+2026-12-21T00:27:37.208Z W pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+2026-12-21T00:27:37.248Z W pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+2026-12-21T00:27:37.909Z W pair:failed could not connect for pairing
+2026-12-21T00:27:37.949Z W pair:failed could not connect for pairing
