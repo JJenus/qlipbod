@@ -49,14 +49,15 @@ class JmDnsDiscoveryTest {
             browser.browse { found += it }
             advertiser.advertise(phone, server.localPort)
 
-            await { found.isNotEmpty() }
+            // Other clip-sync devices on the LAN (e.g. a paired test phone) advertise the same service type.
+            await { found.any { it.port == server.localPort } }
         } finally {
             advertiser.close()
             browser.close()
             server.close()
         }
 
-        val device = found.single()
+        val device = found.first { it.port == server.localPort }
         assertEquals(phone.deviceId.value, device.label)
         assertEquals(server.localPort, device.port)
         assertEquals(phone.fingerprint.hex, device.fingerprintHex)
