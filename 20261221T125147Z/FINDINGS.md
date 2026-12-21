@@ -1,8 +1,9 @@
 # Device-test findings — 2026-12-21 (WAT, snapshot 20261221T125147Z)
 
-Branch: `seamless-pairing` at `ac57c09` (phone debug APK installed 13:41 local from the
-android-app diagnostic-logging change; the sync-core/linux-app commits `3aa7243` and
-`3899246` that arrived upstream during the run were not in the tested APK/daemon build).
+Branch: `seamless-pairing` rebased onto upstream `20b30ae` (includes the heartbeat/dead-peer
+and CI diagnostics commits). The device-test run started at `ac57c09`; the T12 probe fix
+(`e2525b3`) and the two unrelated test fixes (`dcaba63`, `d50f074`) were rebuilt and
+installed on the phone during the run, and the current tree is `2ead538`.
 
 Device matrix: Samsung SM-A326U (Galaxy A32 5G), Android 13 / SDK 33, app 0.1.0 debug.
 Desktop: Linux, sync port 4343, LAN IP 192.168.0.5; phone 192.168.0.3.
@@ -24,12 +25,13 @@ State directory was fresh after reinstall; phone identity `a6fffc1b…` / finger
 | T9 Screen off 10 minutes | NOT RUN | Needs 10-minute screen-off soak. |
 | T10 Method C (nearby + PIN) | PASS | Nearby list showed `2439d034… (192.168.0.5)`; PIN accepted (`pair:ok fp=eff67c52d6d5 via=pin`); paired and connected. |
 | T11 Wi-Fi without internet, mobile data on | NOT RUN | Needs a no-internet Wi-Fi network with mobile data enabled. |
-| T12 Password-manager copy | PENDING | Needs a dummy password copied from the browser password manager and confirmation; desktop clipboard must stay unchanged and phone should report the sensitive-clip skip. |
+| T12 Password-manager copy | PASS | Dummy sensitive-flagged password copied from Brave password manager. Credential UI `ConfirmDeviceCredentialActivity`/biometrics appeared, then the v2 probe waited for it to close plus a 3 s quiet settle and read `text=15 sensitive=true gated=true`; the clip was skipped. Desktop daemon received nothing after `seq=47` and desktop clipboard stayed byte-identical (`bytes=37`, sha256 `494ebf6b1b96d055…`). Caveat: `qlipbod-adb.sh dump` still showed `status=received clip` rather than a skip message, so skip status text on the phone UI is not proven — exclusion itself is proven at the probe/daemon/desktop level. |
 
-Local JVM suites last run at the start of this test session (before the upstream commits arrived):
-`:sync-core:jvmTest` 257 tests and `:linux-app:test` 107 tests, 0 failures/errors/skips.
-`:linux-app:installDist` and `:android-app:assembleDebug` built successfully. The two new
-upstream commits add 18 tests that have not been run locally in this session.
+Local JVM suites after the fixes in this run (including upstream heartbeat/AutoConnect tests):
+`:sync-core:jvmTest` **131 tests**, `:linux-app:test` **126 tests**,
+`:android-app:testDebugUnitTest` **5 tests** — 0 failures, 0 errors, 0 skips. Full
+`./gradlew build --offline` passed (Android build/lint/tests and 80% line-coverage gates;
+94.6% core, 89.3% Linux).
 
 ## Fixed bugs verified on device
 
@@ -41,6 +43,17 @@ upstream commits add 18 tests that have not been run locally in this session.
   `nsd:resolved address=192.168.0.5:4343` and connects.
 - **Bug 3 — `qlipbod-adb.sh restart-service` did not restart:** fixed; force-stops and
   reopens through the activity and the pid changes.
+- **Bug 4 — credential probe raced the password fill (fixed in `e2525b3`):** the first fix
+  launched the probe as soon as the credential window closed, and the probe stole focus before
+  Brave resumed and wrote the dummy password, so it read stale text. v2 detects credential/
+  biometric windows via accessibility windows, waits for them to close plus a 3 s quiet settle,
+  and probes only then. A password-labelled copy click with no credential prompt within 2.5 s
+  is dropped. Probe captures `EXTRA_IS_SENSITIVE` while focused and skips credential-gated
+  non-sensitive clips without changing status.
+
+Also fixed two unrelated build failures exposed during the run: `TestFakes`' broken
+`allowSensitive`/heartbeat parameter wiring (`dcaba63`) and `JmDnsDiscoveryTest` picking up
+the real phone's LAN advertisement instead of its own server (`d50f074`).
 
 ## Findings still open
 
