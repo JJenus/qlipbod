@@ -48,6 +48,8 @@ class SyncDaemon(
     private val policyToken: () -> String = { "" },
     private val onNotice: (String) -> Unit = {},
     winnerStorage: dev.qlipbod.sync.engine.WinnerStorage? = null,
+    /** The user's opt-in to sync clips the platform marks sensitive (passwords, OTPs). Off unless the user turned it on. */
+    private val allowSensitive: () -> Boolean = { false },
 ) : AutoCloseable {
 
     /** Ephemeral post-start data for an explicitly authorized browser; never boot/history contents (§14). */
@@ -154,9 +156,9 @@ class SyncDaemon(
         lastWritten = null // suppress one accounted-for echo, never all future copies of this text
         lastSeen = value
         if (echoOfOurOwnWrite) return false // the OS echoed our own apply; never rebroadcast (§9)
-        if (runCatching { clipboard.isSensitive() }.getOrDefault(false)) {
-            onNotice("skipped a clip the platform marks sensitive; it stays on this device")
-            return false // password-manager/OTP content never leaves the device (§10.4)
+        if (runCatching { clipboard.isSensitive() }.getOrDefault(false) && !allowSensitive()) {
+            onNotice("skipped a clip the platform marks sensitive; it stays on this device (enable sync-sensitive to change that)")
+            return false // password-manager/OTP content leaves the device only when the user opted in (§10.4)
         }
         try { engine.onLocalClipChanged(value) }
         catch (_: Exception) { onNotice("local clipboard processing failed; check state directory access"); return false }
