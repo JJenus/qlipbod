@@ -1,0 +1,113 @@
+2026-12-21T14:42:26.706Z I service:start sdk=35
+2026-12-21T14:42:27.191Z I service:remembered addresses=0 paired=0
+2026-12-21T14:42:27.283Z I service:listening port=35543 fp=659f25ff48cc
+2026-12-21T14:42:27.358Z I nsd:browse-started _clipsync._tcp
+2026-12-21T14:42:27.616Z I net:available initial
+2026-12-21T14:42:27.643Z I net:bind-wifi bound=true
+2026-12-21T14:42:28.396Z I nsd:registered name=Clipsync-8ebe21cedeb80ab41f9c56006c811a99 port=35543
+2026-12-21T14:42:31.203Z I debug:pair fp=5a580d0767bd addresses=1
+2026-12-21T14:42:31.246Z I pair:start device=71854be0e28e2a2e fp=5a580d0767bd addresses=1
+2026-12-21T14:42:31.268Z W pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+2026-12-21T14:42:31.988Z W pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+2026-12-21T14:42:32.694Z W pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+2026-12-21T14:42:33.402Z W pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+2026-12-21T14:42:34.105Z W pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+2026-12-21T14:42:34.807Z W pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+2026-12-21T14:42:35.509Z W pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+2026-12-21T14:42:36.214Z W pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+2026-12-21T14:42:36.917Z W pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+2026-12-21T14:42:37.619Z W pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+2026-12-21T14:42:38.321Z W pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+2026-12-21T14:42:39.026Z W pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+2026-12-21T14:42:39.733Z W pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+2026-12-21T14:42:40.437Z W pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+2026-12-21T14:42:41.139Z W pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+2026-12-21T14:42:41.843Z W pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+2026-12-21T14:42:42.545Z W pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+2026-12-21T14:42:43.262Z W pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+2026-12-21T14:42:43.968Z W pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+2026-12-21T14:42:44.671Z W pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+2026-12-21T14:42:45.373Z W pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+2026-12-21T14:42:46.076Z W pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+2026-12-21T14:42:46.789Z W pair:failed could not connect for pairing
+2026-12-21T14:42:46.808Z W netdiag:start target=10.0.2.2:4344 bound=net432902426637(wifi internet=true validated=false) active=net432902426637(wifi internet=true validated=false)
+2026-12-21T14:42:46.822Z W netdiag:network net432902426637(wifi internet=true validated=false) -> ConnectException: failed to connect to /10.0.2.2 (port 4344) from /:: (port 0) after 1500ms: conne
+2026-12-21T14:45:02.072Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:05.190Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:08.322Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:11.439Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:14.565Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:17.709Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:20.826Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:23.977Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:27.101Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:30.254Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:33.402Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:36.536Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:39.671Z I debug:dump running=true port=35543 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T14:45:42.815Z I debug:copy chars=26
+2026-12-21T14:48:37.142Z I service:start sdk=35
+2026-12-21T14:48:37.282Z I service:remembered addresses=0 paired=0
+2026-12-21T14:48:37.294Z I net:bind-wifi bound=true
+2026-12-21T14:48:37.386Z I net:available initial
+2026-12-21T14:48:37.392Z I nsd:browse-started _clipsync._tcp
+2026-12-21T14:48:37.373Z I service:listening port=46223 fp=659f25ff48cc
+2026-12-21T14:48:38.073Z I nsd:registered name=Clipsync-8ebe21cedeb80ab41f9c56006c811a99 port=46223
+2026-12-21T14:50:38.885Z I debug:pair fp=5a580d0767bd addresses=1
+2026-12-21T14:50:38.886Z I pair:start device=71854be0e28e2a2e fp=5a580d0767bd addresses=1
+2026-12-21T14:50:38.887Z W pair:expired
+2026-12-21T14:50:40.944Z I debug:pair fp=5a580d0767bd addresses=1
+2026-12-21T14:50:40.945Z I pair:start device=71854be0e28e2a2e fp=5a580d0767bd addresses=1
+2026-12-21T14:50:40.948Z W pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+2026-12-21T14:50:40.989Z I debug:pair fp=5a580d0767bd addresses=1
+2026-12-21T14:50:40.990Z I pair:start device=71854be0e28e2a2e fp=5a580d0767bd addresses=1
+2026-12-21T14:50:40.991Z W pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+2026-12-21T14:50:41.650Z W pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+2026-12-21T14:50:41.693Z W pair:attempt-failed address=10.0.2.2 round=2 reason=could not connect for pairing
+2026-12-21T14:50:42.351Z W pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+2026-12-21T14:50:42.394Z W pair:attempt-failed address=10.0.2.2 round=3 reason=could not connect for pairing
+2026-12-21T14:50:43.053Z W pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+2026-12-21T14:50:43.096Z W pair:attempt-failed address=10.0.2.2 round=4 reason=could not connect for pairing
+2026-12-21T14:50:43.755Z W pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+2026-12-21T14:50:43.797Z W pair:attempt-failed address=10.0.2.2 round=5 reason=could not connect for pairing
+2026-12-21T14:50:44.456Z W pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+2026-12-21T14:50:44.499Z W pair:attempt-failed address=10.0.2.2 round=6 reason=could not connect for pairing
+2026-12-21T14:50:45.158Z W pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+2026-12-21T14:50:45.200Z W pair:attempt-failed address=10.0.2.2 round=7 reason=could not connect for pairing
+2026-12-21T14:50:45.860Z W pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+2026-12-21T14:50:45.902Z W pair:attempt-failed address=10.0.2.2 round=8 reason=could not connect for pairing
+2026-12-21T14:50:46.561Z W pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+2026-12-21T14:50:46.603Z W pair:attempt-failed address=10.0.2.2 round=9 reason=could not connect for pairing
+2026-12-21T14:50:47.263Z W pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+2026-12-21T14:50:47.305Z W pair:attempt-failed address=10.0.2.2 round=10 reason=could not connect for pairing
+2026-12-21T14:50:47.965Z W pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+2026-12-21T14:50:48.006Z W pair:attempt-failed address=10.0.2.2 round=11 reason=could not connect for pairing
+2026-12-21T14:50:48.666Z W pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+2026-12-21T14:50:48.708Z W pair:attempt-failed address=10.0.2.2 round=12 reason=could not connect for pairing
+2026-12-21T14:50:49.368Z W pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+2026-12-21T14:50:49.409Z W pair:attempt-failed address=10.0.2.2 round=13 reason=could not connect for pairing
+2026-12-21T14:50:50.069Z W pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+2026-12-21T14:50:50.111Z W pair:attempt-failed address=10.0.2.2 round=14 reason=could not connect for pairing
+2026-12-21T14:50:50.771Z W pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+2026-12-21T14:50:50.813Z W pair:attempt-failed address=10.0.2.2 round=15 reason=could not connect for pairing
+2026-12-21T14:50:51.472Z W pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+2026-12-21T14:50:51.514Z W pair:attempt-failed address=10.0.2.2 round=16 reason=could not connect for pairing
+2026-12-21T14:50:52.174Z W pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+2026-12-21T14:50:52.216Z W pair:attempt-failed address=10.0.2.2 round=17 reason=could not connect for pairing
+2026-12-21T14:50:52.875Z W pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+2026-12-21T14:50:52.917Z W pair:attempt-failed address=10.0.2.2 round=18 reason=could not connect for pairing
+2026-12-21T14:50:53.577Z W pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+2026-12-21T14:50:53.619Z W pair:attempt-failed address=10.0.2.2 round=19 reason=could not connect for pairing
+2026-12-21T14:50:54.279Z W pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+2026-12-21T14:50:54.321Z W pair:attempt-failed address=10.0.2.2 round=20 reason=could not connect for pairing
+2026-12-21T14:50:54.980Z W pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+2026-12-21T14:50:55.022Z W pair:attempt-failed address=10.0.2.2 round=21 reason=could not connect for pairing
+2026-12-21T14:50:55.682Z W pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+2026-12-21T14:50:55.724Z W pair:attempt-failed address=10.0.2.2 round=22 reason=could not connect for pairing
+2026-12-21T14:50:56.383Z W pair:failed could not connect for pairing
+2026-12-21T14:50:56.385Z W netdiag:start target=10.0.2.2:4344 bound=net432902426637(wifi internet=true validated=false) active=net432902426637(wifi internet=true validated=false)
+2026-12-21T14:50:56.386Z W netdiag:network net432902426637(wifi internet=true validated=false) -> ConnectException: failed to connect to /10.0.2.2 (port 4344) from /:: (port 0) after 1500ms: conne
+2026-12-21T14:50:56.425Z W pair:failed could not connect for pairing
+2026-12-21T14:50:56.426Z W netdiag:start target=10.0.2.2:4344 bound=net432902426637(wifi internet=true validated=false) active=net432902426637(wifi internet=true validated=false)
+2026-12-21T14:50:56.427Z W netdiag:network net432902426637(wifi internet=true validated=false) -> ConnectException: failed to connect to /10.0.2.2 (port 4344) from /:: (port 0) after 1500ms: conne
+2026-12-21T14:51:43.179Z I debug:pair-pin host=10.0.2.2 port=4344

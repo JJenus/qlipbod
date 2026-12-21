@@ -1,0 +1,1 @@
+qlipbod: pairing port 4344; PIN 975586; one attempt, expires in 120 seconds (hosted by the running daemon)
