@@ -63,7 +63,7 @@ that worked (stored per peer) when multicast is filtered.
 | S5 | Android: `NsdDiscovery` (advertise + browse), network-change re-browse (NsdManager needs no multicast lock) | Auto-reconnect to remembered devices | done, builds in CI; needs the on-device run (T4-T8) |
 | S6 | Android: diagnostics log file + debug broadcasts (`DUMP`, `PAIR`) + `scripts/adb/qlipbod-adb.sh` | Debuggable over adb | done, builds in CI; script syntax-checked and redaction self-tested only |
 | S7 | Reliability: `connectedDevice` foreground type instead of `dataSync` (no Android 15 cap), stop/start race fixed; `watch()` already landed on `main` | Prevents silent death | done, builds in CI; Android 14/15 behavior unverified (test phone is Android 13) |
-| S8 | Sensitive-clip flag plumbed through `ClipboardAdapter` (`EXTRA_IS_SENSITIVE`, API 33+) | Password-manager copies must not sync | done, CI green (core); Android read unverified on device |
+| S8 | Sensitive-clip flag plumbed through `ClipboardAdapter` (`EXTRA_IS_SENSITIVE`, API 33+) | Password-manager copies must not sync | done, CI green (core); `EXTRA_IS_SENSITIVE` read and exclusion verified on-device (T12) |
 | S9 | Wi-Fi binding (`requestNetwork` + `bindProcessToNetwork`) for routers/hotspots without internet | Plan §8 | done, builds in CI; unverified on device (test with Wi-Fi that has no internet) |
 | S10 | Nearby-pair list: `pair --listen --no-qr` advertises the PIN window over mDNS (hosted by a running daemon); the phone lists computers and asks only for the 6-digit PIN | Camera-less fallback | done, CI green on desktop side, Android builds in CI; unverified on device (test T10) |
 
@@ -118,6 +118,8 @@ instead. Tell Claude the folder name and the test IDs that failed.
 Proven by CI on every push: sync-core and Linux tests (pairing invite, terminal QR, pairing window, daemon hand-off, dial,
 sensitive clips) and the full Android build, lint and Android unit tests (the module is part of `./gradlew build`).
 
-Not yet proven: anything that needs the phone. In particular NSD discovery and advertising on a real network, the QR
-scanner, the deep link, `connectedDevice` on Android 14/15, and reading `EXTRA_IS_SENSITIVE` from a real password manager.
-Run T1-T9 above and send the diagnostics folder; S9 and S10 are implemented but equally unverified on a device.
+Verified on the Android 13 test phone: pairing/deep link/NSD/reconnect (T1, T2, T4, T6, T7, T10)
+and password-manager sensitive-flag exclusion (T12). Still unproven or unreliable: automatic copy
+capture only fires for copy-labelled click events, so popup/selection menus and some app-specific
+copy paths are missed (T3 partial); Wi-Fi toggle reconnect can stall (T5); multicast-block (T8),
+10-minute screen-off soak (T9), and no-internet Wi-Fi with mobile data (T11) remain unrun.

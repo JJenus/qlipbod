@@ -89,7 +89,15 @@ internal fun trustFor(vararg seeds: String): TrustStore =
     TrustStore(MemTrustStorage()).also { store -> seeds.forEach { store.add(trustedPeer(it).fingerprint, it) } }
 
 /** A daemon wired with deterministic fakes and the given trust store. */
-internal fun newTestDaemon(seed: String, clipboard: ClipboardAdapter, trustStore: TrustStore): SyncDaemon =
+internal fun newTestDaemon(
+    seed: String,
+    clipboard: ClipboardAdapter,
+    trustStore: TrustStore,
+    allowSensitive: () -> Boolean = { false },
+    heartbeatIntervalMs: Long = 15_000,
+    deadAfterMs: Long = 45_000,
+    heartbeatsEnabled: Boolean = true,
+): SyncDaemon =
     SyncDaemon(
         identity = TestIdentity(seed),
         trustStore = trustStore,
@@ -133,4 +141,8 @@ internal fun newWireDaemon(
         history = ClipHistory(capacity = 10, storage = MemHistoryStorage()),
         clipboard = clipboard,
         recordDiagnostics = true,
+        allowSensitive = allowSensitive,
+        heartbeatIntervalMs = heartbeatIntervalMs,
+        deadAfterMs = deadAfterMs,
+        heartbeatsEnabled = heartbeatsEnabled,
     )

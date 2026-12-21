@@ -19,7 +19,7 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary + live connection health, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
-| Tests | **109 core + 78 Linux**; latest run: no failures or skips |
+| Tests | **131 core + 126 Linux + 5 Android unit**; latest run: no failures or skips |
 | Android app | Auto sync via copy-event focus probe + foreground service; scan-to-pair QR, `qlipbod://pair` link, mDNS (NSD) auto-reconnect and remembered addresses; sensitive clips never sync; `Manual sync` is the only explicit resend; builds and unit-tests in CI, on-device runbook in `docs/seamless-sync-plan.md` |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
@@ -189,8 +189,10 @@ stay SDK-free. The phone app has no send button: a native clipboard change or an
 copy event launches a brief focus probe, which hands the copied text to the shared daemon;
 received clips are written straight to the phone clipboard. Enable **Qlipbod copy sync** once
 in accessibility settings for copies made in other apps. `Manual sync` re-broadcasts the current
-clipboard if an automatic copy was delayed or lost. Real-device end-to-end validation is still
-outstanding; Android 10+ background read limits make this the only unproven link.
+clipboard if an automatic copy was delayed or lost. Real-device validation is partial: on
+Android 13, copies from Notes/Brave and sensitive-flag exclusion for password-manager copies
+are verified, while popup/menu copy paths remain unreliable; Android 10+ background read
+limits still make this the least reliable link.
 
 ## Verification and remaining work
 
@@ -207,7 +209,7 @@ Coverage reports: `sync-core/build/reports/jacoco/coverageReport/` and
 `build` enforces at least **80% line coverage** in each module. The core report
 combines core and Linux integration execution data; measuring core tests alone would
 incorrectly report the daemon/TLS code as untested. Latest full-run line coverage:
-**94.4% core, 89.3% Linux**. Browser evidence is recorded in
+**94.6% core, 89.3% Linux**. Browser evidence is recorded in
 [`docs/browser-verification.md`](docs/browser-verification.md). Branch coverage is lower;
 see the evidence reports.
 

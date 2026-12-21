@@ -235,18 +235,34 @@ object QlipbodRuntime {
         onChange()
     }
 
-    /** A copy observed by the focus probe: feed it through the same core decision as a Linux poll. */
-    fun acceptObservedClipboard(text: String?, onChange: () -> Unit = {}) {
+    /**
+     * A copy observed by the focus probe: feed it through the same core decision as a Linux poll.
+     * [sensitive] was captured by the focused probe so the daemon does not depend on a later
+     * unfocused clipboard-description read.
+     */
+    fun acceptObservedClipboard(text: String?, sensitive: Boolean = false, onChange: () -> Unit = {}) {
         val d = daemon ?: run { onChange(); return }
         val adapter = androidClipboard ?: run { onChange(); return }
         if (text.isNullOrEmpty()) { onChange(); return }
-        adapter.observeOnce(text)
+        adapter.observeOnce(text, sensitive)
         io.execute {
+            val before = snap.get().status
             val sent = runCatching { d.poll() }.getOrDefault(false)
-            val status = if (sent) "auto-synced copy (${text.length} chars)" else "copy observed"
+            val after = snap.get().status
+            val status = when {
+                sent -> "auto-synced copy (${text.length} chars)"
+                after != before -> after
+                else -> "copy observed"
+            }
             update { it.copy(status = status, error = null, lastSentAt = if (sent) System.currentTimeMillis() else it.lastSentAt) }
             onChange()
         }
+    }
+
+    /** A click was deferred through a system credential/biometric prompt but produced no flagged clip. */
+    fun noteSkippedCredentialCopy(onChange: () -> Unit = {}) {
+        update { it.copy(status = "skipped copy behind credential prompt") }
+        onChange()
     }
 
     /** The one explicit control: force a re-broadcast when an automatic copy was delayed or lost. */
