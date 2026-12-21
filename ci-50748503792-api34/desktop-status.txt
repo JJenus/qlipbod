@@ -1,0 +1,4 @@
+qlipbod: sync enabled; state: /home/runner/work/qlipbod/qlipbod/e2e-out/desktop-data
+identity: 36cde15bc6091b6d640c1be36db1edf92fcfd080a2f50675adc5d6ce06864a6f
+paired devices: 1
+daemon: not running; last heartbeat 5s ago (stale); persisted state only
