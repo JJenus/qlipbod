@@ -1,43 +1,50 @@
-2026-12-20T18:52:26.913Z I service:start sdk=34
-2026-12-20T18:52:27.699Z I service:remembered addresses=0 paired=0
-2026-12-20T18:52:27.734Z I net:bind-wifi bound=true
-2026-12-20T18:52:28.647Z I nsd:registered name=Clipsync-a4351d47328c6ffdd91bd324a77d861a port=37661
-2026-12-20T18:52:32.921Z I service:listening port=37661 fp=09e4131f7b2b
-2026-12-20T18:52:33.410Z I nsd:browse-started _clipsync._tcp
-2026-12-20T18:52:34.498Z I nsd:found name=Clipsync-35d348a4018c62950059ef4c694bd973
-2026-12-20T18:52:34.509Z I nsd:resolved name=Clipsync-35d348a4018c62950059ef4c694bd973 address=10.1.0.57:4343 fp=e07c114a5fb0
-2026-12-20T18:52:34.669Z I conn:discovered-unpaired label=35d348a4018c62950059ef4c694bd973
-2026-12-20T18:52:34.850Z I net:available initial
-2026-12-20T18:52:36.388Z I debug:pair fp=e07c114a5fb0 addresses=1
-2026-12-20T18:52:36.395Z I pair:start device=35d348a4018c6295 fp=e07c114a5fb0 addresses=1
-2026-12-20T18:52:37.736Z I pair:ok fp=e07c114a5fb0 address=10.0.2.2:4343
-2026-12-20T18:52:37.754Z I conn:dial address=10.0.2.2:4343
-2026-12-20T18:52:44.779Z I debug:dump running=true port=37661 paired=1 connections=1 copyListening=false paused=false status=received clip error=-
-2026-12-20T18:52:44.789Z I debug:connection e07c114a5fb0 connected 6s ago last=0s ago
-2026-12-20T18:52:44.798Z I debug:paired runnervmee2he (e07c114a5fb0…)
-2026-12-20T18:52:46.204Z I debug:copy chars=25
-2026-12-20T18:52:51.330Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
-2026-12-20T18:52:51.912Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
-2026-12-20T18:52:52.957Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
-2026-12-20T18:53:05.066Z I service:start sdk=34
-2026-12-20T18:53:05.387Z I service:remembered addresses=1 paired=1
-2026-12-20T18:53:05.400Z I net:bind-wifi bound=true
-2026-12-20T18:53:05.742Z I service:listening port=33229 fp=09e4131f7b2b
-2026-12-20T18:53:05.831Z I nsd:browse-started _clipsync._tcp
-2026-12-20T18:53:05.795Z I net:available initial
-2026-12-20T18:53:05.991Z I nsd:found name=Clipsync-35d348a4018c62950059ef4c694bd973
-2026-12-20T18:53:06.137Z I nsd:resolved name=Clipsync-35d348a4018c62950059ef4c694bd973 address=10.1.0.57:4343 fp=e07c114a5fb0
-2026-12-20T18:53:06.366Z I conn:discovered-paired fp=e07c114a5fb0 address=10.1.0.57:4343
-2026-12-20T18:53:06.498Z I nsd:registered name=Clipsync-a4351d47328c6ffdd91bd324a77d861a port=33229
-2026-12-20T18:53:11.022Z I debug:pair fp=e07c114a5fb0 addresses=1
-2026-12-20T18:53:11.024Z I pair:start device=35d348a4018c6295 fp=e07c114a5fb0 addresses=1
-2026-12-20T18:53:11.027Z W pair:expired
-2026-12-20T18:53:13.226Z I debug:pair fp=e07c114a5fb0 addresses=1
-2026-12-20T18:53:13.229Z I pair:start device=35d348a4018c6295 fp=e07c114a5fb0 addresses=1
-2026-12-20T18:53:13.684Z W pair:attempt-failed address=10.0.2.2 reason=pairing authentication failed
-2026-12-20T18:53:13.686Z W pair:failed pairing authentication failed
-2026-12-20T18:53:15.490Z I debug:pair fp=e07c114a5fb0 addresses=1
-2026-12-20T18:53:15.492Z I pair:start device=35d348a4018c6295 fp=e07c114a5fb0 addresses=1
-2026-12-20T18:53:15.831Z I pair:ok fp=e07c114a5fb0 address=10.0.2.2:4343
-2026-12-20T18:53:15.837Z I conn:dial address=10.0.2.2:4343
-2026-12-20T18:53:19.603Z I debug:pair-pin host=10.0.2.2 port=4344
+2026-12-21T00:03:50.168Z I service:start sdk=34
+2026-12-21T00:03:51.074Z I service:remembered addresses=0 paired=0
+2026-12-21T00:03:51.142Z I net:bind-wifi bound=true
+2026-12-21T00:03:52.148Z I nsd:registered name=Clipsync-f81aae4323e78af143f71ab071f0eef0 port=45075
+2026-12-21T00:03:56.195Z I service:listening port=45075 fp=aef5640f5e14
+2026-12-21T00:03:56.261Z I nsd:browse-started _clipsync._tcp
+2026-12-21T00:03:56.240Z I net:available initial
+2026-12-21T00:03:57.128Z I nsd:found name=Clipsync-01688754e62d89e7b234355365a02746
+2026-12-21T00:03:57.307Z I nsd:resolved name=Clipsync-01688754e62d89e7b234355365a02746 address=10.1.0.105:4343 fp=e3718c96ba0b
+2026-12-21T00:03:57.315Z I conn:discovered-unpaired label=01688754e62d89e7b234355365a02746
+2026-12-21T00:03:58.986Z I debug:pair fp=e3718c96ba0b addresses=1
+2026-12-21T00:03:58.995Z I pair:start device=01688754e62d89e7 fp=e3718c96ba0b addresses=1
+2026-12-21T00:03:59.014Z W pair:attempt-failed address=10.0.2.2 reason=could not connect for pairing
+2026-12-21T00:03:59.016Z W pair:failed could not connect for pairing
+2026-12-21T00:06:33.298Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:36.553Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:39.741Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:42.992Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:46.161Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:49.375Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:52.538Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:55.710Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:06:58.893Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:07:02.052Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:07:05.245Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:07:08.458Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:07:11.637Z I debug:dump running=true port=45075 paired=0 connections=0 copyListening=false paused=false status=pair failed error=could not connect for pairing
+2026-12-21T00:07:14.862Z I debug:copy chars=25
+2026-12-21T00:10:10.755Z I service:start sdk=34
+2026-12-21T00:10:10.913Z I service:remembered addresses=0 paired=0
+2026-12-21T00:10:10.938Z I net:bind-wifi bound=true
+2026-12-21T00:10:10.998Z I service:listening port=34113 fp=aef5640f5e14
+2026-12-21T00:10:11.028Z I net:available initial
+2026-12-21T00:10:11.110Z I nsd:browse-started _clipsync._tcp
+2026-12-21T00:10:11.152Z I nsd:found name=Clipsync-01688754e62d89e7b234355365a02746
+2026-12-21T00:10:11.157Z I nsd:resolved name=Clipsync-01688754e62d89e7b234355365a02746 address=10.1.0.105:4343 fp=e3718c96ba0b
+2026-12-21T00:10:11.159Z I conn:discovered-unpaired label=01688754e62d89e7b234355365a02746
+2026-12-21T00:10:11.862Z I nsd:registered name=Clipsync-f81aae4323e78af143f71ab071f0eef0 port=34113
+2026-12-21T00:12:10.950Z I debug:pair fp=e3718c96ba0b addresses=1
+2026-12-21T00:12:10.952Z I pair:start device=01688754e62d89e7 fp=e3718c96ba0b addresses=1
+2026-12-21T00:12:10.954Z W pair:expired
+2026-12-21T00:12:13.021Z I debug:pair fp=e3718c96ba0b addresses=1
+2026-12-21T00:12:13.023Z I pair:start device=01688754e62d89e7 fp=e3718c96ba0b addresses=1
+2026-12-21T00:12:13.027Z W pair:attempt-failed address=10.0.2.2 reason=could not connect for pairing
+2026-12-21T00:12:13.029Z W pair:failed could not connect for pairing
+2026-12-21T00:12:13.080Z I debug:pair fp=e3718c96ba0b addresses=1
+2026-12-21T00:12:13.082Z I pair:start device=01688754e62d89e7 fp=e3718c96ba0b addresses=1
+2026-12-21T00:12:13.085Z W pair:attempt-failed address=10.0.2.2 reason=could not connect for pairing
+2026-12-21T00:12:13.087Z W pair:failed could not connect for pairing
+2026-12-21T00:13:15.249Z I debug:pair-pin host=10.0.2.2 port=4344
