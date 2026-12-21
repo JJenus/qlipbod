@@ -13,6 +13,7 @@ import dev.qlipbod.sync.pairing.PairingInvite
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.DUMP
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.PAIR --es link '<qlipbod://pair?...>'
  *   ... -a dev.qlipbod.debug.COPY --es text 'hello'                 (as if the user copied text on the phone)
+ *   ... -a dev.qlipbod.debug.NETDIAG --es host 10.0.2.2 --ei port 4344   (why can this phone not reach that address?)
  *   ... -a dev.qlipbod.debug.PAIRPIN --es host 10.0.2.2 --ei port 4344 --es pin 123456   (typed-PIN pairing)
  *
  * Results are written to the app log (`Qlipbod` logcat tag and files/qlipbod/logs/qlipbod.log). The link's secret is
@@ -38,6 +39,12 @@ class DebugReceiver : BroadcastReceiver() {
                 val text = intent.getStringExtra("text").orEmpty()
                 AppLog.i("debug:copy", "chars=${text.length}")
                 QlipbodRuntime.acceptObservedClipboard(text)
+            }
+            ACTION_NETDIAG -> {
+                QlipbodRuntime.start(context)
+                val host = intent.getStringExtra("host").orEmpty()
+                val port = intent.getIntExtra("port", 0)
+                if (host.isNotEmpty() && port > 0) Thread { NetDiag.probe(context, host, port) }.start()
             }
             ACTION_PAIRPIN -> {
                 QlipbodRuntime.start(context)
@@ -66,5 +73,6 @@ class DebugReceiver : BroadcastReceiver() {
         const val ACTION_PAIR = "dev.qlipbod.debug.PAIR"
         const val ACTION_COPY = "dev.qlipbod.debug.COPY"
         const val ACTION_PAIRPIN = "dev.qlipbod.debug.PAIRPIN"
+        const val ACTION_NETDIAG = "dev.qlipbod.debug.NETDIAG"
     }
 }

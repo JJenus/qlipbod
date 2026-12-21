@@ -74,6 +74,8 @@ collect_all() {
   adb exec-out run-as "$PKG" cat files/qlipbod/logs/qlipbod.log.1 > "$OUT/app.log.1" 2>/dev/null || rm -f "$OUT/app.log.1"
   adb logcat -d -v threadtime Qlipbod:V AndroidRuntime:E ActivityManager:W 'ForegroundServiceStartNotAllowedException:V' '*:S' > "$OUT/logcat.txt" 2>/dev/null
   adb shell dumpsys activity services "$PKG" > "$OUT/service.txt" 2>/dev/null
+  { echo "== ip addr"; adb shell ip -4 addr; echo "== ip route"; adb shell ip route; echo "== connectivity"; adb shell dumpsys connectivity 2>/dev/null | grep -E "NetworkAgentInfo|Active default|bound|Wifi" | head -40
+    echo "== shell reach 10.0.2.2:4344"; adb shell "echo | toybox nc -w 2 $HOST 4344; echo rc=\$?"; } > "$OUT/emulator-network.txt" 2>&1
   "$QLIPBOD" status --data-dir "$DATA" > "$OUT/desktop-status.txt" 2>&1
   "$QLIPBOD" doctor --data-dir "$DATA" > "$OUT/desktop-doctor.txt" 2>&1
   cp "$DATA/runtime-status.json" "$OUT/desktop-runtime-status.json" 2>/dev/null

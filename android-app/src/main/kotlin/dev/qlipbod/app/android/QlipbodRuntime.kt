@@ -302,6 +302,9 @@ object QlipbodRuntime {
             val address = usedAddress
             if (paired == null || address == null) {
                 AppLog.w("pair:failed", failure.orEmpty())
+                if (failure?.startsWith("could not connect") == true) {
+                    invite.addresses.forEach { runCatching { NetDiag.probe(context, it, invite.pairingPort) } }
+                }
                 update { it.copy(status = "pair failed", error = failure ?: "could not reach the computer") }
                 refresh(onChange)
                 return@execute

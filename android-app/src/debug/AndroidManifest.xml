@@ -10,6 +10,7 @@
                 <action android:name="dev.qlipbod.debug.PAIR" />
                 <action android:name="dev.qlipbod.debug.COPY" />
                 <action android:name="dev.qlipbod.debug.PAIRPIN" />
+                <action android:name="dev.qlipbod.debug.NETDIAG" />
             </intent-filter>
         </receiver>
     </application>
