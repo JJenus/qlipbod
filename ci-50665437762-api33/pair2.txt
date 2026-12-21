@@ -2,4 +2,4 @@ qlipbod: the running daemon opens the pairing window
 qlipbod: scan this QR code with the Qlipbod phone app (valid 120 seconds)
 qlipbod: no camera? open this link on the phone: qlipbod://pair?REDACTED
 qlipbod: pairing on 10.0.2.2 port 4344; waiting for the phone...
-qlipbod: paired with 63f3f58331613fb1526f1b983317db0d (348df2969f7f9b45e8728e1f381139a333f55599729db38a4e4ecba05fdac4d8); the phone connects on its own
+qlipbod: paired with 6d4bef083e0bf65944425ad615d595cb (4b0b59eecaafd8121c5b40d6abd82cbb5a3198b2b467863fa87ee4fe39333617); the phone connects on its own
