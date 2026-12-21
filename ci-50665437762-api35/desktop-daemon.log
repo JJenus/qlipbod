@@ -2,21 +2,21 @@ SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
 qlipbod: clipboard mode: native events
-qlipbod: listening for sync on 0.0.0.0:4343 as f4c35ccce952ca93220b4f14a61153fa (2ef0c78696b525f56012ce4148d34c201a0d83c0313862e76584e9eec2a8acd7)
-qlipbod: found unpaired device cb0ae4d11b63bad9cf8b45a143808ec5; not connecting (pair it first)
+qlipbod: listening for sync on 0.0.0.0:4343 as 02959a1164fd2f821518c87c50425fcd (d612e0ea11d032d4a8468ef8017f07a4537756e8ec555aecf0069dc46b78acd8)
+qlipbod: found unpaired device d46335ef29c31fa96fe6edfda98568b1; not connecting (pair it first)
 qlipbod: pairing window open on port 4344 for 120 seconds
-qlipbod: paired with cb0ae4d11b63bad9cf8b45a143808ec5 (1d158cf9ec6cec46edb8cf32218022497ddc8ff81e0eedbf9ea96b4645da49db)
-qlipbod: clip received seq=2 origin=cb0ae4d11b63… sentAt=1797792737414 deltaMs=1493 receivedAt=1797792738907
+qlipbod: paired with d46335ef29c31fa96fe6edfda98568b1 (dcbd37b751016c3b99b0cc8c652f8e2fb2f439a03451396552e087d5cf75a7a3)
+qlipbod: clip received seq=2 origin=d46335ef29c3… sentAt=1797811382895 deltaMs=474 receivedAt=1797811383369
 SLF4J: No SLF4J providers were found.
 SLF4J: Defaulting to no-operation (NOP) logger implementation
 SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
 qlipbod: clipboard mode: native events
-qlipbod: listening for sync on 0.0.0.0:4343 as f4c35ccce952ca93220b4f14a61153fa (2ef0c78696b525f56012ce4148d34c201a0d83c0313862e76584e9eec2a8acd7)
-qlipbod: found paired device cb0ae4d11b63bad9cf8b45a143808ec5 (1d158cf9ec6cec46edb8cf32218022497ddc8ff81e0eedbf9ea96b4645da49db); checking compatible connection
-qlipbod: found paired device cb0ae4d11b63bad9cf8b45a143808ec5 (1d158cf9ec6cec46edb8cf32218022497ddc8ff81e0eedbf9ea96b4645da49db); checking compatible connection
+qlipbod: listening for sync on 0.0.0.0:4343 as 02959a1164fd2f821518c87c50425fcd (d612e0ea11d032d4a8468ef8017f07a4537756e8ec555aecf0069dc46b78acd8)
+qlipbod: found paired device d46335ef29c31fa96fe6edfda98568b1 (dcbd37b751016c3b99b0cc8c652f8e2fb2f439a03451396552e087d5cf75a7a3); checking compatible connection
+qlipbod: found paired device d46335ef29c31fa96fe6edfda98568b1 (dcbd37b751016c3b99b0cc8c652f8e2fb2f439a03451396552e087d5cf75a7a3); checking compatible connection
 qlipbod: pairing window open on port 4344 for 120 seconds
-qlipbod: paired with cb0ae4d11b63bad9cf8b45a143808ec5 (1d158cf9ec6cec46edb8cf32218022497ddc8ff81e0eedbf9ea96b4645da49db)
+qlipbod: paired with d46335ef29c31fa96fe6edfda98568b1 (dcbd37b751016c3b99b0cc8c652f8e2fb2f439a03451396552e087d5cf75a7a3)
 qlipbod: pairing window open on port 4344 for 120 seconds
-qlipbod: paired with cb0ae4d11b63bad9cf8b45a143808ec5 (1d158cf9ec6cec46edb8cf32218022497ddc8ff81e0eedbf9ea96b4645da49db)
+qlipbod: paired with d46335ef29c31fa96fe6edfda98568b1 (dcbd37b751016c3b99b0cc8c652f8e2fb2f439a03451396552e087d5cf75a7a3)
 XIO:  fatal IO error 0 (Success) on X server ":99"
       after 13 requests (11 known processed) with 0 events remaining.
