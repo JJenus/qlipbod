@@ -13,6 +13,7 @@ import java.net.ServerSocket
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -153,6 +154,26 @@ class PairingControlTest {
             // The advertised port must already accept a pairing: this is what makes an instant scan safe.
             PairingTransport.initiator("127.0.0.1", port, phone, secret)
             assertEquals("paired", assertNotNull(PairingControl.awaitResult(dir, "REQ5", 10_000))["status"])
+        }
+    }
+
+    @Test
+    fun `a newer request replaces an open window instead of waiting for it to expire`() {
+        val dir = tempDir()
+        val host = wireIdentity("desktop")
+        val phone = wireIdentity("phone")
+        val trust = TrustStore(MemTrustStorage())
+        val firstPort = freePort()
+        val secondPort = freePort()
+        PairingControlServer(dir, host, trust, {}, pollMillis = 20).use { server ->
+            server.start()
+            PairingControl.write(dir, PairingControl.Request("REQ6", secret, 120, firstPort))
+            assertNotNull(PairingControl.awaitResult(dir, "REQ6", 10_000) { it == "open" })
+            PairingControl.write(dir, PairingControl.Request("REQ7", secret, 120, secondPort))
+            assertEquals("open", assertNotNull(PairingControl.awaitResult(dir, "REQ7", 10_000) { it == "open" || it == "failed" })["status"])
+            assertFailsWith<PairingFailedException> { PairingTransport.initiator("127.0.0.1", firstPort, phone, secret) }
+            PairingTransport.initiator("127.0.0.1", secondPort, phone, secret)
+            assertEquals("paired", assertNotNull(PairingControl.awaitResult(dir, "REQ7", 10_000))["status"])
         }
     }
 }

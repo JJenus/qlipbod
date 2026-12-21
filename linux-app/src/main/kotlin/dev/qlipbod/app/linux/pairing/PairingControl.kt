@@ -117,9 +117,27 @@ internal class PairingControlServer(
     private val closed = AtomicBoolean(false)
     @Volatile private var window: PairingWindow? = null
     private val worker = Thread({ loop() }, "qlipbod-pair-control").apply { isDaemon = true }
+    private val watchdog = Thread({ supersedeLoop() }, "qlipbod-pair-supersede").apply { isDaemon = true }
 
     fun start() {
         worker.start()
+        watchdog.start()
+    }
+
+    /**
+     * One window at a time, but a newer request replaces an open one: after Ctrl-C and a retry the user must not wait
+     * out the old window's remaining two minutes (the old CLI, if still alive, is told it was replaced).
+     */
+    private fun supersedeLoop() {
+        val requestFile = File(directory, PairingControl.REQUEST_FILE)
+        while (!closed.get()) {
+            try {
+                if (window != null && requestFile.isFile) window?.close()
+                Thread.sleep(pollMillis)
+            } catch (_: InterruptedException) {
+                return
+            }
+        }
     }
 
     private fun loop() {
@@ -174,7 +192,10 @@ internal class PairingControlServer(
                     PairingControl.writeResult(directory, request.id, "failed", detail = outcome.reason)
                     notice("pairing failed: ${outcome.reason}")
                 }
-                PairingWindow.Outcome.Closed -> PairingControl.writeResult(directory, request.id, "failed", detail = "daemon is shutting down")
+                PairingWindow.Outcome.Closed -> PairingControl.writeResult(
+                    directory, request.id, "failed",
+                    detail = if (closed.get()) "daemon is shutting down" else "replaced by a newer pairing request",
+                )
             }
         } finally {
             window = null
@@ -187,5 +208,6 @@ internal class PairingControlServer(
         if (!closed.compareAndSet(false, true)) return
         window?.close()
         worker.interrupt()
+        watchdog.interrupt()
     }
 }
