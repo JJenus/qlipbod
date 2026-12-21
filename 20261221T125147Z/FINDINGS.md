@@ -15,7 +15,7 @@ State directory was fresh after reinstall; phone identity `a6fffc1b…` / finger
 | --- | --- | --- |
 | T1 Pair (link over adb) | PASS | `pair:start` → `pair:ok fp=eff67c52d6d5 address=192.168.0.5:4343` → `conn:dial`; connected in ~1 s. |
 | T2 Desktop → phone | PASS | Phone `status=received clip`; desktop daemon `sent`; verified again after Wi-Fi toggle. |
-| T3 Phone → desktop | PASS (with caveat) | Real accessibility copy from Notes succeeded: probe `source=copy ui text=9`, desktop daemon `clip received seq=40` 266 ms after `sentAt`. Long SMS-like text (109 chars) also synced from Brave: probe `text=109`, `seq=41`, 165 ms. Earlier failure: at 13:29 the probe fired but read the previous 8-char clip from the last desktop sync, so the new text was treated as unchanged; see Findings. Debug COPY action also worked earlier, but is not part of the real copy path. |
+| T3 Phone → desktop | PARTIAL / unreliable | Automatic copy only fires for click events that expose a `copy` label. Verified successful copies: Notes (probe `text=9`, `seq=40`, 266 ms) and Brave (109 chars, `seq=41`, 165 ms). WhatsApp received-message copy also auto-synced per user observation, but WhatsApp own sent-message copy did not; TikTok and native selection popup menus (select/copy actions) did not. Manual sync works from the opened app. Earlier failure at 13:29: probe fired but read the previous 8-char clip from the last desktop sync, so the new text was treated as unchanged. Debug COPY action is not part of the real copy path. |
 | T4 Daemon restart | PASS | Phone reconnected via mDNS 7 s after `qlipbod start` restart (`nsd:found` → `nsd:resolved` → `conn:discovered-paired`). |
 | T5 Phone Wi-Fi off/on | FAIL (recovery timing) | Network transitions and sync work after reconnect, but reconnect stalled ~87 s; desktop still reported the old connection, and the first post-toggle desktop clip was lost. Second test succeeded both ways. |
 | T6 `restart-service` | PASS | Script force-stopped/reopened the app; pid 14404 → 18469; foreground service returned and reconnected in 4 s. After reinstall pid 27766 also reconnected in ~1 s. |
@@ -45,6 +45,22 @@ upstream commits add 18 tests that have not been run locally in this session.
 ## Findings still open
 
 ### 1. Phone copy probe can miss or read stale content
+
+User observation (2026-12-21, WAT):
+
+- WhatsApp **received-message** copy auto-synced and briefly opened the Qlipbod probe; WhatsApp
+  **own sent-message** copy did not.
+- TikTok copies did not auto-sync (copy lives behind a dropdown/advanced popup menu/modal).
+- Other apps using the native selection popup menu (select, copy, other actions) did not
+  auto-sync. The working WhatsApp case had the copy icon in the same app view.
+
+This matches the code/log evidence: only `TYPE_VIEW_CLICKED`/`TYPE_VIEW_CONTEXT_CLICKED`
+events whose text/content-description matches the hard-coded `copy` label list launch the
+focus probe. Android 10+ denies background clipboard reads and listener data, so missed
+events are silently dropped; the newly built diagnostic instrumentation confirms clicks
+arriving with `copyUi=false`. A working trigger needs to cover overlay/popup copy menus
+(and/or detect the system clipboard preview) and re-read after the probe window actually
+has focus, while still skipping sensitive clips.
 
 Real accessibility copy path (the README marked it as unproven):
 
