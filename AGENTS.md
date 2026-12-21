@@ -49,7 +49,7 @@ Two dependency coordinates must stay in sync by hand: `org.jmdns:jmdns:3.6.3` is
 
 ## Testing conventions
 
-- Workflow is TDD red → green, one commit per slice. Every commit message ends with the suite count, e.g. `sync-core + linux-app: … (TDD green, 107 core + 78 Linux)`. Keep that, and update the hard-coded counts here and in the README (status table + "Test surface"/verification section) when the suite changes.
+- Workflow is TDD red → green, one commit per slice. Every commit message ends with the suite count, e.g. `sync-core + linux-app: … (TDD green, 131 core + 126 Linux)`. Keep that, and update the hard-coded counts here and in the README (status table + "Test surface"/verification section) when the suite changes.
 - Test names are backticked sentences describing behavior. KDoc explains *why*, not what.
 - Shared fakes: `sync-core/src/commonTest/.../TestSupport.kt` (`TestIdentity`, `InMemoryTrustStorage`/`InMemoryHistoryStorage`, `RecordingListener`) and `linux-app/src/test/.../daemon/TestFakes.kt` + `StreamTestSupport.kt` (`FakeClipboard`, `FakeDiscovery`, `ThrowingClipboard`, `trustFor`, `wireIdentity`/`wireTrust`/`newWireDaemon`, `link`, `await`). `FakePlatform` is private to `QlipbodCliTest`. Reuse these instead of writing new ones.
 - `TestIdentity` has fake `certDer` bytes — it cannot complete a handshake. Use `GeneratedIdentity.generate()` (`wireIdentity` / `newWireDaemon` / `wireTrust`) for anything wire-level.
