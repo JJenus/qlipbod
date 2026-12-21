@@ -24,7 +24,9 @@ class ClipboardCopyAccessibilityService : AccessibilityService() {
     private var clipboard: ClipboardManager? = null
     private var lastProbeAt = 0L
     private val clipboardListener = ClipboardManager.OnPrimaryClipChangedListener {
-        if (!ClipboardEchoGuard.isSuppressed()) probe("clipboard change")
+        val suppressed = ClipboardEchoGuard.isSuppressed()
+        Log.d(TAG, "clipboard change suppressed=$suppressed")
+        if (!suppressed) probe("clipboard change")
     }
 
     override fun onServiceConnected() {
@@ -35,7 +37,15 @@ class ClipboardCopyAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.packageName?.toString() == packageName) return
-        if (isInteractive() && ClipboardProbeActivity.isCopyUiEvent(event)) probe("copy ui")
+        val interactive = isInteractive()
+        val copyUi = interactive && ClipboardProbeActivity.isCopyUiEvent(event)
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED ||
+            event.eventType == AccessibilityEvent.TYPE_VIEW_CONTEXT_CLICKED) {
+            val descLen = event.contentDescription?.length ?: 0
+            val textLen = event.text?.joinToString("")?.length ?: 0
+            Log.d(TAG, "click pkg=${event.packageName} type=${event.eventType} interactive=$interactive copyUi=$copyUi descLen=$descLen textLen=$textLen")
+        }
+        if (copyUi) probe("copy ui")
     }
 
     override fun onInterrupt() = Unit
@@ -52,11 +62,17 @@ class ClipboardCopyAccessibilityService : AccessibilityService() {
     }
 
     private fun probe(source: String) {
-        if (ForegroundTracker.appVisible || ClipboardProbeActivity.isRunning) return
+        if (ForegroundTracker.appVisible || ClipboardProbeActivity.isRunning) {
+            Log.d(TAG, "probe suppressed source=$source appVisible=${ForegroundTracker.appVisible} running=${ClipboardProbeActivity.isRunning}")
+            return
+        }
         if (!isInteractive()) return
         val now = System.currentTimeMillis()
         synchronized(this) {
-            if (now - lastProbeAt < PROBE_DEBOUNCE_MS) return
+            if (now - lastProbeAt < PROBE_DEBOUNCE_MS) {
+                Log.d(TAG, "probe debounced source=$source")
+                return
+            }
             lastProbeAt = now
         }
         Log.d(TAG, "copy event from $source; launching probe")

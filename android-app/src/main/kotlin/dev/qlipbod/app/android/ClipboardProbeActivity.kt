@@ -60,6 +60,7 @@ class ClipboardProbeActivity : Activity() {
                 putExtra(EXTRA_SOURCE, source)
             }
             runCatching { context.startActivity(intent) }
+                .onFailure { Log.w(TAG, "probe launch failed: ${it.javaClass.simpleName}") }
         }
 
         /** Only explicit copy affordances trigger the fallback probe; OEM content-change spam does not. */
