@@ -155,4 +155,17 @@ class CliParserTest {
         val error = assertIs<CliCommand.Error>(parseCli(arrayOf("pair", "192.168.1.20", "--bogus")))
         assertEquals("pair: unknown option '--bogus'", error.message)
     }
+
+    @Test
+    fun `settings parses a query, a change and rejects unknown settings or values`() {
+        val query = parseCli(arrayOf("settings"))
+        assertIs<CliCommand.Settings>(query)
+        kotlin.test.assertEquals(null, query.setting)
+        val change = parseCli(arrayOf("settings", "sync-sensitive", "on", "--data-dir", "/tmp/x"))
+        assertIs<CliCommand.Settings>(change)
+        kotlin.test.assertEquals("on", change.value)
+        assertIs<CliCommand.Error>(parseCli(arrayOf("settings", "nope", "on")))
+        assertIs<CliCommand.Error>(parseCli(arrayOf("settings", "sync-sensitive", "maybe")))
+        assertIs<CliCommand.Error>(parseCli(arrayOf("settings", "--wat")))
+    }
 }

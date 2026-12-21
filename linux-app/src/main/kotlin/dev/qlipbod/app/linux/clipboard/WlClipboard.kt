@@ -17,6 +17,12 @@ class WlClipboard internal constructor(
         runCommand(listOf("wl-paste", "--no-newline", "--type", "text"), null)
     }.getOrNull()
 
+    /** Password managers tag their clip with `x-kde-passwordManagerHint=secret`; see [PasswordManagerHint]. */
+    override fun isSensitive(): Boolean = PasswordManagerHint.isSecret(
+        listTargets = { runCommand(listOf("wl-paste", "--list-types"), null) },
+        readHint = { runCommand(listOf("wl-paste", "--no-newline", "--type", PasswordManagerHint.TARGET), null) },
+    )
+
     override fun write(text: String) {
         runCommand(listOf("wl-copy", "--type", "text/plain;charset=utf-8"), text)
     }

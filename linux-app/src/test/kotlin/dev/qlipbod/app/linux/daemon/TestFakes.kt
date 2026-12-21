@@ -97,6 +97,7 @@ internal fun newTestDaemon(seed: String, clipboard: ClipboardAdapter, trustStore
         history = ClipHistory(capacity = 10, storage = MemHistoryStorage()),
         clipboard = clipboard,
         recordDiagnostics = true,
+        allowSensitive = allowSensitive,
     )
 
 /**
@@ -113,7 +114,12 @@ internal fun wireTrust(vararg ids: GeneratedIdentity): TrustStore =
     }
 
 /** A daemon holding a real identity, for handshake/stream tests. */
-internal fun newWireDaemon(id: GeneratedIdentity, clipboard: ClipboardAdapter, trustStore: TrustStore): SyncDaemon =
+internal fun newWireDaemon(
+    id: GeneratedIdentity,
+    clipboard: ClipboardAdapter,
+    trustStore: TrustStore,
+    allowSensitive: () -> Boolean = { false },
+): SyncDaemon =
     SyncDaemon(
         identity = id,
         trustStore = trustStore,

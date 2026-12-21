@@ -27,8 +27,9 @@ class PairingControlTest {
     fun `a request is validated strictly`() {
         val dir = tempDir()
         val file = File(dir, PairingControl.REQUEST_FILE)
-        PairingControl.write(dir, PairingControl.Request("REQ1", secret, 120, 4344))
-        assertEquals(PairingControl.Request("REQ1", secret, 120, 4344), PairingControl.readRequest(file))
+        val written = PairingControl.Request("REQ1", secret, 120, 4344)
+        PairingControl.write(dir, written)
+        assertEquals(written, PairingControl.readRequest(file))
         listOf(
             "id=REQ1\nsecret=short\nttl=120\nport=4344\n",
             "id=REQ1\nsecret=$secret\nttl=5\nport=4344\n",
@@ -102,7 +103,7 @@ class PairingControlTest {
         val file = File(dir, PairingControl.REQUEST_FILE)
         PairingControl.write(dir, PairingControl.Request("REQ3", "482913", 120, 4344, nearby = true))
         assertEquals(true, PairingControl.readRequest(file)?.nearby)
-        SecureFiles.write(file, "id=REQ3\nsecret=482913\nttl=120\nport=4344\n")
+        SecureFiles.write(file, "id=REQ3\nsecret=482913\nttl=120\nport=4344\nissued=${System.currentTimeMillis() / 1000}\n")
         assertEquals(false, PairingControl.readRequest(file)?.nearby)
     }
 
@@ -175,5 +176,38 @@ class PairingControlTest {
             PairingTransport.initiator("127.0.0.1", secondPort, phone, secret)
             assertEquals("paired", assertNotNull(PairingControl.awaitResult(dir, "REQ7", 10_000))["status"])
         }
+    }
+
+    @Test
+    fun `a request without an issue time is rejected`() {
+        val file = File(tempDir(), PairingControl.REQUEST_FILE)
+        SecureFiles.write(file, "id=REQ8\nsecret=$secret\nttl=120\nport=4344\n")
+        assertNull(PairingControl.readRequest(file))
+    }
+
+    @Test
+    fun `a stale request left by an impatient CLI is ignored and never opens a window`() {
+        val dir = tempDir()
+        val port = freePort()
+        val stale = System.currentTimeMillis() / 1000 - 120
+        PairingControlServer(dir, wireIdentity("desktop"), TrustStore(MemTrustStorage()), {}, pollMillis = 20).use { server ->
+            PairingControl.write(dir, PairingControl.Request("REQ9", secret, 120, port, issuedAtEpochSeconds = stale))
+            server.start() // a daemon that starts after the request was written
+            await(5_000) { !File(dir, PairingControl.REQUEST_FILE).exists() }
+            Thread.sleep(300)
+            assertFailsWith<PairingFailedException> { PairingTransport.initiator("127.0.0.1", port, wireIdentity("phone"), secret) }
+            assertTrue(!File(dir, PairingControl.RESULT_FILE).exists())
+        }
+    }
+
+    @Test
+    fun `withdrawing a request removes only our own`() {
+        val dir = tempDir()
+        val file = File(dir, PairingControl.REQUEST_FILE)
+        PairingControl.write(dir, PairingControl.Request("MINE", secret, 120, 4344))
+        PairingControl.deleteRequest(dir, "SOMEONEELSE")
+        assertTrue(file.exists(), "another run's request must survive")
+        PairingControl.deleteRequest(dir, "MINE")
+        assertTrue(!file.exists())
     }
 }

@@ -27,7 +27,7 @@ internal fun linuxDiagnostics(): List<String> {
         "clipboard tools: ${tools.joinToString { "$it=${if (hasCommand(it)) "present" else "MISSING"}" }}",
         "discovery: mDNS UDP 5353; sync TCP 4343; pairing TCP 4344 during explicit consent only",
         "discovery fallback: --connect HOST[:PORT]; direct-IP cannot bypass client/AP isolation",
-        "privacy: Linux cannot reliably detect sensitive clips; use pause/resume before copying secrets",
+        "privacy: clips marked secret by a password manager (x-kde-passwordManagerHint) stay local unless `qlipbod settings sync-sensitive on`; other secrets are not detectable, so pause before copying them",
         "Wayland: GNOME/KDE background access may be restricted; no permission bypass is attempted",
         "diagnostics are local prerequisite checks, not a network connectivity test",
     )

@@ -48,6 +48,9 @@ sealed interface CliCommand {
 
     data class Control(val action: String, val dataDir: File, val fingerprint: Fingerprint? = null) : CliCommand
 
+    /** Show or change a setting. `value` is null for a read-only query; `setting` is null to list all. */
+    data class Settings(val setting: String?, val value: String?, val dataDir: File) : CliCommand
+
     /** Show usage, or the command was invoked with no arguments. */
     data object Help : CliCommand
 
@@ -70,6 +73,7 @@ fun parseCli(args: Array<String>): CliCommand = try {
         args[0] == "pair" -> parsePair(args.drop(1))
         args[0] == "browser-init" -> parseBrowserInit(args.drop(1))
         args[0] in setOf("status", "devices", "unpair", "pause", "resume", "doctor") -> parseControl(args.toList())
+        args[0] == "settings" -> parseSettings(args.toList())
         else -> throw CliError("unknown command '${args[0]}'")
     }
 } catch (e: CliError) {
@@ -168,6 +172,26 @@ private fun parseControl(args: List<String>): CliCommand {
     return CliCommand.Control(action, dataDir, fingerprint)
 }
 
+private fun parseSettings(args: List<String>): CliCommand {
+    var dataDir = defaultDataDir()
+    val positional = mutableListOf<String>()
+    val tokens = args.drop(1).iterator()
+    while (tokens.hasNext()) {
+        val token = tokens.next()
+        when {
+            token == "--data-dir" -> dataDir = File(requireValue(tokens, token))
+            token.startsWith("--") -> throw CliError("settings: unknown option '$token'")
+            else -> positional += token
+        }
+    }
+    if (positional.size > 2) throw CliError("settings: too many arguments")
+    val setting = positional.getOrNull(0)
+    if (setting != null && setting != "sync-sensitive") throw CliError("settings: unknown setting '$setting' (known: sync-sensitive)")
+    val value = positional.getOrNull(1)
+    if (value != null && value != "on" && value != "off") throw CliError("settings: sync-sensitive expects on or off, got '$value'")
+    return CliCommand.Settings(setting, value, dataDir)
+}
+
 private fun requireValue(tokens: Iterator<String>, flag: String): String {
     if (!tokens.hasNext()) throw CliError("$flag needs a value")
     return tokens.next()
@@ -209,6 +233,7 @@ usage:
   qlipbod pair --listen [--pin PIN | --no-qr] [--pairing-port N] [--sync-port N] [--address IP]... [--data-dir DIR]
   qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
   qlipbod unpair <FINGERPRINT> [--data-dir DIR]
+  qlipbod settings [sync-sensitive on|off] [--data-dir DIR]
   qlipbod browser-init --host <LAN IP or DNS name> [--host NAME] [--data-dir DIR]
   qlipbod help
 

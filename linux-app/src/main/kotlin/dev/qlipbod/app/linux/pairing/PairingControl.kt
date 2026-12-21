@@ -21,12 +21,23 @@ internal object PairingControl {
     const val RESULT_FILE = "pair-result.properties"
     const val MIN_TTL_SECONDS = 10
     const val MAX_TTL_SECONDS = 300
+
+    /** A request older than this is stale: the CLI has long given up, and its secret may be on screen. */
+    const val MAX_REQUEST_AGE_SECONDS = 20L
     private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
     private val ID = Regex("[A-Za-z0-9]{1,64}")
     private val SECRET = Regex("[A-Za-z0-9]{6,64}")
 
     /** [nearby]: a typed-PIN window: one attempt, and advertised over mDNS for the phone's nearby list. */
-    data class Request(val id: String, val secret: String, val ttlSeconds: Int, val pairingPort: Int, val nearby: Boolean = false)
+    data class Request(
+        val id: String,
+        val secret: String,
+        val ttlSeconds: Int,
+        val pairingPort: Int,
+        val nearby: Boolean = false,
+        /** When the CLI wrote it; a daemon that finds an older request (it started later) must not act on it. */
+        val issuedAtEpochSeconds: Long = System.currentTimeMillis() / 1000,
+    )
 
     private val random = SecureRandom()
 
@@ -41,7 +52,7 @@ internal object PairingControl {
     fun write(directory: File, request: Request) {
         SecureFiles.write(
             File(directory, REQUEST_FILE),
-            "id=${request.id}\nsecret=${request.secret}\nttl=${request.ttlSeconds}\nport=${request.pairingPort}\nnearby=${if (request.nearby) 1 else 0}\n",
+            "id=${request.id}\nsecret=${request.secret}\nttl=${request.ttlSeconds}\nport=${request.pairingPort}\nnearby=${if (request.nearby) 1 else 0}\nissued=${request.issuedAtEpochSeconds}\n",
         )
     }
 
@@ -52,7 +63,8 @@ internal object PairingControl {
         val secret = values["secret"]?.takeIf { SECRET.matches(it) } ?: return null
         val ttl = values["ttl"]?.toIntOrNull()?.takeIf { it in MIN_TTL_SECONDS..MAX_TTL_SECONDS } ?: return null
         val port = values["port"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
-        return Request(id, secret, ttl, port, nearby = values["nearby"] == "1")
+        val issued = values["issued"]?.toLongOrNull()?.takeIf { it > 0 } ?: return null
+        return Request(id, secret, ttl, port, nearby = values["nearby"] == "1", issuedAtEpochSeconds = issued)
     }
 
     fun writeResult(directory: File, id: String, status: String, fingerprint: String? = null, device: String? = null, detail: String? = null) {
@@ -65,6 +77,12 @@ internal object PairingControl {
             detail?.let { append("detail=").append(clean(it)).append('\n') }
         }
         SecureFiles.write(File(directory, RESULT_FILE), text)
+    }
+
+    /** Withdraw our own request (CLI gave up or was interrupted) without touching a newer one written by another run. */
+    fun deleteRequest(directory: File, id: String) {
+        val file = File(directory, REQUEST_FILE)
+        if (parse(file)?.get("id") == id) runCatching { Files.deleteIfExists(file.toPath()) }
     }
 
     fun clearResult(directory: File) {
@@ -160,6 +178,11 @@ internal class PairingControlServer(
         runCatching { Files.deleteIfExists(file.toPath()) }
         if (request == null) {
             notice("ignored a malformed pairing request")
+            return
+        }
+        val ageSeconds = System.currentTimeMillis() / 1000 - request.issuedAtEpochSeconds
+        if (ageSeconds > PairingControl.MAX_REQUEST_AGE_SECONDS || ageSeconds < -PairingControl.MAX_REQUEST_AGE_SECONDS) {
+            notice("ignored a stale pairing request (written ${ageSeconds}s ago)")
             return
         }
         val opened = try {

@@ -51,4 +51,31 @@ class SensitiveClipTest {
             daemon.close()
         }
     }
+
+    @Test
+    fun `when the user opts in a sensitive clip is synced like any other and turning it off stops it again`() {
+        val idA = wireIdentity("sens-d")
+        val idB = wireIdentity("sens-e")
+        val aClip = FakeClipboard()
+        val bClip = FakeClipboard()
+        var allowed = true
+        val daemonA = newWireDaemon(idA, aClip, wireTrust(idA, idB), allowSensitive = { allowed })
+        val daemonB = newWireDaemon(idB, bClip, wireTrust(idA, idB))
+        try {
+            link(daemonA, daemonB)
+            aClip.sensitive = true
+            aClip.value = "hunter2-opted-in"
+            assertTrue(daemonA.poll(), "an opted-in sensitive clip must be sent")
+            await { bClip.value == "hunter2-opted-in" }
+
+            allowed = false
+            aClip.value = "hunter3-opted-out"
+            assertFalse(daemonA.poll())
+            Thread.sleep(300)
+            assertEquals("hunter2-opted-in", bClip.value)
+        } finally {
+            daemonB.close()
+            daemonA.close()
+        }
+    }
 }

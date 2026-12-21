@@ -33,6 +33,7 @@ import dev.qlipbod.app.linux.pairing.PairingWindow
 import dev.qlipbod.app.linux.pairing.TerminalQr
 import dev.qlipbod.sync.identity.LocalIdentity
 import dev.qlipbod.sync.pairing.PairingInvite
+import dev.qlipbod.sync.settings.SyncSettings
 import dev.qlipbod.app.linux.web.BrowserCompanion
 import dev.qlipbod.app.linux.web.BrowserTls
 import dev.qlipbod.sync.crypto.Fingerprint
@@ -102,6 +103,7 @@ object QlipbodCli {
             is CliCommand.Pair -> runPair(command, out, readPin)
             is CliCommand.PairListen -> runListen(command, platform.newPairingAdvertiser(), out)
             is CliCommand.Control -> runControl(command, platform, out)
+            is CliCommand.Settings -> runSettings(command, out)
             is CliCommand.BrowserInit -> StateDirectoryLock.acquire(command.dataDir).use {
                 val directory = File(command.dataDir, "web")
                 BrowserTls.initialize(directory, command.hosts)
@@ -134,6 +136,7 @@ object QlipbodCli {
         var pairingControl: PairingControlServer? = null
         try {
             val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
+            val syncSettings = SyncSettings(File(command.dataDir, SyncSettings.FILE_NAME))
             val daemon = SyncDaemon(
                 identity = state.identity,
                 trustStore = state.trust,
@@ -144,7 +147,9 @@ object QlipbodCli {
                 policyToken = { runCatching { File(command.dataDir, "sync-policy").readText().take(128) }.getOrDefault("") },
                 onNotice = { out("qlipbod: $it") },
                 winnerStorage = JsonWinnerStorage(File(command.dataDir, "winner.json")),
+                allowSensitive = { syncSettings.syncSensitive },
             )
+            if (syncSettings.syncSensitive) out("qlipbod: sync-sensitive is ON: copies marked secret WILL sync (qlipbod settings sync-sensitive off to stop)")
             ownedDaemon = daemon
             pairingControl = PairingControlServer(command.dataDir, state.identity, state.trust, { out("qlipbod: $it") }, advertiser = platform.newPairingAdvertiser())
             command.webPort?.let { port ->
@@ -250,6 +255,26 @@ object QlipbodCli {
         }
     }
 
+    /**
+     * `qlipbod settings [sync-sensitive on|off]`: clips that a password manager marked secret stay on this device unless
+     * the user opts in here. The running daemon re-reads the file about once a second, so no restart is needed.
+     */
+    internal fun runSettings(command: CliCommand.Settings, out: (String) -> Unit): Int {
+        val settings = SyncSettings(File(command.dataDir, SyncSettings.FILE_NAME))
+        if (command.value != null) {
+            val enable = command.value == "on"
+            settings.setSyncSensitive(enable)
+            out(
+                if (enable) "qlipbod: sync-sensitive ON: copies marked secret (password managers, one-time codes) now sync to paired devices and may appear in clip history; a running daemon picks this up within a second"
+                else "qlipbod: sync-sensitive off: copies marked secret stay on this device",
+            )
+        } else {
+            val on = settings.syncSensitive
+            out("qlipbod: sync-sensitive ${if (on) "on" else "off"} (copies marked secret by password managers ${if (on) "DO" else "do not"} sync)")
+        }
+        return EXIT_OK
+    }
+
     /** The addresses a scan-to-pair link advertises; a test seam so tests do not depend on the host's network. */
     internal var lanAddresses: () -> List<String> = { LanAddresses.ipv4() }
 
@@ -300,11 +325,28 @@ object QlipbodCli {
         val id = PairingControl.newRequestId()
         PairingControl.clearResult(command.dataDir)
         PairingControl.write(command.dataDir, PairingControl.Request(id, secret, INVITE_TTL_SECONDS, command.pairingPort))
-        out("qlipbod: asking the running daemon to open the pairing window")
-        val opened = PairingControl.awaitResult(command.dataDir, id, WINDOW_OPEN_TIMEOUT_MS) { it == "open" || it == "failed" }
-        if (opened == null || opened["status"] != "open") return reportDaemonResult(opened, out)
-        showInvite(invite, out)
-        return reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
+        return withRequestCleanup(command.dataDir, id) {
+            out("qlipbod: asking the running daemon to open the pairing window")
+            val opened = PairingControl.awaitResult(command.dataDir, id, WINDOW_OPEN_TIMEOUT_MS) { it == "open" || it == "failed" }
+            if (opened == null || opened["status"] != "open") return@withRequestCleanup reportDaemonResult(opened, out)
+            showInvite(invite, out)
+            reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
+        }
+    }
+
+    /**
+     * Runs [block] with our request withdrawn if we give up, fail, or are interrupted (Ctrl-C), so a request carrying a
+     * secret never lingers for a daemon that starts later. Only our own request id is removed.
+     */
+    private fun <T> withRequestCleanup(directory: File, id: String, block: () -> T): T {
+        val hook = Thread { PairingControl.deleteRequest(directory, id) }
+        runCatching { Runtime.getRuntime().addShutdownHook(hook) }
+        try {
+            return block()
+        } finally {
+            runCatching { Runtime.getRuntime().removeShutdownHook(hook) }
+            PairingControl.deleteRequest(directory, id)
+        }
     }
 
     private fun reportDaemonResult(result: Map<String, String>?, out: (String) -> Unit): Int = when (result?.get("status")) {
@@ -406,10 +448,12 @@ object QlipbodCli {
         val id = PairingControl.newRequestId()
         PairingControl.clearResult(command.dataDir)
         PairingControl.write(command.dataDir, PairingControl.Request(id, pin, INVITE_TTL_SECONDS, command.pairingPort, nearby = true))
-        val opened = PairingControl.awaitResult(command.dataDir, id, WINDOW_OPEN_TIMEOUT_MS) { it == "open" || it == "failed" }
-        if (opened == null || opened["status"] != "open") return reportDaemonResult(opened, out)
-        out("qlipbod: pairing port ${command.pairingPort}; PIN $pin; one attempt, expires in $INVITE_TTL_SECONDS seconds (hosted by the running daemon)")
-        return reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
+        return withRequestCleanup(command.dataDir, id) {
+            val opened = PairingControl.awaitResult(command.dataDir, id, WINDOW_OPEN_TIMEOUT_MS) { it == "open" || it == "failed" }
+            if (opened == null || opened["status"] != "open") return@withRequestCleanup reportDaemonResult(opened, out)
+            out("qlipbod: pairing port ${command.pairingPort}; PIN $pin; one attempt, expires in $INVITE_TTL_SECONDS seconds (hosted by the running daemon)")
+            reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
+        }
     }
 
     private fun runControl(command: CliCommand.Control, platform: QlipbodPlatform, out: (String) -> Unit): Int {
@@ -434,6 +478,7 @@ object QlipbodCli {
                 out("identity: ${identity?.fingerprint?.hex ?: "not initialized or corrupt"}")
                 val peers = JsonTrustStorage(File(command.dataDir, "trust.json"), quarantineNotice).load()
                 out("paired devices: ${peers.size}")
+                out("sync-sensitive: ${if (SyncSettings(File(command.dataDir, SyncSettings.FILE_NAME)).syncSensitive) "on (secret copies sync)" else "off (secret copies stay local)"}")
                 describeLiveStatus(command.dataDir, peers, out)
                 recoveredEarlier.forEach { out("qlipbod: recovered state file kept as ${it.name}; nothing was deleted") }
             }
