@@ -22,7 +22,7 @@ State directory was fresh after reinstall; phone identity `a6fffc1b…` / finger
 | T6 `restart-service` | PASS | Script force-stopped/reopened the app; pid 14404 → 18469; foreground service returned and reconnected in 4 s. After reinstall pid 27766 also reconnected in ~1 s. |
 | T7 Expired pairing link | PASS | Phone `pair:expired`; daemon printed `nothing was trusted`; trust store unchanged (3 entries). |
 | T8 Router multicast block / client isolation | NOT RUN | Needs router-side multicast block or client isolation. |
-| T9 Screen off 10 minutes | NOT RUN | Needs 10-minute screen-off soak. |
+| T9 Screen off 10 minutes | PASS | Screen off for 10 min; daemon still connected. |
 | T10 Method C (nearby + PIN) | PASS | Nearby list showed `2439d034… (192.168.0.5)`; PIN accepted (`pair:ok fp=eff67c52d6d5 via=pin`); paired and connected. |
 | T11 Wi-Fi without internet, mobile data on | NOT RUN | Needs a no-internet Wi-Fi network with mobile data enabled. |
 | T12 Password-manager copy | PASS | Dummy sensitive-flagged password copied from Brave password manager. Credential UI `ConfirmDeviceCredentialActivity`/biometrics appeared, then the v2 probe waited for it to close plus a 3 s quiet settle and read `text=15 sensitive=true gated=true`; the clip was skipped. Desktop daemon received nothing after `seq=47` and desktop clipboard stayed byte-identical (`bytes=37`, sha256 `494ebf6b1b96d055…`). Caveat: `qlipbod-adb.sh dump` still showed `status=received clip` rather than a skip message, so skip status text on the phone UI is not proven — exclusion itself is proven at the probe/daemon/desktop level. |
