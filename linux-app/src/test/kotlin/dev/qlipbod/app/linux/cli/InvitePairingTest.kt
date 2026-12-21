@@ -50,7 +50,7 @@ class InvitePairingTest {
 
     private fun awaitInvite(output: List<String>): PairingInvite {
         await(10_000) { output.any { link.containsMatchIn(it) } }
-        return PairingInvite.parse(link.find(output.first { link.containsMatchIn(it) })!!.value)
+        return PairingInvite.parse(link.find(output.first { link.containsMatchIn(it) })!!.value, allowLoopback = true)
     }
 
     @Test

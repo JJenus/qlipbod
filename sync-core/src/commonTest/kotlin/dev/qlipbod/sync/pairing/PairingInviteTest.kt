@@ -121,4 +121,23 @@ class PairingInviteTest {
         val tricky = invite(label = "Café & Co = ü")
         assertEquals(tricky, PairingInvite.parse(tricky.toUri()))
     }
+
+    @Test
+    fun `clock skew tolerance keeps a fresh link valid on a phone whose clock is a few minutes off`() {
+        val invite = invite()
+        assertTrue(invite.isExpired(1_800_000_100L))
+        assertFalse(invite.isExpired(1_800_000_100L, PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS))
+        assertTrue(invite.isExpired(1_800_000_000L + PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS, PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS))
+    }
+
+    @Test
+    fun `a link cannot point the device at itself, a multicast range, or a metadata endpoint`() {
+        val uri = invite().toUri()
+        listOf("127.0.0.1", "0.0.0.0", "224.0.0.251", "255.255.255.255", "169.254.169.254").forEach { bad ->
+            assertFailsWith<InvalidPairingInviteException>(bad) { PairingInvite.parse(uri.replace("192.168.1.20", bad)) }
+        }
+        PairingInvite.parse(uri.replace("192.168.1.20", "10.0.2.2")) // emulator host alias is a normal private address
+        PairingInvite.parse(uri.replace("192.168.1.20", "203.0.113.9")) // public addresses on a LAN stay allowed
+        PairingInvite.parse(uri.replace("192.168.1.20", "127.0.0.1"), allowLoopback = true)
+    }
 }

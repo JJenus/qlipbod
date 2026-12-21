@@ -38,7 +38,13 @@ data class PairingInvite(
         require(label == null || label.length in 1..MAX_LABEL) { "label must be 1–$MAX_LABEL characters" }
     }
 
-    fun isExpired(nowEpochSeconds: Long): Boolean = nowEpochSeconds >= expiresAtEpochSeconds
+    /**
+     * [toleranceSeconds] absorbs clock skew between the two devices: the computer that issued the link enforces the real
+     * window, so a phone whose clock is a few minutes off must not reject a fresh link. Use [CLOCK_SKEW_TOLERANCE_SECONDS]
+     * when checking on a device other than the issuer.
+     */
+    fun isExpired(nowEpochSeconds: Long, toleranceSeconds: Long = 0): Boolean =
+        nowEpochSeconds >= expiresAtEpochSeconds + toleranceSeconds
 
     /** The link form, ready for a QR code. Contains the secret: treat it like a password. */
     fun toUri(): String = buildString {
@@ -66,12 +72,15 @@ data class PairingInvite(
         const val MIN_SECRET = 6
         const val MAX_SECRET = 64
         const val MAX_LABEL = 64
+
+        /** How far a receiving device's clock may disagree with the issuer's before a link is called expired (10 minutes). */
+        const val CLOCK_SKEW_TOLERANCE_SECONDS = 600L
         private const val UNRESERVED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
         private const val HEX = "0123456789ABCDEF"
         private val DEVICE_ID = Regex("[A-Za-z0-9_-]{1,64}")
 
         /** Parse and fully validate a scanned or opened link. Unknown extra keys are ignored for forward compatibility. */
-        fun parse(link: String): PairingInvite {
+        fun parse(link: String, allowLoopback: Boolean = false): PairingInvite {
             val text = link.trim()
             if (text.length > MAX_LINK_LENGTH) throw InvalidPairingInviteException("pairing link is too long")
             if (!text.startsWith(PREFIX)) throw InvalidPairingInviteException("not a qlipbod pairing link")
@@ -88,7 +97,7 @@ data class PairingInvite(
             fun need(key: String): String = values[key] ?: throw InvalidPairingInviteException("pairing link is missing '$key'")
             fun number(key: String): Long = need(key).toLongOrNull() ?: throw InvalidPairingInviteException("'$key' must be a number")
             if (need("v") != "1") throw InvalidPairingInviteException("unsupported pairing link version")
-            return try {
+            val invite = try {
                 PairingInvite(
                     deviceId = decode(need("id")),
                     fingerprintHex = need("fp"),
@@ -102,6 +111,19 @@ data class PairingInvite(
             } catch (error: IllegalArgumentException) {
                 throw InvalidPairingInviteException(error.message ?: "invalid pairing link")
             }
+            // A scanned or opened link is untrusted input: it must not make the device connect to itself, to a
+            // multicast/reserved range, or to a cloud metadata endpoint. Everything else (private or public LAN) is allowed.
+            if (invite.addresses.any { isUnusableTarget(it, allowLoopback) }) {
+                throw InvalidPairingInviteException("the pairing link points at an address that cannot be a computer on your network")
+            }
+            return invite
+        }
+
+        private fun isUnusableTarget(address: String, allowLoopback: Boolean): Boolean {
+            val octets = address.split('.').map { it.toInt() }
+            return octets[0] == 0 || octets[0] >= 224 ||
+                (octets[0] == 127 && !allowLoopback) ||
+                (octets[0] == 169 && octets[1] == 254 && octets[2] == 169 && octets[3] == 254)
         }
 
         private fun Char.isAsciiAlphanumeric(): Boolean = this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9'
