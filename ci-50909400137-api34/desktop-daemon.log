@@ -1,0 +1,21 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as c21d2eb6830f50f3f9340e3c926d1ba5 (375ee304095a95b96cfbd407cf3d0c0717e370f4252fcc03935e0573833626ef)
+qlipbod: found unpaired device bfaecec55692fe59d43b0df7a329456a; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with bfaecec55692fe59d43b0df7a329456a (24efcded738ea1685f599066af1e47ecc00160f6911d3267deff4ed92d91d8d2)
+qlipbod: clip received seq=2 origin=bfaecec55692… sentAt=1797890659084 deltaMs=216 receivedAt=1797890659300
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as c21d2eb6830f50f3f9340e3c926d1ba5 (375ee304095a95b96cfbd407cf3d0c0717e370f4252fcc03935e0573833626ef)
+qlipbod: found paired device bfaecec55692fe59d43b0df7a329456a (24efcded738ea1685f599066af1e47ecc00160f6911d3267deff4ed92d91d8d2); checking compatible connection
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with bfaecec55692fe59d43b0df7a329456a (24efcded738ea1685f599066af1e47ecc00160f6911d3267deff4ed92d91d8d2)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with bfaecec55692fe59d43b0df7a329456a (24efcded738ea1685f599066af1e47ecc00160f6911d3267deff4ed92d91d8d2)
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (11 known processed) with 0 events remaining.
