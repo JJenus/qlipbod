@@ -1,0 +1,6 @@
+qlipbod: sync enabled; state: /home/jjenus/.local/share/qlipbod
+identity: eff67c52d6d5ec63521998f728175dc3f1411f9c3eeabdae9823e028ac4ac0a9
+paired devices: 3
+daemon: running; heartbeat 4s ago; sync port 4343
+connections: 1 connected
+  b67a696a022a9f9ebb0a47ad936d0b64b1b11a65c0a9c0cca752adb7b40633f4  a6fffc1bc852a255de221790d6cbbcf9  connected 630s; last activity 44s ago; received 44s ago, sent 1722s ago

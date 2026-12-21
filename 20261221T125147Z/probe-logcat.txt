@@ -1,0 +1,13 @@
+--------- beginning of main
+12-21 13:47:32.431 D/QlipbodA11y(27766): click pkg=com.sec.android.app.launcher type=1 interactive=true copyUi=false descLen=8 textLen=8
+12-21 13:48:56.502 D/QlipbodA11y(27766): click pkg=com.sec.android.app.launcher type=1 interactive=true copyUi=false descLen=5 textLen=5
+12-21 13:50:23.845 D/QlipbodA11y(27766): click pkg=com.brave.browser type=1 interactive=true copyUi=false descLen=27 textLen=27
+12-21 13:50:26.793 D/QlipbodA11y(27766): click pkg=com.brave.browser type=1 interactive=true copyUi=false descLen=0 textLen=94
+12-21 13:50:58.646 D/QlipbodA11y(27766): click pkg=com.brave.browser type=1 interactive=true copyUi=false descLen=0 textLen=22
+12-21 13:51:01.087 D/QlipbodA11y(27766): click pkg=com.brave.browser type=1 interactive=true copyUi=false descLen=0 textLen=31
+12-21 13:51:02.651 D/QlipbodA11y(27766): click pkg=com.brave.browser type=1 interactive=true copyUi=false descLen=0 textLen=37
+12-21 13:51:04.834 D/QlipbodA11y(27766): click pkg=com.brave.browser type=1 interactive=true copyUi=true descLen=13 textLen=13
+12-21 13:51:04.835 D/QlipbodA11y(27766): copy event from copy ui; launching probe
+12-21 13:51:05.423 D/QlipbodProbe(27766): probe source=copy ui text=109
+12-21 13:51:49.241 D/QlipbodA11y(27766): click pkg=com.sec.android.app.launcher type=1 interactive=true copyUi=false descLen=5 textLen=0
+12-21 13:52:09.346 D/QlipbodA11y(27766): click pkg=com.brave.browser type=1 interactive=true copyUi=false descLen=11 textLen=11
