@@ -50,7 +50,22 @@ class SyncDaemon(
     winnerStorage: dev.qlipbod.sync.engine.WinnerStorage? = null,
     /** The user's opt-in to sync clips the platform marks sensitive (passwords, OTPs). Off unless the user turned it on. */
     private val allowSensitive: () -> Boolean = { false },
+    /** How often a heartbeat goes to each connection (see [dev.qlipbod.sync.protocol.Heartbeat]). */
+    private val heartbeatIntervalMs: Long = 15_000,
+    /** A connection to a peer that sends heartbeats is closed after this much silence. */
+    private val deadAfterMs: Long = 45_000,
+    /** Kill switch, and what tests use to emulate a peer without heartbeats. */
+    heartbeatsEnabled: Boolean = true,
 ) : AutoCloseable {
+    private val heartbeatsOn = heartbeatsEnabled
+    private val heartbeatTimer = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { task ->
+        Thread(task, "qlipbod-heartbeat").apply { isDaemon = true }
+    }.also { timer ->
+        if (heartbeatsEnabled) timer.scheduleWithFixedDelay(
+            { runCatching { heartbeatTick() } }, heartbeatIntervalMs, heartbeatIntervalMs, java.util.concurrent.TimeUnit.MILLISECONDS,
+        )
+    }
+
 
     /** Ephemeral post-start data for an explicitly authorized browser; never boot/history contents (§14). */
     data class SharedClip(val revision: Long, val text: String)
@@ -285,12 +300,50 @@ class SyncDaemon(
         existing?.close()
         connections[key] = connection
         connectedSince[key] = System.currentTimeMillis()
+        // One heartbeat at connect time tells a new peer we speak it; a peer without support just rejects the event.
+        if (heartbeatsOn) runCatching { connection.send(dev.qlipbod.sync.protocol.Heartbeat.event(identity.deviceId)) }
         return connection
+    }
+
+    /** Heartbeat every live connection and close the ones whose heartbeating peer has gone silent. */
+    @Synchronized
+    private fun heartbeatTick() {
+        if (closed) return
+        for (connection in connections.values.toList()) {
+            if (!connection.isOpen) continue
+            if (connection.heartbeatSeen && connection.idleMillis() > deadAfterMs) {
+                onNotice("connection to ${connection.peer.fingerprint.hex.take(12)}… went silent; closing so it can reconnect")
+                connection.close()
+                continue
+            }
+            if (connection.heartbeatSeen) runCatching { connection.send(dev.qlipbod.sync.protocol.Heartbeat.event(identity.deviceId)) }
+        }
+    }
+
+    /** Whether [fingerprint]'s peer is known to send heartbeats (both sides run a version that does). */
+    fun heartbeatSeen(fingerprint: Fingerprint): Boolean = synchronized(this) { connections[fingerprint.hex]?.heartbeatSeen == true }
+
+    /**
+     * Close every connection (network lost or changed). Sockets to the old network are dead even if they look open;
+     * closing lets discovery and remembered addresses reconnect over the new one right away.
+     */
+    @Synchronized
+    fun dropConnections() {
+        connections.values.toList().forEach { runCatching { it.close() } }
+    }
+
+    /** Forget [fingerprint]: remove trust and close any live connection to it (§4). Returns whether it was trusted. */
+    @Synchronized
+    fun unpair(fingerprint: Fingerprint): Boolean {
+        val removed = trustStore.remove(fingerprint)
+        connections[fingerprint.hex]?.let { runCatching { it.close() } }
+        return removed
     }
 
     @Synchronized
     override fun close() {
         closed = true
+        heartbeatTimer.shutdownNow()
         latestShared = null
         connections.values.forEach { runCatching { it.close() } }
         connections.clear()

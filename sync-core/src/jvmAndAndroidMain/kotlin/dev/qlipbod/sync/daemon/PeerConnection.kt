@@ -34,6 +34,12 @@ class PeerConnection private constructor(
 
     val isOpen: Boolean get() = channel.isOpen
 
+    /** True once the peer has sent a heartbeat, i.e. it speaks the liveness signal and silence means it is gone. */
+    @Volatile var heartbeatSeen: Boolean = false
+        internal set
+
+    fun idleMillis(): Long = channel.idleMillis()
+
     fun send(event: SyncEvent) = channel.send(event)
 
     override fun close() = channel.close()
@@ -113,10 +119,14 @@ class PeerConnection private constructor(
 
                 tls.soTimeout = 0
                 // Reuse the buffered stream: it may already contain the first event after Hello.
-                val channel = TcpMessageChannel.attach(tls, input) { event -> receiver(boundPeer, event) }
+                val holder = arrayOfNulls<PeerConnection>(1)
+                val channel = TcpMessageChannel.attach(tls, input) { event ->
+                    if (dev.qlipbod.sync.protocol.Heartbeat.isHeartbeat(event)) holder[0]?.heartbeatSeen = true
+                    else receiver(boundPeer, event)
+                }
                 val preferred = if (client) identity.fingerprint.hex < peer.fingerprint.hex
                     else peer.fingerprint.hex < identity.fingerprint.hex
-                return PeerConnection(channel, boundPeer, preferred)
+                return PeerConnection(channel, boundPeer, preferred).also { holder[0] = it }
             } catch (e: Exception) {
                 runCatching { socket.close() }
                 if (e is dev.qlipbod.sync.protocol.UnverifiedPeerException || e is HandshakeException) throw e

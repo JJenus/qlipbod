@@ -27,6 +27,11 @@ class TcpMessageChannel private constructor(
     private val output: OutputStream = socket.getOutputStream()
     val isOpen: Boolean get() = !closed.get()
 
+    @Volatile private var lastReadNanos = System.nanoTime()
+
+    /** Milliseconds since any bytes last arrived from the peer. */
+    fun idleMillis(): Long = (System.nanoTime() - lastReadNanos) / 1_000_000
+
     private val writer = Thread({ writeLoop() }, "qlipbod-sync-writer").apply { isDaemon = true }
 
     init {
@@ -44,6 +49,7 @@ class TcpMessageChannel private constructor(
             while (true) {
                 val n = input.read(buffer)
                 if (n == -1) break
+                lastReadNanos = System.nanoTime()
                 decoder.push(buffer.copyOf(n)).forEach(receiver)
             }
             decoder.finish().forEach(receiver)

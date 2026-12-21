@@ -98,6 +98,9 @@ internal fun newTestDaemon(seed: String, clipboard: ClipboardAdapter, trustStore
         clipboard = clipboard,
         recordDiagnostics = true,
         allowSensitive = allowSensitive,
+        heartbeatIntervalMs = heartbeatIntervalMs,
+        deadAfterMs = deadAfterMs,
+        heartbeatsEnabled = heartbeatsEnabled,
     )
 
 /**
@@ -119,6 +122,9 @@ internal fun newWireDaemon(
     clipboard: ClipboardAdapter,
     trustStore: TrustStore,
     allowSensitive: () -> Boolean = { false },
+    heartbeatIntervalMs: Long = 15_000,
+    deadAfterMs: Long = 45_000,
+    heartbeatsEnabled: Boolean = true,
 ): SyncDaemon =
     SyncDaemon(
         identity = id,

@@ -32,6 +32,9 @@ class DaemonRuntime(
     port: Int = QlipbodDefaults.SYNC_PORT,
     private val pollIntervalMs: Long = 500,
     private val initialDials: List<HostPort> = emptyList(),
+    /** Cap on consecutive failures for [initialDials] and [dial]; null (the default) retries forever. */
+    private val dialMaxFailures: Int? = null,
+    private val onDialGiveUp: (HostPort) -> Unit = {},
     private val onStatus: (DiscoveryStatus) -> Unit = {},
     private val onDialFailure: (HostPort, Throwable) -> Unit = { _, _ -> },
     private val onClose: () -> Unit = {},
@@ -76,7 +79,7 @@ class DaemonRuntime(
         // a daemon thread so a shutdown mid-listing is never held up either.
         threads += thread(name = "qlipbod-browse", isDaemon = true) { autoConnect.start() }
         initialDials.forEach { address ->
-            autoConnect.connectManual(address) { error -> onDialFailure(address, error) }
+            autoConnect.connectManual(address, { error -> onDialFailure(address, error) }, dialMaxFailures) { onDialGiveUp(address) }
         }
         onStart()
     }
@@ -88,7 +91,7 @@ class DaemonRuntime(
      */
     fun dial(address: HostPort) {
         check(started) { "runtime not started" }
-        autoConnect.connectManual(address) { error -> onDialFailure(address, error) }
+        autoConnect.connectManual(address, { error -> onDialFailure(address, error) }, dialMaxFailures) { onDialGiveUp(address) }
     }
 
     /** Block the calling thread until the runtime is closed (used by the real CLI main). */
