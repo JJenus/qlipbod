@@ -23,18 +23,27 @@ import java.util.concurrent.atomic.AtomicReference
 class AndroidClipboard(context: Context) : ClipboardAdapter {
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
-    private val observedOnce = AtomicReference<String?>(null)
+    private val observedOnce = AtomicReference<Observed?>(null)
+
+    /** Sensitivity captured while the probe owns focus, before the daemon polls off-thread. */
+    @Volatile private var readSensitive: Boolean? = null
+
+    private data class Observed(val text: String, val sensitive: Boolean)
 
     private fun manager(): ClipboardManager? =
         appContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
 
     /** Preload a value read while this process briefly owned window focus. */
-    fun observeOnce(text: String?) {
-        if (!text.isNullOrEmpty()) observedOnce.set(text)
+    fun observeOnce(text: String?, sensitive: Boolean = false) {
+        if (!text.isNullOrEmpty()) observedOnce.set(Observed(text, sensitive))
     }
 
     override fun read(): String? {
-        observedOnce.getAndSet(null)?.let { return it }
+        observedOnce.getAndSet(null)?.let { observed ->
+            readSensitive = observed.sensitive
+            return observed.text
+        }
+        readSensitive = null
         return runOnMain { readNow(appContext) }
     }
 
@@ -43,9 +52,7 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
      * (`ClipDescription.EXTRA_IS_SENSITIVE`, Android 13+). Reading the description needs no window focus,
      * so this also works for clips observed by the accessibility probe. Older Android never sets the flag.
      */
-    override fun isSensitive(): Boolean = runCatching {
-        manager()?.primaryClipDescription?.extras?.getBoolean(SENSITIVE_EXTRA, false) ?: false
-    }.getOrDefault(false)
+    override fun isSensitive(): Boolean = readSensitive ?: isSensitiveNow(appContext)
 
     override fun write(text: String) {
         ClipboardEchoGuard.suppressFor()
@@ -122,5 +129,11 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
             if (clip.itemCount <= 0) return null
             clip.getItemAt(0).coerceToText(context)?.toString()
         }.getOrNull()
+
+        /** Must be called while this process is focused (the probe) so the description is readable. */
+        fun isSensitiveNow(context: Context): Boolean = runCatching {
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return false
+            cm.primaryClipDescription?.extras?.getBoolean(SENSITIVE_EXTRA, false) ?: false
+        }.getOrDefault(false)
     }
 }

@@ -22,9 +22,21 @@ class ClipboardProbeActivity : Activity() {
         }
         window.decorView.postDelayed({
             try {
+                val credentialGated = intent.getBooleanExtra(EXTRA_CREDENTIAL_GATED, false)
                 val text = AndroidClipboard.readNow(this)
-                Log.d(TAG, "probe source=${intent.getStringExtra(EXTRA_SOURCE) ?: "?"} text=${text?.length ?: 0}")
-                QlipbodRuntime.acceptObservedClipboard(text)
+                val sensitive = AndroidClipboard.isSensitiveNow(this)
+                Log.d(
+                    TAG,
+                    "probe source=${intent.getStringExtra(EXTRA_SOURCE) ?: "?"} text=${text?.length ?: 0} " +
+                        "sensitive=$sensitive gated=$credentialGated",
+                )
+                when {
+                    credentialGated && !sensitive -> {
+                        Log.d(TAG, "probe skipped credential-gated non-sensitive clip")
+                        QlipbodRuntime.noteSkippedCredentialCopy()
+                    }
+                    else -> QlipbodRuntime.acceptObservedClipboard(text, sensitive)
+                }
             } finally {
                 running.set(false)
                 finish()
@@ -50,14 +62,16 @@ class ClipboardProbeActivity : Activity() {
     companion object {
         private const val TAG = "QlipbodProbe"
         private const val EXTRA_SOURCE = "source"
+        private const val EXTRA_CREDENTIAL_GATED = "credentialGated"
         private const val PROBE_DELAY_MS = 60L
         private val running = AtomicBoolean(false)
 
-        fun start(source: String, context: android.content.Context) {
+        fun start(source: String, credentialGated: Boolean, context: android.content.Context) {
             val intent = Intent(context, ClipboardProbeActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or
                     Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
                 putExtra(EXTRA_SOURCE, source)
+                putExtra(EXTRA_CREDENTIAL_GATED, credentialGated)
             }
             runCatching { context.startActivity(intent) }
                 .onFailure { Log.w(TAG, "probe launch failed: ${it.javaClass.simpleName}") }
