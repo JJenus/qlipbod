@@ -61,8 +61,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-        SyncService.start(this)
+        enterCorrectScreen()
     }
+
+    private lateinit var mainView: View
+    private lateinit var setupView: View
+    private val setupRows = mutableMapOf<Requirements.Id, Pair<TextView, Button>>()
+    private var showingMain = false
+    private var showingSetup = false
+    private var askedForNotifications = false
+    private var pendingLink: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -190,23 +198,120 @@ class MainActivity : ComponentActivity() {
         root.addView(gap(12))
         root.addView(label("Enable copy listening once in accessibility settings so copies made in other apps reach this service."))
 
-        val scroll = ScrollView(this).apply { addView(root) }
-        setContentView(scroll)
+        mainView = ScrollView(this).apply { addView(root) }
+        setupView = buildSetupView()
 
-        startSyncService()
-        refresh()
+        applyDebugBypass(intent)
+        enterCorrectScreen()
         handleIntent(intent)
+    }
+
+    /** Debug builds only: `--ez skip_gate true` lets the emulator test drive the app without the system settings screens. */
+    private fun applyDebugBypass(intent: Intent?) {
+        if (intent?.getBooleanExtra("skip_gate", false) == true) Requirements.debugBypass = true
+    }
+
+    /**
+     * Nothing runs until every requirement is allowed: the setup screen replaces the app, and the service starts only once
+     * the last item is granted. Re-checked on every resume, so revoking a permission brings the screen back.
+     */
+    private fun enterCorrectScreen() {
+        if (Requirements.missing(this).isNotEmpty()) {
+            updateSetupRows()
+            if (!showingSetup) {
+                setContentView(setupView)
+                showingSetup = true
+                showingMain = false
+            }
+            return
+        }
+        if (!showingMain) {
+            setContentView(mainView)
+            showingMain = true
+            showingSetup = false
+            startSyncService()
+            pendingLink?.let { pendingLink = null; handlePairLink(it, confirm = true) }
+        }
+    }
+
+    private fun buildSetupView(): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(24), dp(16), dp(16))
+        }
+        box.addView(TextView(this).apply {
+            text = "Set up Qlipbod"
+            textSize = 22f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        box.addView(TextView(this).apply {
+            text = "Qlipbod keeps your clipboards in sync, so it needs the permissions below. It will not run until every one is allowed. If you would rather not, choose Exit."
+            setPadding(0, dp(8), 0, dp(16))
+        })
+        for (item in Requirements.items(this)) {
+            box.addView(TextView(this).apply {
+                text = item.title
+                textSize = 16f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            box.addView(TextView(this).apply { text = item.why })
+            val status = TextView(this)
+            val grant = Button(this).apply { text = "Allow"; setOnClickListener { grantRequirement(item.id) } }
+            setupRows[item.id] = status to grant
+            box.addView(status)
+            box.addView(grant)
+            if (item.id == Requirements.Id.COPY_LISTENING) {
+                box.addView(Button(this).apply {
+                    text = "Open App info (restricted settings)"
+                    setOnClickListener { openAppInfo() }
+                })
+            }
+            box.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(12)) })
+        }
+        box.addView(Button(this).apply { text = "Exit"; setOnClickListener { finishAffinity() } })
+        return ScrollView(this).apply { addView(box) }
+    }
+
+    private fun updateSetupRows() {
+        for (item in Requirements.items(this)) {
+            val (status, grant) = setupRows[item.id] ?: continue
+            status.text = if (item.granted) "Allowed" else "Not allowed yet"
+            grant.visibility = if (item.granted) View.GONE else View.VISIBLE
+        }
+    }
+
+    private fun grantRequirement(id: Requirements.Id) {
+        when (id) {
+            Requirements.Id.NOTIFICATIONS -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedForNotifications) {
+                    askedForNotifications = true
+                    notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    // Already refused (Android stops asking) or turned off in settings: only the settings page can fix it.
+                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+            }
+            Requirements.Id.COPY_LISTENING -> startActivity(ClipboardCopyAccessibilityService.settingsIntent())
+            Requirements.Id.BATTERY -> openBatterySettings()
+        }
+    }
+
+    private fun openAppInfo() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        applyDebugBypass(intent)
+        enterCorrectScreen()
         handleIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
         updateBatteryStatus()
+        enterCorrectScreen()
         ForegroundTracker.resumedActivities++
         refresh()
         main.removeCallbacks(ticker)
@@ -220,11 +325,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startSyncService() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
-            if (!granted) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        if (!Requirements.allMet(this)) return
         SyncService.start(this)
         refresh()
     }
@@ -260,6 +361,10 @@ class MainActivity : ComponentActivity() {
         if (view.action != Intent.ACTION_VIEW) return
         val link = view.dataString ?: return
         view.data = null
+        if (!Requirements.allMet(this)) {
+            pendingLink = link // handled right after setup is finished
+            return
+        }
         handlePairLink(link, confirm = true)
     }
 

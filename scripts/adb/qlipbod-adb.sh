@@ -8,6 +8,8 @@
 #   qlipbod-adb.sh dump                    write the app's current state to its log and show it
 #   qlipbod-adb.sh restart-service         force-stop the app and reopen it (restarts the service; checks the pid changed)
 #   qlipbod-adb.sh logs [-f]               show (or follow) the app's Qlipbod log lines
+#   qlipbod-adb.sh bgclip                  try privileged grants for background clipboard reads (experiment, see docs/android-clipboard-capture.md)
+#   qlipbod-adb.sh bgclip-check            did Android deliver clipboard events while the app was in the background?
 #   qlipbod-adb.sh collect [--push]        redacted diagnostics into diagnostics/<timestamp>/ (+ push to branch `diagnostics`)
 #
 # Pick a device with ANDROID_SERIAL=<ip:port> (adb honours it). The pairing secret is never printed or stored.
@@ -97,6 +99,34 @@ cmd_restart() {
   echo "app restarted: pid $before -> $after"
 }
 
+cmd_bgclip() {
+  need_device
+  echo "== trying privileged grants (a refusal is information, not a failure)"
+  echo "-- pm grant READ_CLIPBOARD_IN_BACKGROUND"; sh_ pm grant "$PKG" android.permission.READ_CLIPBOARD_IN_BACKGROUND 2>&1 | head -3 || true
+  echo "-- appops READ_CLIPBOARD allow";           sh_ appops set "$PKG" READ_CLIPBOARD allow 2>&1 | head -3 || true
+  echo "-- current clipboard appops";              sh_ appops get "$PKG" 2>/dev/null | grep -i clip || echo "(none listed)"
+  sh_ am force-stop "$PKG"; sleep 1; start_app
+  cat <<'TXT'
+
+Next:
+  1. Press Home so Qlipbod is in the background (the notification stays).
+  2. In ANOTHER app select some text and tap Copy (try the keyboard's copy and a long-press menu too).
+  3. Run: scripts/adb/qlipbod-adb.sh bgclip-check
+TXT
+}
+
+cmd_bgclip_check() {
+  need_device
+  local fired; fired="$(cmd_logs | grep -c 'clip:watch-fired' || true)"
+  echo "clipboard events delivered to the app: $fired"
+  cmd_logs | grep -E "clip:watch-fired|auto-synced|copy observed|probe" | tail -15
+  if [ "$fired" -gt 0 ]; then
+    echo "Events arrived while Qlipbod was in the background: this grant allows background clipboard events on this phone."
+  else
+    echo "No events: Android still blocks background clipboard events for this app with these grants (the share target, tile and notification action remain the reliable paths)."
+  fi
+}
+
 cmd_logs() {
   need_device
   if [ "${1:-}" = "-f" ]; then "$ADB" logcat -v time -s Qlipbod:V; else "$ADB" logcat -d -v time -s Qlipbod:V; fi
@@ -163,6 +193,8 @@ case "${1:-}" in
   pair) shift; cmd_pair "${1:-}" ;;
   dump) cmd_dump ;;
   restart-service) cmd_restart ;;
+  bgclip) cmd_bgclip ;;
+  bgclip-check) cmd_bgclip_check ;;
   logs) shift; cmd_logs "${1:-}" ;;
   collect) shift; cmd_collect "${1:-}" ;;
   *) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1 ;;

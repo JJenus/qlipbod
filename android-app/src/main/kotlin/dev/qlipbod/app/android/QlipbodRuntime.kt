@@ -259,6 +259,19 @@ object QlipbodRuntime {
         }
     }
 
+    /** Send [text] to every paired computer (the share target): starts the service if needed, then re-broadcasts it. */
+    fun sendText(context: Context, text: String, onChange: () -> Unit = {}) {
+        io.execute {
+            start(context)
+            manualSync(text, onChange)
+        }
+    }
+
+    fun noteSkippedSensitive(onChange: () -> Unit = {}) {
+        update { it.copy(status = "skipped a secret copy (turn on \"Also sync passwords\" to send these)") }
+        onChange()
+    }
+
     /** A click was deferred through a system credential/biometric prompt but produced no flagged clip. */
     fun noteSkippedCredentialCopy(onChange: () -> Unit = {}) {
         update { it.copy(status = "skipped copy behind credential prompt") }

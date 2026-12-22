@@ -35,6 +35,13 @@ class SyncService : Service() {
         // connectedDevice, not dataSync: Android 15 force-stops dataSync services after about six hours, while a LAN
         // peer link is exactly what connectedDevice is for. CHANGE_WIFI_MULTICAST_STATE (manifest) is its prerequisite.
         ServiceCompat.startForeground(this, NOTIF_ID, notification("Starting sync…"), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        if (!Requirements.allMet(this)) {
+            // Half-granted, the app would look active while missing copies or being put to sleep: refuse instead.
+            AppLog.w("service:refused", "required permissions are missing; open the app to finish setup")
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         QlipbodRuntime.start(this) {
             val n = notification(statusLine())
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -66,11 +73,16 @@ class SyncService : Service() {
             this, 1, Intent(this, SyncService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        val sendNow = PendingIntent.getActivity(
+            this, 2, ClipboardProbeActivity.sendNowIntent(this, "notification"),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentTitle("Qlipbod sync")
             .setContentText(text)
             .setContentIntent(open)
+            .addAction(android.R.drawable.ic_menu_send, "Send clipboard", sendNow)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

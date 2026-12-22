@@ -18,7 +18,7 @@ class BootReceiver : BroadcastReceiver() {
         val paired = runCatching {
             TrustStore(JsonTrustStorage(File(context.filesDir, "qlipbod/trust.json"))).all().isNotEmpty()
         }.getOrDefault(false)
-        if (!paired) return
+        if (!paired || !Requirements.allMet(context)) return
         runCatching { SyncService.start(context) }
             .onFailure { AppLog.w("boot:start-failed", it.javaClass.simpleName) }
     }

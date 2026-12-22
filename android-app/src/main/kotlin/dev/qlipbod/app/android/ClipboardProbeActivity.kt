@@ -30,7 +30,11 @@ class ClipboardProbeActivity : Activity() {
                     "probe source=${intent.getStringExtra(EXTRA_SOURCE) ?: "?"} text=${text?.length ?: 0} " +
                         "sensitive=$sensitive gated=$credentialGated",
                 )
+                val force = intent.getBooleanExtra(EXTRA_FORCE, false)
                 when {
+                    // An explicit "send now" (notification action, tile) re-sends even an unchanged clip, but a secret still needs the opt-in.
+                    force && sensitive && !QlipbodRuntime.syncSensitive(this) -> QlipbodRuntime.noteSkippedSensitive()
+                    force -> QlipbodRuntime.manualSync(text)
                     credentialGated && !sensitive -> {
                         Log.d(TAG, "probe skipped credential-gated non-sensitive clip")
                         QlipbodRuntime.noteSkippedCredentialCopy()
@@ -63,6 +67,7 @@ class ClipboardProbeActivity : Activity() {
         private const val TAG = "QlipbodProbe"
         private const val EXTRA_SOURCE = "source"
         private const val EXTRA_CREDENTIAL_GATED = "credentialGated"
+        private const val EXTRA_FORCE = "force"
         private const val PROBE_DELAY_MS = 60L
         private val running = AtomicBoolean(false)
 
@@ -76,6 +81,14 @@ class ClipboardProbeActivity : Activity() {
             runCatching { context.startActivity(intent) }
                 .onFailure { Log.w(TAG, "probe launch failed: ${it.javaClass.simpleName}") }
         }
+
+        /** An intent that reads the clipboard under focus and sends it even if unchanged (notification action, tile). */
+        fun sendNowIntent(context: android.content.Context, source: String): Intent =
+            Intent(context, ClipboardProbeActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+                putExtra(EXTRA_SOURCE, source)
+                putExtra(EXTRA_FORCE, true)
+            }
 
         /** Only explicit copy affordances trigger the fallback probe; OEM content-change spam does not. */
         fun isCopyUiEvent(event: AccessibilityEvent): Boolean {

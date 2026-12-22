@@ -77,7 +77,10 @@ class AndroidClipboard(context: Context) : ClipboardAdapter {
     /** Native copy events. Reads in the callback may be denied when unfocused; the
      * accessibility service's focus probe covers that case (§8). */
     override fun watch(onChange: () -> Unit): ClipboardWatch {
-        val listener = ClipboardManager.OnPrimaryClipChangedListener { onChange() }
+        val listener = ClipboardManager.OnPrimaryClipChangedListener {
+            AppLog.i("clip:watch-fired") // fires in the background only if Android allows it; see scripts/adb bgclip
+            onChange()
+        }
         val registered = AtomicReference(false)
         main.post {
             runCatching {

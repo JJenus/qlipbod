@@ -127,8 +127,23 @@ if ! wait_for 40 reach_daemon; then
   adb shell svc wifi disable >/dev/null 2>&1; sleep 3; adb shell svc wifi enable >/dev/null 2>&1; sleep 8
 fi
 check "S2b emulator network" "the emulator can reach the desktop at $HOST:4343" 60 reach_daemon
+# G1: with the accessibility service and battery exemption missing, the app must refuse to run (permission gate).
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-check "S3 service" "app started its foreground service and listens (service:listening)" 60 applog_has "service:listening"
+sleep 6
+if adb shell dumpsys activity services "$PKG" 2>/dev/null | grep -q ServiceRecord; then
+  fail "G1 gate holds" "the service started although required permissions were missing"
+else
+  pass "G1 gate holds" "no service runs while required permissions are missing"
+fi
+# G2: grant everything the way a user would, restart, and the gate must open by itself.
+adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null 2>&1
+adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.ClipboardCopyAccessibilityService" >/dev/null 2>&1
+adb shell settings put secure accessibility_enabled 1 >/dev/null 2>&1
+adb shell am force-stop "$PKG"; sleep 2
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+check "S3 service" "once everything is allowed the service starts and listens (service:listening)" 60 applog_has "service:listening"
+# Keep the rest of the scenario independent of the accessibility service; later starts use the debug gate bypass.
+adb shell settings put secure enabled_accessibility_services "" >/dev/null 2>&1
 
 # ---------------------------------------------------------------- T1 scan-to-pair link
 listen "$OUT/pair1.txt" --address "$HOST"
@@ -159,9 +174,14 @@ check "T4 daemon restart" "phone redialed the remembered address after the daemo
 BEFORE_PID="$(app_pid)"
 RESTART_MS="$(now_ms)"
 adb shell am force-stop "$PKG"; sleep 2
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" --ez skip_gate true >/dev/null 2>&1
 check "T6a restart" "app process restarted" 30 app_restarted "$BEFORE_PID"
 check "T6b reconnect" "phone reconnected to the remembered desktop after the app restarted" 120 connected_since "$RESTART_MS"
+
+# ---------------------------------------------------------------- T22 share target (the most reliable way to send from the phone)
+TEXT_S="e2e-share-$RANDOM"
+adb shell "am start -n $PKG/.ShareReceiverActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '$TEXT_S'" >/dev/null 2>&1
+check "T22 share" "text shared to Qlipbod reaches the desktop clipboard" 40 desktop_clip_is "$TEXT_S"
 
 # ---------------------------------------------------------------- T7 expired and tampered links
 EXPIRED="$(echo "$LINK" | sed -E 's/x=[0-9]+/x=1/')"
