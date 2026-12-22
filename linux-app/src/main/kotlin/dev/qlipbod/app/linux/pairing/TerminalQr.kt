@@ -18,7 +18,7 @@ internal object TerminalQr {
     fun render(text: String): String {
         val hints: Map<EncodeHintType, Any> = mapOf(
             EncodeHintType.MARGIN to 2,
-            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
+            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L,
         )
         val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, hints)
         val lines = ArrayList<String>()

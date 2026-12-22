@@ -27,7 +27,8 @@ import dev.qlipbod.sync.crypto.Hex
 object PairingTransport {
 
     /** How long either side waits for the counterpart's next message before giving up. */
-    const val EXCHANGE_TIMEOUT_MS = 30_000
+    /** Per read: a silent connection ties up the single pairing listener, so it must not be allowed long (LAN hosts can open one). */
+    const val EXCHANGE_TIMEOUT_MS = 10_000
 
     /**
      * Initiator side: dial [host]:[port] and present the PIN. Blocks until the exchange

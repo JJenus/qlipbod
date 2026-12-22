@@ -1,6 +1,7 @@
 package dev.qlipbod.app.linux.web
 
 import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
@@ -62,7 +63,10 @@ class BrowserHttpsTest {
                 val png = Base64.getDecoder().decode(invite.getValue("qr").jsonPrimitive.content.substringAfter(','))
                 val image = ImageIO.read(ByteArrayInputStream(png))
                 val pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
-                val decoded = MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(image.width, image.height, pixels)))).text
+                val decoded = MultiFormatReader().decode(
+                    BinaryBitmap(HybridBinarizer(RGBLuminanceSource(image.width, image.height, pixels))),
+                    mapOf(DecodeHintType.TRY_HARDER to true), // an intermittent NotFoundException was seen in CI
+                ).text
                 assertEquals(url, decoded, "QR must contain the real one-time invite, not an external tracking URL")
                 val secret = URI(url).fragment.removePrefix("invite=")
                 val body = "{\"invite\":\"$secret\",\"label\":\"Phone browser\"}"

@@ -279,6 +279,7 @@ object QlipbodCli {
     internal var lanAddresses: () -> List<String> = { LanAddresses.ipv4() }
 
     private const val INVITE_TTL_SECONDS = 120
+    private const val MAX_INVITE_ADDRESSES = 3
 
     /** How long the daemon gets to bind the pairing port before the CLI gives up (it polls every 250 ms). */
     private const val WINDOW_OPEN_TIMEOUT_MS = 10_000L
@@ -372,7 +373,7 @@ object QlipbodCli {
         PairingInvite(
             deviceId = identity.deviceId.value,
             fingerprintHex = identity.fingerprint.hex,
-            addresses = addresses,
+            addresses = addresses.take(MAX_INVITE_ADDRESSES), // fewer addresses keep the QR small enough for a terminal
             syncPort = command.syncPort,
             pairingPort = pairingPort,
             secret = secret,
@@ -381,11 +382,12 @@ object QlipbodCli {
         )
 
     private fun hostLabel(): String? = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrNull()
-        ?.filter { it.isLetterOrDigit() || it in "-_. " }?.take(PairingInvite.MAX_LABEL)?.takeIf { it.isNotEmpty() }
+        ?.filter { it.isLetterOrDigit() || it in "-_. " }?.take(24)?.takeIf { it.isNotEmpty() }
 
     private fun showInvite(invite: PairingInvite, out: (String) -> Unit) {
-        out("qlipbod: scan this QR code with the Qlipbod phone app (valid $INVITE_TTL_SECONDS seconds)")
-        TerminalQr.render(invite.toUri()).lines().forEach(out)
+        val qr = TerminalQr.render(invite.toUri()).lines()
+        out("qlipbod: scan this QR code with the Qlipbod phone app (valid $INVITE_TTL_SECONDS seconds; it needs ${qr.size} terminal rows, enlarge the window if it looks cut off)")
+        qr.forEach(out)
         out("qlipbod: no camera? open this link on the phone: ${invite.toUri()}")
         out("qlipbod: pairing on ${invite.addresses.joinToString()} port ${invite.pairingPort}; waiting for the phone...")
     }
