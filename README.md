@@ -91,6 +91,12 @@ qlipbod start --connect 192.168.1.20
 history. Prefer the interactive prompt or generated listener PIN. Pairing port 4344
 is opened only by `pair --listen`; sync uses port 4343.
 
+### Passwords and other secret copies
+
+Copies that a password manager marks secret (KeePassXC, Bitwarden and others on Linux; the "sensitive" flag on Android 13+) stay on
+the device by default. To let them sync, opt in per device: `qlipbod settings sync-sensitive on` on the computer (takes effect
+within a second, `off` to stop) and the switch **Also sync passwords and other secret copies** on the phone.
+
 ### Controls
 
 ```bash

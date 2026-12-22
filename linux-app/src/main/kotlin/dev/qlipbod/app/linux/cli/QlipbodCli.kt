@@ -390,6 +390,7 @@ object QlipbodCli {
         qr.forEach(out)
         out("qlipbod: no camera? open this link on the phone: ${invite.toUri()}")
         out("qlipbod: pairing on ${invite.addresses.joinToString()} port ${invite.pairingPort}; waiting for the phone...")
+        out("qlipbod: if the phone cannot connect, check that both are on the same network and that the firewall allows TCP ${invite.pairingPort} and ${invite.syncPort} (ufw: sudo ufw allow ${invite.pairingPort}/tcp)")
     }
 
     private fun reportOutcome(outcome: PairingWindow.Outcome, out: (String) -> Unit): Int = when (outcome) {

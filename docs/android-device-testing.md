@@ -92,7 +92,16 @@ Phone log (`scripts/adb/qlipbod-adb.sh logs`), roughly in this order:
 | T9 | Screen off 10 minutes | `status` still shows the service; still connected |
 | T10 | Method C | Paired, then connects by itself |
 | T11 | Join a Wi-Fi with no internet, mobile data on | T2/T3 still work; `net:bind-wifi` present |
-| T12 | Copy a password from a password manager on the phone | It does NOT appear on the computer |
+| T12 | Copy a password from a password manager on the phone | It does NOT appear on the computer (default) |
+| T13 | Phone: Manage paired computers, tap the computer, Forget | Connection drops and syncing stops (`pair:unpaired`) |
+| T14 | Phone: turn on "Also sync passwords..." (confirm), copy a password; then turn it off | Syncs while on, stays local when off |
+| T15 | Linux: copy from KeePassXC; then `qlipbod settings sync-sensitive on`, copy again, then `off` | Stays local; syncs; stays local again (`qlipbod status` shows the state) |
+| T16 | Reboot the paired phone, do not open the app | Service starts by itself and reconnects (`service:start` after boot) |
+| T17 | Suspend the laptop 2+ minutes while connected, then resume | Reconnects within about a minute |
+| T18 | Move the laptop to another Wi-Fi, or unplug Ethernet | Phone finds it again within about a minute |
+| T19 | `pair --listen`, Ctrl-C, run it again at once | Second QR appears immediately |
+| T20 | Rotate the phone with a dialog open | Dialog stays, no crash |
+| T21 | Tap "Keep running in the background" | Android asks; the status line turns to "allowed" |
 
 ## 5. When something fails
 

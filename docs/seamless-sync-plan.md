@@ -55,7 +55,7 @@ that worked (stored per peer) when multicast is filtered.
 
 | # | Slice | Why now | Status |
 | --- | --- | --- | --- |
-| S0 | CI builds Android and surfaces compiler errors as annotations; this plan; diagnostics scripts | Without a verified build nothing else can be trusted | done except CI annotations (the token lacks `workflow` scope) |
+| S0 | CI builds Android; this plan; diagnostics scripts | Without a verified build nothing else can be trusted | done. Build and test failures are published to the `diagnostics` branch (`ci-<run>-build-<sha>/FAILURE.md`), replacing annotations |
 | S1 | `PairingInvite` (core, TDD): build/parse/validate | Everything below depends on one tested format | done, CI green |
 | S2 | Desktop: `pair --listen` QR in terminal + multi-attempt window for QR secrets | Removes typing on the desktop side | done, CI green |
 | S3 | Daemon-hosted pairing window (control files) so pairing works while `start` is running | Otherwise "seamless" needs a daemon stop | done, CI green |
@@ -95,6 +95,16 @@ Run `qlipbod start` on the desktop (same Wi-Fi as the phone), then in a second t
 | T9 | Leave idle 10 min with screen off | Service alive, still connected | `status`, notification |
 | T10 | `qlipbod pair --listen --no-qr`, phone: "Pair with a nearby computer", pick it, type the PIN | Paired, then connects on its own | `nearby:` and `pair:` lines |
 | T11 | Phone on Wi-Fi without internet (mobile data on), then T2/T3 | Sync still works | `net:bind-wifi` line |
+| T12 | Copy a password from a password manager on the phone | It does NOT appear on the computer (default) | `skipped a clip ... sensitive` |
+| T13 | Phone: Manage paired computers, Forget | Connection drops, syncing stops | `pair:unpaired` |
+| T14 | Phone: turn on "Also sync passwords...", copy a password; then turn it off | Syncs while on, stops when off | `settings:sync-sensitive` |
+| T15 | Linux: copy from KeePassXC; then `qlipbod settings sync-sensitive on`, then `off` | Stays local; syncs; stays local again | desktop notices |
+| T16 | Reboot the paired phone | Service starts by itself and reconnects | `service:start` after boot |
+| T17 | Suspend the laptop 2+ minutes while connected, resume | Reconnects within about a minute | `went silent` notice |
+| T18 | Move the laptop to another Wi-Fi, or unplug Ethernet | Phone finds it again within about a minute | `conn:discovered-paired` |
+| T19 | `pair --listen`, Ctrl-C, run it again at once | The second QR appears immediately | desktop output |
+| T20 | Rotate the phone with a dialog open | Dialog stays, no crash | none |
+| T21 | "Keep running in the background" button | Android asks; status turns to allowed | `batteryExempt=true` in `service:start` |
 
 ## Diagnostics: getting logs back
 
@@ -123,3 +133,42 @@ and password-manager sensitive-flag exclusion (T12). Still unproven or unreliabl
 capture only fires for copy-labelled click events, so popup/selection menus and some app-specific
 copy paths are missed (T3 partial); Wi-Fi toggle reconnect can stall (T5); multicast-block (T8),
 10-minute screen-off soak (T9), and no-internet Wi-Fi with mobile data (T11) remain unrun.
+
+
+## Hardening from the edge-case review (all implemented)
+
+| Item | Status |
+| --- | --- |
+| Stale pairing request replayed by a later daemon | Fixed: requests carry an issue time (20 s limit), the CLI withdraws its own on timeout or Ctrl-C |
+| Desktop password-manager copies reached the phone | Fixed: `x-kde-passwordManagerHint` detection on X11 and Wayland; optional `sync-sensitive` setting on both devices (off by default) |
+| Scanning a QR paired silently | Fixed: every pairing asks first, with a warning |
+| Half-open connections never noticed | Fixed: heartbeat with dead-peer close (no wire change); Android drops connections when Wi-Fi is lost |
+| Clock skew rejected valid links | Fixed: 10 minutes of tolerance on the phone |
+| NSD resolve could hang forever | Fixed: 10 s watchdog (discovery and nearby list) |
+| Remembered addresses retried forever | Fixed: 20-failure cap, re-armed when Wi-Fi returns |
+| No unpair on Android | Fixed: Manage paired computers, Forget |
+| No start after reboot | Fixed: boot receiver, only when already paired |
+| Desktop mDNS bound once to one interface | Fixed: one discovery per address, rebuilt on network change |
+| First-launch key generation on the UI thread | Fixed: start runs off the main thread |
+| Black-holed addresses stalled pairing | Fixed: parallel 1.5 s reachability probe |
+| Terminal QR too tall | Improved: lower error correction, at most 3 addresses, row count printed |
+| Invite could point the phone at itself or a metadata address | Fixed: rejected |
+| Any LAN host could hold the pairing listener | Reduced: 10 s read timeout (still one listener at a time) |
+| Concurrent pairings, dialog loss on rotation, vague errors | Fixed: busy guard, `configChanges`, actionable messages |
+| Battery optimization onboarding | Added: status line and a button that asks Android for the exemption |
+
+## Known limitations and accepted risks
+
+- **Half-finished pairing.** The computer trusts the phone at the end of the key exchange, before the phone checks the computer's
+  fingerprint against the link. A mismatch cannot happen with an honest computer; it would need an attacker who already holds the
+  one-time secret. Closing this fully needs a confirmation step on the wire, which would be a protocol change.
+- **Typed-PIN windows are one attempt.** Any host on the LAN can use that attempt up (the advert announces the window). Retry.
+- **Clipboard overlay.** Android 13+ may show each received clip's text in the system overlay; not verified, not suppressed.
+- **Wi-Fi without internet and mDNS.** Sockets are pinned to Wi-Fi, but whether Android browses mDNS on that network when mobile data
+  is the default is unverified (T11 decides). Remembered addresses cover the gap.
+- **Phone as hotspot.** mDNS browsing on a tethering interface may not work; remembered addresses are the fallback.
+- **Wi-Fi power saving.** No Wi-Fi lock is held; the heartbeat reconnects dead links, but T9 decides whether a lock is needed.
+- **Revocation shows as a failure.** If the other side unpairs this device, the next handshake is rejected and shows as a connection
+  failure, not as "unpaired".
+- **Linux password-manager detection** relies on the `x-kde-passwordManagerHint` convention. Managers that do not set it cannot be
+  detected; pause before copying such secrets.

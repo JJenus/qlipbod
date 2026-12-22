@@ -5,6 +5,8 @@ import android.app.AlertDialog
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import android.widget.Switch
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.content.Intent
 import android.os.Build
@@ -40,6 +42,7 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var statusView: TextView
+    private lateinit var batteryView: TextView
     private lateinit var fingerprintView: TextView
     private lateinit var peersView: TextView
     private lateinit var connectionsView: TextView
@@ -125,6 +128,11 @@ class MainActivity : ComponentActivity() {
         root.addView(button("No camera? Pair with a nearby computer (PIN)") { showNearbyComputers() })
         root.addView(gap(8))
 
+        batteryView = label("")
+        root.addView(batteryView)
+        root.addView(button("Keep running in the background") { openBatterySettings() })
+        root.addView(label("Some phones (Xiaomi, Huawei, Oppo, OnePlus, Samsung) also have an \"autostart\" or \"sleeping apps\" list: allow Qlipbod there too, or Android may silently stop syncing."))
+        root.addView(gap(8))
         root.addView(button("Manage paired computers") { showPairedComputers() })
         root.addView(gap(8))
         var syncSensitiveProgrammatic = false
@@ -198,6 +206,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateBatteryStatus()
         ForegroundTracker.resumedActivities++
         refresh()
         main.removeCallbacks(ticker)
@@ -223,6 +232,27 @@ class MainActivity : ComponentActivity() {
     private fun refresh() {
         QlipbodRuntime.refresh { renderOnMain() }
         renderOnMain()
+    }
+
+    private fun updateBatteryStatus() {
+        batteryView.text = if (QlipbodRuntime.isBatteryExempt(this)) {
+            "Background: allowed (battery optimization is off for Qlipbod)"
+        } else {
+            "Background: NOT allowed. Android may stop syncing when the screen is off."
+        }
+    }
+
+    /** Asks Android to exempt the app from battery optimization; falls back to the settings list, then app details. */
+    private fun openBatterySettings() {
+        val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+        val fallbacks = listOf(
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+        )
+        for (intent in listOf(request) + fallbacks) {
+            if (runCatching { startActivity(intent) }.isSuccess) return
+        }
+        toast("Open Settings > Apps > Qlipbod > Battery and allow background activity")
     }
 
     private fun handleIntent(intent: Intent?) {

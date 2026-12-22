@@ -86,7 +86,7 @@ object QlipbodRuntime {
             val dir = File(app.filesDir, "qlipbod").also { it.mkdirs() }
             dataDir = dir
             AppLog.init(File(dir, "logs"))
-            AppLog.i("service:start", "sdk=${android.os.Build.VERSION.SDK_INT}")
+            AppLog.i("service:start", "sdk=${android.os.Build.VERSION.SDK_INT} batteryExempt=${isBatteryExempt(app)}")
             try {
                 val dirLock = StateDirectoryLock.acquire(dir)
                 val identity = FileIdentityStorage(dir).loadOrCreate()
@@ -299,6 +299,18 @@ object QlipbodRuntime {
             io.execute { pairWithInvite(context, invite, onChange) }
             return
         }
+        if (!pairingBusy.compareAndSet(false, true)) {
+            AppLog.w("pair:busy", "another pairing is already running; ignoring this one")
+            return
+        }
+        try {
+            pairWithInviteNow(context, invite, onChange)
+        } finally {
+            pairingBusy.set(false)
+        }
+    }
+
+    private fun pairWithInviteNow(context: Context, invite: PairingInvite, onChange: () -> Unit) {
         start(context)
         val d = daemon ?: run {
             update { it.copy(status = "pair failed", error = "service is not running") }
@@ -307,13 +319,13 @@ object QlipbodRuntime {
         }
         update { it.copy(status = "pairing with ${invite.label ?: invite.deviceId}…", error = null) }
         onChange()
-        io.execute {
+        run {
             AppLog.i("pair:start", "device=${invite.deviceId.take(16)} fp=${AppLog.fp(invite.fingerprintHex)} addresses=${invite.addresses.size}")
             if (invite.isExpired(System.currentTimeMillis() / 1000, PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS)) {
                 AppLog.w("pair:expired")
                 update { it.copy(status = "pair failed", error = "the pairing code has expired") }
                 refresh(onChange)
-                return@execute
+                return@run
             }
             var peer: PairingPeer? = null
             var usedAddress: String? = null
@@ -354,15 +366,15 @@ object QlipbodRuntime {
                 if (failure?.startsWith("could not connect") == true) {
                     invite.addresses.forEach { runCatching { NetDiag.probe(context, it, invite.pairingPort) } }
                 }
-                update { it.copy(status = "pair failed", error = failure ?: "could not reach the computer") }
+                update { it.copy(status = "pair failed", error = friendlyPairFailure(failure)) }
                 refresh(onChange)
-                return@execute
+                return@run
             }
             if (paired.fingerprint.hex != invite.fingerprintHex) {
                 AppLog.e("pair:fingerprint-mismatch", "expected=${AppLog.fp(invite.fingerprintHex)} got=${AppLog.fp(paired.fingerprint.hex)}")
                 update { it.copy(status = "pair failed", error = "the computer did not match its pairing code; nothing was trusted") }
                 refresh(onChange)
-                return@execute
+                return@run
             }
             d.trustStore.add(TrustedPeer(paired.fingerprint, invite.label ?: paired.deviceId.value, System.currentTimeMillis(), paired.deviceId))
             knownAddresses?.remember(paired.fingerprint.hex, address, invite.syncPort)
@@ -406,7 +418,7 @@ object QlipbodRuntime {
                 }
             } catch (e: PairingFailedException) {
                 AppLog.w("pair:failed", e.message.orEmpty())
-                update { it.copy(status = "pair failed", error = e.message ?: "pairing failed") }
+                update { it.copy(status = "pair failed", error = friendlyPairFailure(e.message)) }
             }
             refresh(onChange)
         }
@@ -417,6 +429,22 @@ object QlipbodRuntime {
     /** About seven minutes of backoff, then stop knocking on an address from a network we are no longer on. */
     private const val REMEMBERED_DIAL_MAX_FAILURES = 20
     private const val PAIR_RETRY_PAUSE_MS = 700L
+
+    /** True when Android will not put the app to sleep in the background (the biggest cause of "sync just stops"). */
+    fun isBatteryExempt(context: Context): Boolean = runCatching {
+        val power = context.applicationContext.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        power.isIgnoringBatteryOptimizations(context.applicationContext.packageName)
+    }.getOrDefault(false)
+
+    /** Turns a transport-level failure into something a person can act on. */
+    private fun friendlyPairFailure(failure: String?): String = when {
+        failure == null -> "Pairing failed. Run qlipbod pair --listen again and retry."
+        failure.startsWith("could not connect") ->
+            "Couldn't reach the computer. Check that both are on the same Wi-Fi, and that the computer's firewall allows TCP 4344 (pairing) and 4343 (sync)."
+        else -> "Pairing failed ($failure). The code may have been used or expired; run qlipbod pair --listen again."
+    }
+
+    private val pairingBusy = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private fun reachableAddresses(addresses: List<String>, port: Int): List<String> {
         val pool = java.util.concurrent.Executors.newFixedThreadPool(addresses.size.coerceAtLeast(1))
@@ -502,7 +530,7 @@ object QlipbodRuntime {
                 d.trustStore.add(TrustedPeer(peer.fingerprint, peer.deviceId.value, System.currentTimeMillis(), peer.deviceId))
                 update { it.copy(status = "paired ${peer.deviceId.value}", error = null) }
             }.onFailure { e ->
-                val msg = if (e is PairingFailedException) e.message else (e.message ?: e.toString())
+                val msg = if (e is PairingFailedException) friendlyPairFailure(e.message) else (e.message ?: e.toString())
                 update { it.copy(status = "pair failed", error = msg) }
             }
             refresh(onChange)
