@@ -1,0 +1,23 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 8b0035d0cb2ed12b977df0e915d3cec3 (786a354a8b130aec260945075823fd59e8e31b89030ba9061f37f94f4587edf9)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 5ff04de66ca18f13a69520190d6c551c (8de5181ff76012098d7c08f4f5a4c0277c36efebf35f7ea44d53c4abf2c1cbc0)
+qlipbod: found paired device 5ff04de66ca18f13a69520190d6c551c (8de5181ff76012098d7c08f4f5a4c0277c36efebf35f7ea44d53c4abf2c1cbc0); checking compatible connection
+qlipbod: clip received seq=2 origin=5ff04de66ca1… sentAt=1797968577487 deltaMs=297 receivedAt=1797968577784
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 8b0035d0cb2ed12b977df0e915d3cec3 (786a354a8b130aec260945075823fd59e8e31b89030ba9061f37f94f4587edf9)
+qlipbod: found paired device 5ff04de66ca18f13a69520190d6c551c (8de5181ff76012098d7c08f4f5a4c0277c36efebf35f7ea44d53c4abf2c1cbc0); checking compatible connection
+qlipbod: found paired device 5ff04de66ca18f13a69520190d6c551c (8de5181ff76012098d7c08f4f5a4c0277c36efebf35f7ea44d53c4abf2c1cbc0); checking compatible connection
+qlipbod: clip received seq=3 origin=5ff04de66ca1… sentAt=1797968602208 deltaMs=284 receivedAt=1797968602492
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 5ff04de66ca18f13a69520190d6c551c (8de5181ff76012098d7c08f4f5a4c0277c36efebf35f7ea44d53c4abf2c1cbc0)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 5ff04de66ca18f13a69520190d6c551c (8de5181ff76012098d7c08f4f5a4c0277c36efebf35f7ea44d53c4abf2c1cbc0)
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (12 known processed) with 0 events remaining.

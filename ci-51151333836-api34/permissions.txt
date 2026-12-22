@@ -1,0 +1,15 @@
+== accessibility
+null
+0
+== battery whitelist
+user,dev.qlipbod.app.android,10192
+== notifications
+    NotificationRecord(0x0fd12cd7: pkg=dev.qlipbod.app.android user=UserHandle{0} id=4343 tag=null importance=2 key=0|dev.qlipbod.app.android|4343|null|10192: Notification(channel=qlipbod-sync shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 actions=2 vis=PRIVATE))
+      opPkg=dev.qlipbod.app.android
+      icon=Icon(typ=RESOURCE pkg=dev.qlipbod.app.android id=0x0108007c)
+      key=0|dev.qlipbod.app.android|4343|null|10192
+      groupKey=0|dev.qlipbod.app.android|4343|null|10192
+== accessibility service state
+     Bound services:{}
+     Enabled services:{}
+[com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.youtube.music][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.contacts][dev.qlipbod.app.android][com.android.systemui][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][dev.qlipbod.app.android]}]
