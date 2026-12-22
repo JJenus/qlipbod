@@ -215,7 +215,14 @@ class MainActivity : ComponentActivity() {
      * Nothing runs until every requirement is allowed: the setup screen replaces the app, and the service starts only once
      * the last item is granted. Re-checked on every resume, so revoking a permission brings the screen back.
      */
+    private var lastGateLog = ""
+
     private fun enterCorrectScreen() {
+        val state = Requirements.items(this).joinToString(",") { "${it.id}=${if (it.granted) "ok" else "MISSING"}" }
+        if (state != lastGateLog) {
+            lastGateLog = state
+            AppLog.i("gate:state", state)
+        }
         if (Requirements.missing(this).isNotEmpty()) {
             updateSetupRows()
             if (!showingSetup) {

@@ -38,6 +38,9 @@ jobs:
             echo
             echo "## Failing tests"
             python3 scripts/ci/failing-tests.py
+            echo
+            echo "## Android lint"
+            python3 scripts/ci/lint-errors.py
           } > build-out/FAILURE.md
           tail -300 gradle.log > build-out/gradle.log.tail
           python3 scripts/adb/redact.py build-out
