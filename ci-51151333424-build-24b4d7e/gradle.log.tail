@@ -1,0 +1,300 @@
+> Task :android-app:parseReleaseLocalResources FROM-CACHE
+> Task :android-app:createReleaseCompatibleScreenManifests
+> Task :android-app:extractDeepLinksRelease FROM-CACHE
+> Task :android-app:processReleaseMainManifest
+> Task :android-app:processReleaseManifest
+> Task :android-app:processReleaseManifestForPackage
+> Task :android-app:javaPreCompileRelease FROM-CACHE
+> Task :android-app:extractProguardFiles
+> Task :sync-core:generateReleaseLintVitalModel
+> Task :android-app:mergeReleaseJniLibFolders
+> Task :android-app:mergeReleaseNativeLibs NO-SOURCE
+> Task :android-app:stripReleaseDebugSymbols NO-SOURCE
+> Task :android-app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :android-app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :sync-core:bundleLibRuntimeToDirRelease
+> Task :android-app:processReleaseResources
+> Task :android-app:checkReleaseDuplicateClasses
+> Task :android-app:desugarReleaseFileDependencies FROM-CACHE
+> Task :android-app:mergeReleaseStartupProfile
+
+> Task :android-app:compileDebugKotlin
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/ClipboardCopyAccessibilityService.kt:52:83 Unnecessary safe call on a non-null receiver of type '(Mutable)List<CharSequence!>'.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/ClipboardCopyAccessibilityService.kt:68:37 Unnecessary safe call on a non-null receiver of type '(Mutable)List<CharSequence!>'.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NetDiag.kt:22:38 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdDiscovery.kt:190:17 'fun resolveService(p0: NsdServiceInfo!, p1: NsdManager.ResolveListener!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdDiscovery.kt:206:25 'var host: InetAddress!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdPairBrowser.kt:105:17 'fun resolveService(p0: NsdServiceInfo!, p1: NsdManager.ResolveListener!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdPairBrowser.kt:121:25 'var host: InetAddress!' is deprecated. Deprecated in Java.
+
+> Task :sync-core:lintVitalAnalyzeRelease
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/work/qlipbod/qlipbod/sync-core/build/tmp/kotlin-classes/release/META-INF/dev.qlipbod_sync-core_release.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:extractDebugAnnotations
+> Task :sync-core:mergeDebugGeneratedProguardFiles
+> Task :sync-core:mergeDebugConsumerProguardFiles
+> Task :sync-core:mergeDebugJavaResource
+> Task :sync-core:syncDebugLibJars
+> Task :sync-core:bundleDebugLocalLintAar
+> Task :sync-core:createFullJarDebug
+> Task :sync-core:generateDebugLintModel
+
+> Task :android-app:compileReleaseKotlin
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/ClipboardCopyAccessibilityService.kt:52:83 Unnecessary safe call on a non-null receiver of type '(Mutable)List<CharSequence!>'.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/ClipboardCopyAccessibilityService.kt:68:37 Unnecessary safe call on a non-null receiver of type '(Mutable)List<CharSequence!>'.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NetDiag.kt:22:38 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdDiscovery.kt:190:17 'fun resolveService(p0: NsdServiceInfo!, p1: NsdManager.ResolveListener!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdDiscovery.kt:206:25 'var host: InetAddress!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdPairBrowser.kt:105:17 'fun resolveService(p0: NsdServiceInfo!, p1: NsdManager.ResolveListener!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/NsdPairBrowser.kt:121:25 'var host: InetAddress!' is deprecated. Deprecated in Java.
+
+> Task :sync-core:generateDebugAndroidTestLintModel
+> Task :sync-core:generateDebugUnitTestLintModel
+
+> Task :sync-core:lintAnalyzeDebug
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/work/qlipbod/qlipbod/sync-core/build/tmp/kotlin-classes/debug/META-INF/dev.qlipbod_sync-core_debug.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:lintAnalyzeDebugAndroidTest
+e: file:///home/runner/.gradle/caches/9.7.1/transforms/fea3fb175efdc0c2a7f1d3d5879ec643/transformed/out/jars/classes.jar!/META-INF/dev.qlipbod_sync-core_debug.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:compileJvmMainJava NO-SOURCE
+> Task :sync-core:jvmProcessResources NO-SOURCE
+> Task :sync-core:processJvmMainResources SKIPPED
+> Task :sync-core:jvmMainClasses
+> Task :sync-core:jvmJar
+
+> Task :sync-core:lintAnalyzeDebugUnitTest
+e: file:///home/runner/.gradle/caches/9.7.1/transforms/fea3fb175efdc0c2a7f1d3d5879ec643/transformed/out/jars/classes.jar!/META-INF/dev.qlipbod_sync-core_debug.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-test-junit/2.4.20/7eb3289e802e4c6cdba3ad5488d125b8d74ed396/kotlin-test-junit-2.4.20.jar!/META-INF/org.jetbrains.kotlin_kotlin-test_JUnit.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-test/2.4.20/ccb0e2baa3fa3a572a753019ce0be5889c587803/kotlin-test-2.4.20.jar!/META-INF/org.jetbrains.kotlin_kotlin-test.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:transformCommonMainDependenciesMetadata
+> Task :sync-core:compileCommonMainKotlinMetadata SKIPPED
+> Task :sync-core:metadataCommonMainProcessResources NO-SOURCE
+> Task :sync-core:metadataCommonMainClasses UP-TO-DATE
+> Task :android-app:compileDebugJavaWithJavac NO-SOURCE
+> Task :sync-core:transformJvmAndAndroidMainDependenciesMetadata
+> Task :sync-core:compileJvmAndAndroidMainKotlinMetadata SKIPPED
+> Task :sync-core:generateProjectStructureMetadata
+> Task :sync-core:metadataJvmAndAndroidMainProcessResources NO-SOURCE
+> Task :sync-core:metadataJvmAndAndroidMainClasses UP-TO-DATE
+> Task :sync-core:allMetadataJar
+> Task :sync-core:bundleDebugAar
+> Task :sync-core:assembleDebug
+> Task :sync-core:bundleReleaseAar
+> Task :sync-core:mapReleaseSourceSetPaths
+> Task :sync-core:mergeReleaseResources FROM-CACHE
+> Task :sync-core:verifyReleaseResources FROM-CACHE
+> Task :sync-core:assembleRelease
+> Task :sync-core:assemble
+> Task :android-app:dexBuilderDebug
+> Task :android-app:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :android-app:processDebugJavaRes
+> Task :android-app:mergeDebugJavaResource
+> Task :android-app:mergeProjectDexDebug
+
+> Task :sync-core:compileTestKotlinJvm
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:31:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:37:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :android-app:packageDebug
+> Task :android-app:createDebugApkListingFileRedirect
+> Task :android-app:assembleDebug
+> Task :android-app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :sync-core:compileJvmTestJava NO-SOURCE
+> Task :sync-core:jvmTestProcessResources NO-SOURCE
+> Task :sync-core:processJvmTestResources SKIPPED
+> Task :sync-core:jvmTestClasses
+
+> Task :linux-app:compileKotlin
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/main/kotlin/dev/qlipbod/app/linux/cli/QlipbodCli.kt:173:114 Unnecessary safe call on a non-null receiver of type 'PairingControlServer'.
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/main/kotlin/dev/qlipbod/app/linux/cli/QlipbodCli.kt:182:35 Unnecessary safe call on a non-null receiver of type 'PairingControlServer'.
+
+> Task :linux-app:compileJava NO-SOURCE
+> Task :linux-app:classes
+> Task :linux-app:jar
+> Task :android-app:generateReleaseLintVitalReportModel
+> Task :linux-app:startScripts
+> Task :android-app:mergeExtDexRelease
+> Task :linux-app:distTar
+> Task :linux-app:distZip
+> Task :linux-app:assemble
+> Task :android-app:dexBuilderRelease
+
+> Task :linux-app:compileTestKotlin
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/test/kotlin/dev/qlipbod/app/linux/daemon/TestFakes.kt:74:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/test/kotlin/dev/qlipbod/app/linux/daemon/TestFakes.kt:80:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :android-app:mergeReleaseArtProfile
+> Task :android-app:mergeReleaseGlobalSynthetics FROM-CACHE
+> Task :android-app:mergeReleaseShaders
+> Task :android-app:compileReleaseShaders NO-SOURCE
+> Task :android-app:generateReleaseAssets UP-TO-DATE
+> Task :android-app:mergeReleaseAssets
+> Task :android-app:compressReleaseAssets FROM-CACHE
+> Task :android-app:extractReleaseVersionControlInfo
+> Task :android-app:processReleaseJavaRes
+> Task :android-app:mergeDexRelease
+> Task :android-app:mergeReleaseJavaResource
+> Task :android-app:compileReleaseArtProfile
+> Task :linux-app:compileTestJava NO-SOURCE
+> Task :linux-app:testClasses UP-TO-DATE
+> Task :android-app:optimizeReleaseResources
+> Task :android-app:collectReleaseDependencies
+> Task :android-app:sdkReleaseDependencyData
+> Task :android-app:writeReleaseAppMetadata
+> Task :android-app:writeReleaseSigningConfigVersions
+> Task :android-app:packageRelease
+> Task :android-app:createReleaseApkListingFileRedirect
+> Task :android-app:bundleDebugClassesToCompileJar
+> Task :android-app:preDebugAndroidTestBuild SKIPPED
+> Task :android-app:generateDebugAndroidTestResValues FROM-CACHE
+> Task :android-app:generateDebugAndroidTestLintModel
+> Task :android-app:generateDebugLintReportModel
+> Task :android-app:preDebugUnitTestBuild UP-TO-DATE
+> Task :android-app:generateDebugUnitTestLintModel
+> Task :sync-core:jvmTest
+> Task :android-app:lintAnalyzeDebugAndroidTest
+> Task :android-app:lintAnalyzeDebugUnitTest
+> Task :android-app:bundleDebugClassesToRuntimeJar
+> Task :android-app:compileDebugUnitTestKotlin
+> Task :android-app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :android-app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :android-app:processDebugUnitTestJavaRes
+> Task :android-app:testDebugUnitTest
+> Task :android-app:bundleReleaseClassesToRuntimeJar
+> Task :android-app:bundleReleaseClassesToCompileJar
+> Task :android-app:lintVitalAnalyzeRelease
+> Task :android-app:lintVitalReportRelease SKIPPED
+> Task :android-app:lintVitalRelease SKIPPED
+> Task :android-app:assembleRelease
+> Task :android-app:assemble
+> Task :android-app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :android-app:javaPreCompileReleaseUnitTest FROM-CACHE
+> Task :sync-core:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :android-app:compileReleaseUnitTestKotlin
+> Task :android-app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :android-app:processReleaseUnitTestJavaRes
+> Task :android-app:testReleaseUnitTest
+> Task :android-app:test
+> Task :sync-core:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :sync-core:preReleaseUnitTestBuild UP-TO-DATE
+> Task :sync-core:generateReleaseUnitTestStubRFile FROM-CACHE
+
+> Task :sync-core:compileDebugUnitTestKotlinAndroid
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:31:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:37:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :sync-core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :sync-core:processDebugUnitTestJavaRes
+
+> Task :sync-core:compileReleaseUnitTestKotlinAndroid
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:31:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:37:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :sync-core:testDebugUnitTest
+> Task :sync-core:javaPreCompileReleaseUnitTest FROM-CACHE
+> Task :sync-core:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :sync-core:processReleaseUnitTestJavaRes
+> Task :sync-core:testReleaseUnitTest
+> Task :sync-core:allTests
+> Task :sync-core:generateDebugLintReportModel
+> Task :sync-core:test
+> Task :android-app:lintAnalyzeDebug
+
+> Task :sync-core:lintReportDebug
+Wrote HTML report to file:///home/runner/work/qlipbod/qlipbod/sync-core/build/reports/lint-results-debug.html
+
+> Task :sync-core:lintDebug
+> Task :sync-core:lint
+
+> Task :android-app:lintReportDebug
+Wrote HTML report to file:///home/runner/work/qlipbod/qlipbod/android-app/build/reports/lint-results-debug.html
+
+> Task :android-app:lintDebug FAILED
+Lint found 1 errors, 35 warnings. First failure:
+
+/home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/SendClipboardTileService.kt:33: Error: TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead. [StartActivityAndCollapseDeprecated]
+            startActivityAndCollapse(target)
+                                     ~~~~~~
+
+   Explanation for issues of type "StartActivityAndCollapseDeprecated":
+   TileService#startActivityAndCollapse(Intent) has been deprecated, and will
+   throw an UnsupportedOperationException if used in apps targeting Android
+   versions UpsideDownCake and higher. Convert the Intent to a PendingIntent.
+
+
+The full lint text report is located at:
+  /home/runner/work/qlipbod/qlipbod/android-app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+> Task :linux-app:test
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797968340722.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/qlipbod/qlipbod/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':android-app:lintDebug' (registered by plugin 'com.android.internal.application').
+> Lint found errors in the project; aborting build.
+  
+  Fix the issues identified by lint, or create a baseline to see only new errors.
+  To create a baseline, run `gradlew updateLintBaseline` after adding the following to the module's build.gradle file:
+  ```
+  android {
+      lint {
+          baseline = file("lint-baseline.xml")
+      }
+  }
+  ```
+  For more details, see https://developer.android.com/studio/write/lint#snapshot
+  
+  Lint found 1 errors, 35 warnings. First failure:
+  
+  /home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/SendClipboardTileService.kt:33: Error: TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead. [StartActivityAndCollapseDeprecated]
+              startActivityAndCollapse(target)
+                                       ~~~~~~
+  
+     Explanation for issues of type "StartActivityAndCollapseDeprecated":
+     TileService#startActivityAndCollapse(Intent) has been deprecated, and will
+     throw an UnsupportedOperationException if used in apps targeting Android
+     versions UpsideDownCake and higher. Convert the Intent to a PendingIntent.
+  
+  
+  The full lint text report is located at:
+    /home/runner/work/qlipbod/qlipbod/android-app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 55s
+204 actionable tasks: 161 executed, 43 from cache
