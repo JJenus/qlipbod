@@ -1,0 +1,5 @@
+api: 33
+android: 13 sdk 33
+model: sdk_gphone64_x86_64
+commit: 017afe0d7935df03a89f0817ca09082208ba038b
+run: 50965926163

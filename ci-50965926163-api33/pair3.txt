@@ -1,0 +1,2 @@
+qlipbod: pairing port 4344; PIN 736124; one attempt, expires in 120 seconds (hosted by the running daemon)
+qlipbod: paired with 77e56c328345ac45edc235e82e30daec (38486fee87030f21224fc0e96f8c2ffe49ab94065b4b66a1fae011e34eddaf66); the phone connects on its own
