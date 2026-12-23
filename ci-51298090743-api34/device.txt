@@ -1,0 +1,5 @@
+api: 34
+android: 14 sdk 34
+model: sdk_gphone64_x86_64
+commit: 0ac5b4eabfa635a0b004ee0527d6ff32235cbf7f
+run: 51298090743
