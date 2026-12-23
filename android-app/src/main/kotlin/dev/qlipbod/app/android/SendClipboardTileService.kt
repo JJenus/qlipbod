@@ -1,5 +1,6 @@
 package dev.qlipbod.app.android
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -20,6 +21,8 @@ class SendClipboardTileService : TileService() {
         }
     }
 
+    // The Intent overload is the only one before Android 14; the PendingIntent overload is used from 14 on.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         val target = if (Requirements.allMet(this)) {
             ClipboardProbeActivity.sendNowIntent(this, "tile")
