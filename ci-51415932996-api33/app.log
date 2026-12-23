@@ -1,0 +1,38 @@
+2026-12-23T19:17:07.090Z I service:start sdk=33 batteryExempt=true
+2026-12-23T19:17:08.306Z I service:remembered addresses=0 paired=0
+2026-12-23T19:17:08.370Z I net:bind-wifi bound=true
+2026-12-23T19:17:08.449Z I service:listening port=38505 fp=549562544d04
+2026-12-23T19:17:08.466Z I nsd:browse-started _clipsync._tcp
+2026-12-23T19:17:08.468Z I net:available initial
+2026-12-23T19:17:09.194Z I nsd:registered name=Clipsync-3550a0cb1ffced46535f121112a05d90 port=38505
+2026-12-23T19:17:17.755Z I debug:pair fp=532a2cddc27c addresses=1
+2026-12-23T19:17:17.761Z I pair:start device=8cc075062aa67d17 fp=532a2cddc27c addresses=1
+2026-12-23T19:17:22.774Z W pair:attempt-failed address=10.0.2.2 round=1 reason=could not connect for pairing
+2026-12-23T19:17:25.201Z I pair:ok fp=532a2cddc27c address=10.0.2.2:4343
+2026-12-23T19:17:25.203Z I conn:dial address=10.0.2.2:4343
+2026-12-23T19:17:28.595Z I clip:watch-fired
+2026-12-23T19:17:29.037Z I clip:watch-fired
+2026-12-23T19:17:42.101Z I debug:dump running=true port=38505 paired=1 connections=1 copyListening=false paused=false status=received clip error=-
+2026-12-23T19:17:42.102Z I debug:connection 532a2cddc27c connected 16s ago last=13s ago
+2026-12-23T19:17:42.103Z I debug:paired ip-10-0-130-109 (532a2cddc27c…)
+2026-12-23T19:17:48.431Z I debug:copy chars=26
+2026-12-23T19:17:54.790Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-23T19:18:05.225Z I service:start sdk=33 batteryExempt=true
+2026-12-23T19:18:05.612Z I service:remembered addresses=1 paired=1
+2026-12-23T19:18:05.625Z I service:listening port=40321 fp=549562544d04
+2026-12-23T19:18:05.648Z I nsd:browse-started _clipsync._tcp
+2026-12-23T19:18:05.654Z I net:bind-wifi bound=true
+2026-12-23T19:18:05.657Z I net:available initial
+2026-12-23T19:18:06.421Z I nsd:registered name=Clipsync-3550a0cb1ffced46535f121112a05d90 port=40321
+2026-12-23T19:18:11.950Z I clip:watch-fired
+2026-12-23T19:18:20.043Z I debug:pair fp=532a2cddc27c addresses=1
+2026-12-23T19:18:20.045Z I pair:start device=8cc075062aa67d17 fp=532a2cddc27c addresses=1
+2026-12-23T19:18:20.046Z W pair:expired
+2026-12-23T19:18:22.209Z I debug:pair fp=532a2cddc27c addresses=1
+2026-12-23T19:18:22.210Z I pair:start device=8cc075062aa67d17 fp=532a2cddc27c addresses=1
+2026-12-23T19:18:22.326Z I debug:pair fp=532a2cddc27c addresses=1
+2026-12-23T19:18:22.330Z W pair:busy another pairing is already running; ignoring this one
+2026-12-23T19:18:22.427Z W pair:attempt-failed address=10.0.2.2 round=1 reason=pairing authentication failed
+2026-12-23T19:18:22.428Z W pair:failed pairing authentication failed
+2026-12-23T19:19:24.518Z I debug:pair-pin host=10.0.2.2 port=4344
+2026-12-23T19:19:27.057Z I pair:unpaired fp=532a2cddc27c removed=true

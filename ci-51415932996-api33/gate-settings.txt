@@ -1,0 +1,14 @@
+== right after enabling (19:17:03)
+dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService
+1
+ACCESS_RESTRICTED_SETTINGS: allow
+     Bound services:{}
+     Enabled services:{{dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService}}
+     Binding services:{{dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService}}
+== 8 s after restart (19:17:14)
+null
+0
+ACCESS_RESTRICTED_SETTINGS: allow
+     Bound services:{}
+     Enabled services:{}
+[com.google.android.contacts][com.google.android.apps.photos][dev.qlipbod.app.android][com.google.android.youtube][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.deskclock]}]
