@@ -1,0 +1,16 @@
+== right after enabling (20:15:37)
+dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService
+1
+ACCESS_RESTRICTED_SETTINGS: allow
+     Bound services:{}
+     Enabled services:{{dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService}}
+[com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][dev.qlipbod.app.android][com.google.android.deskclock][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.as][com.google.android.apps.youtube.music]}]
+== after returning to the app (20:15:40)
+dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService
+1
+ACCESS_RESTRICTED_SETTINGS: allow
+     Bound services:{Service[label=Qlipbod copy sync, feedbackType[FEEDBACK_GENERIC], capabilities=1, eventTypes=[TYPE_VIEW_CLICKED, TYPE_VIEW_LONG_CLICKED, TYPE_WINDOW_STATE_CHANGED, TYPE_NOTIFICATION_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_TEXT_SELECTION_CHANGED, TYPE_VIEW_CONTEXT_CLICKED], notificationTimeout=150, requestA11yBtn=false]}
+     Enabled services:{{dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService}}
+[com.google.android.apps.wellbeing][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][dev.qlipbod.app.android][com.google.android.deskclock][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.as][com.google.android.apps.photos][com.google.android.apps.youtube.music]}]
+A11yWindow[AccessibilityWindowInfo[title=Qlipbod, displayId=0, id=10, taskId=9, type=TYPE_APPLICATION, layer=0, region=SkRegion((0,0,1080,2400)), bounds=Rect(0, 0 - 1080, 2400), focused=true, active=true, pictureInPicture=false, hasParent=false, isAnchored=false, hasChildren=false]]
+WindowInfo[WindowInfo[title=Qlipbod, displayId=0, taskId=9, type=1, layer=1, token=android.os.BinderProxy@71e9292, region=SkRegion((0,0,1080,2400)), bounds=Rect(0, 0 - 1080, 2400), parent=null, focused=true, children=null, accessibility anchor=9223372034707292159, pictureInPicture=false, watchOutsideTouch=false, mTransformMatrix=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, mMagnificationSpec=<scale:1.0,offsetX:0.0,offsetY:0.0>]]
