@@ -1,0 +1,24 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{4b6e67b u0 dev.qlipbod.app.android/.SyncService}
+    intent={cmp=dev.qlipbod.app.android/.SyncService}
+    packageName=dev.qlipbod.app.android
+    processName=dev.qlipbod.app.android
+    baseDir=/data/app/~~gt_vHtXx3r_SY6IVzDP0cg==/dev.qlipbod.app.android-FMAszxjjtDzjX1V2OX8QUg==/base.apk
+    dataDir=/data/user/0/dev.qlipbod.app.android
+    app=ProcessRecord{a50b4a2 5360:dev.qlipbod.app.android/u0a174}
+    allowWhileInUsePermissionInFgs=true
+    recentCallingPackage=dev.qlipbod.app.android
+    recentCallingUid=10174
+    allowStartForeground=PROC_STATE_TOP
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: dev.qlipbod.app.android; callingUid: 10174; uidState: TOP ; intent: Intent { cmp=dev.qlipbod.app.android/.SyncService }; code:PROC_STATE_TOP; tempAllowListReason:<,reasonCode:SYSTEM_ALLOW_LISTED,duration:9223372036854775807,callingUid:-1>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null]
+    isForeground=true foregroundId=4343 foregroundNoti=Notification(channel=qlipbod-sync shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 actions=2 vis=PRIVATE)
+    createTime=-52s705ms startingBgTimeout=--
+    lastActivity=-52s705ms restartTime=-52s705ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+
+  Connection bindings to services:
+  * ConnectionRecord{ff0f52 u0 CR FGSA CAPS DEAD dev.qlipbod.app.android/.ClipboardCopyAccessibilityService:@26af7dd}
+    binding=AppBindRecord{c27b18c dev.qlipbod.app.android/.ClipboardCopyAccessibilityService:system}
+    conn=android.app.LoadedApk$ServiceDispatcher$InnerConnection@26af7dd flags=0x2101001
