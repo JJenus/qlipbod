@@ -1,6 +1,8 @@
 package dev.qlipbod.app.android
 
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import dev.qlipbod.sync.pairing.InvalidPairingInviteException
@@ -39,6 +41,12 @@ class DebugReceiver : BroadcastReceiver() {
                 QlipbodRuntime.start(context)
                 val text = intent.getStringExtra("text").orEmpty()
                 AppLog.i("debug:copy", "chars=${text.length}")
+                // A real copy puts the text on the system clipboard first. Without this, a later clipboard-changed event
+                // reads the previous content and re-sends it as a new copy (seen on Android 15: it overwrote the desktop).
+                runCatching {
+                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                        .setPrimaryClip(ClipData.newPlainText("e2e", text))
+                }
                 QlipbodRuntime.acceptObservedClipboard(text)
             }
             ACTION_UNPAIR -> {
