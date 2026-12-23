@@ -50,6 +50,7 @@ sys.exit(0 if any(c.get("connectedSinceEpochMillis", 0) >= since for c in data.g
 PY
 }
 reach_daemon() { adb shell "echo | toybox nc -w 2 $HOST 4343 >/dev/null 2>&1; echo rc=\$?" 2>/dev/null | tr -d '\r' | grep -q '^rc=0'; }
+log_count_above() { [ "$(applog | grep -c -- "$1")" -gt "$2" ]; }
 dump_has_received() { dump | grep -q 'status=received'; }
 desktop_clip_is() { [ "$(xclip -selection clipboard -o 2>/dev/null)" = "$1" ]; }
 app_restarted() { local p; p="$(app_pid)"; [ -n "$p" ] && [ "$p" != "$1" ]; }
@@ -139,20 +140,20 @@ if adb shell dumpsys activity services "$PKG" 2>/dev/null | grep -q ServiceRecor
 else
   pass "G1 gate holds" "no service runs while required permissions are missing"
 fi
-# G2: grant everything the way a user would, restart, and the gate must open by itself.
+# G2: the real user flow. The app is already running on its setup screen; the user allows everything in Settings and
+# comes back. (Enabling the service in a force-stopped app never finishes binding on a slow emulator, and Android then
+# clears the setting, so the test must not force-stop here.)
 gate_snapshot() { { echo "== $1 ($(date -u +%H:%M:%S))"; adb shell settings get secure enabled_accessibility_services; adb shell settings get secure accessibility_enabled; adb shell appops get "$PKG" ACCESS_RESTRICTED_SETTINGS 2>&1 | head -2; adb shell dumpsys accessibility 2>/dev/null | grep -i -E "qlipbod|Enabled services|Bound services" | head -6; } >> "$OUT/gate-settings.txt" 2>&1; }
-# Force-stopping an app makes Android switch its accessibility service off, so stop first and enable afterwards, as a user would.
-adb shell am force-stop "$PKG"; sleep 2
+a11y_bound() { adb shell dumpsys accessibility 2>/dev/null | grep -q "Bound services:{Service\[label=Qlipbod"; }
 adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null 2>&1
 # Android 13+ keeps sideloaded apps from becoming accessibility services until "Allow restricted settings" is chosen; the same app op, set here.
 adb shell appops set "$PKG" ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1
 adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.ClipboardCopyAccessibilityService" >/dev/null 2>&1
 adb shell settings put secure accessibility_enabled 1 >/dev/null 2>&1
 gate_snapshot "right after enabling"
-sleep 3
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-sleep 8
-gate_snapshot "8 s after restart"
+check "S3a copy listening" "Android bound the accessibility service" 40 a11y_bound
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1   # the user returns to the app: the gate re-checks on resume
+gate_snapshot "after returning to the app"
 check "S3 service" "once everything is allowed the service starts and listens (service:listening)" 60 applog_has "service:listening"
 # Keep the rest of the scenario independent of the accessibility service; later starts use the debug gate bypass.
 adb shell settings put secure enabled_accessibility_services "" >/dev/null 2>&1
@@ -204,8 +205,10 @@ listen "$OUT/pair2.txt" --address "$HOST"
 check "T7b window" "a second pairing window opened" 40 grep -q "qlipbod://pair" "$OUT/pair2.txt"
 LINK2="$(link_of "$OUT/pair2.txt")"
 WRONG="$(echo "$LINK2" | sed -E 's/k=[A-Za-z0-9]+/k=ZZZZZZZZZZZZZZZZZZZZ/')"
+FAILED_BEFORE="$(applog | grep -c 'pair:failed')"
 broadcast "-a dev.qlipbod.debug.PAIR --es link '$WRONG'"
-check "T7c wrong secret" "a wrong secret is rejected" 40 applog_has "pair:attempt-failed"
+check "T7c wrong secret" "a wrong secret is rejected" 40 log_count_above "pair:failed" "$FAILED_BEFORE"
+sleep 1  # let the app finish and release its one-pairing-at-a-time guard before the next attempt
 grep -q "paired with" "$OUT/pair2.txt" && fail "T7d trust" "a wrong secret was accepted" || pass "T7d trust" "nothing trusted after the wrong secret"
 broadcast "-a dev.qlipbod.debug.PAIR --es link '$LINK2'"
 check "T7e retry" "the right secret still works while the window is open" 60 grep -q "paired with" "$OUT/pair2.txt"
