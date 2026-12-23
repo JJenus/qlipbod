@@ -1,0 +1,13 @@
+== accessibility
+null
+0
+== battery whitelist
+user,dev.qlipbod.app.android,10192
+== notifications
+      AppSettings: dev.qlipbod.app.android (10192) importance=DEFAULT userSet=false
+        NotificationChannel{mId='qlipbod-sync', mName=Qli..., mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      key='dev.qlipbod.app.android',
+== accessibility service state
+     Bound services:{}
+     Enabled services:{}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.as][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][dev.qlipbod.app.android][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.inputmethod.latin][dev.qlipbod.app.android][com.google.android.apps.youtube.music]}]
