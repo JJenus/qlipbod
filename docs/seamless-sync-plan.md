@@ -168,6 +168,8 @@ copy paths are missed (T3 partial); Wi-Fi toggle reconnect can stall (T5); multi
   is the default is unverified (T11 decides). Remembered addresses cover the gap.
 - **Phone as hotspot.** mDNS browsing on a tethering interface may not work; remembered addresses are the fallback.
 - **Wi-Fi power saving.** No Wi-Fi lock is held; the heartbeat reconnects dead links, but T9 decides whether a lock is needed.
+- **Force-stopping the app turns copy listening off.** Android disables an app's accessibility service when the app is force-stopped,
+  so the setup screen returns on the next launch until it is switched on again. (Found by the emulator test.)
 - **Revocation shows as a failure.** If the other side unpairs this device, the next handshake is rejected and shows as a connection
   failure, not as "unpaired".
 - **Linux password-manager detection** relies on the `x-kde-passwordManagerHint` convention. Managers that do not set it cannot be

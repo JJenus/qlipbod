@@ -141,13 +141,15 @@ else
 fi
 # G2: grant everything the way a user would, restart, and the gate must open by itself.
 gate_snapshot() { { echo "== $1 ($(date -u +%H:%M:%S))"; adb shell settings get secure enabled_accessibility_services; adb shell settings get secure accessibility_enabled; adb shell appops get "$PKG" ACCESS_RESTRICTED_SETTINGS 2>&1 | head -2; adb shell dumpsys accessibility 2>/dev/null | grep -i -E "qlipbod|Enabled services|Bound services" | head -6; } >> "$OUT/gate-settings.txt" 2>&1; }
+# Force-stopping an app makes Android switch its accessibility service off, so stop first and enable afterwards, as a user would.
+adb shell am force-stop "$PKG"; sleep 2
 adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null 2>&1
 # Android 13+ keeps sideloaded apps from becoming accessibility services until "Allow restricted settings" is chosen; the same app op, set here.
 adb shell appops set "$PKG" ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1
 adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.ClipboardCopyAccessibilityService" >/dev/null 2>&1
 adb shell settings put secure accessibility_enabled 1 >/dev/null 2>&1
 gate_snapshot "right after enabling"
-adb shell am force-stop "$PKG"; sleep 2
+sleep 3
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
 sleep 8
 gate_snapshot "8 s after restart"
