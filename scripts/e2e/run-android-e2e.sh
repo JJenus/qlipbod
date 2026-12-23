@@ -140,11 +140,17 @@ else
   pass "G1 gate holds" "no service runs while required permissions are missing"
 fi
 # G2: grant everything the way a user would, restart, and the gate must open by itself.
+gate_snapshot() { { echo "== $1 ($(date -u +%H:%M:%S))"; adb shell settings get secure enabled_accessibility_services; adb shell settings get secure accessibility_enabled; adb shell appops get "$PKG" ACCESS_RESTRICTED_SETTINGS 2>&1 | head -2; adb shell dumpsys accessibility 2>/dev/null | grep -i -E "qlipbod|Enabled services|Bound services" | head -6; } >> "$OUT/gate-settings.txt" 2>&1; }
 adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null 2>&1
+# Android 13+ keeps sideloaded apps from becoming accessibility services until "Allow restricted settings" is chosen; the same app op, set here.
+adb shell appops set "$PKG" ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1
 adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.ClipboardCopyAccessibilityService" >/dev/null 2>&1
 adb shell settings put secure accessibility_enabled 1 >/dev/null 2>&1
+gate_snapshot "right after enabling"
 adb shell am force-stop "$PKG"; sleep 2
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+sleep 8
+gate_snapshot "8 s after restart"
 check "S3 service" "once everything is allowed the service starts and listens (service:listening)" 60 applog_has "service:listening"
 # Keep the rest of the scenario independent of the accessibility service; later starts use the debug gate bypass.
 adb shell settings put secure enabled_accessibility_services "" >/dev/null 2>&1
