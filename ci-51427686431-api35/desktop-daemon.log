@@ -1,0 +1,24 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 43c09a44dca0286b23f2cbfe5ddb4202 (8cd5e1750b4bb4930368587568bb2d3c90caf42c04ed87139b3ca59b3ceb7d3c)
+qlipbod: found unpaired device cf69179602e285b544cba90b9599be13; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with cf69179602e285b544cba90b9599be13 (019f46e11483a6d5332b2b1d1a438479061f36f6b68b4bcc05376b4bb807f6c5)
+qlipbod: clip received seq=2 origin=cf69179602e2… sentAt=1798056944127 deltaMs=1173 receivedAt=1798056945300
+qlipbod: clip received seq=3 origin=cf69179602e2… sentAt=1798056944647 deltaMs=1275 receivedAt=1798056945922
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 43c09a44dca0286b23f2cbfe5ddb4202 (8cd5e1750b4bb4930368587568bb2d3c90caf42c04ed87139b3ca59b3ceb7d3c)
+qlipbod: found paired device cf69179602e285b544cba90b9599be13 (019f46e11483a6d5332b2b1d1a438479061f36f6b68b4bcc05376b4bb807f6c5); checking compatible connection
+qlipbod: found paired device cf69179602e285b544cba90b9599be13 (019f46e11483a6d5332b2b1d1a438479061f36f6b68b4bcc05376b4bb807f6c5); checking compatible connection
+qlipbod: clip received seq=4 origin=cf69179602e2… sentAt=1798057013936 deltaMs=1354 receivedAt=1798057015290
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with cf69179602e285b544cba90b9599be13 (019f46e11483a6d5332b2b1d1a438479061f36f6b68b4bcc05376b4bb807f6c5)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with cf69179602e285b544cba90b9599be13 (019f46e11483a6d5332b2b1d1a438479061f36f6b68b4bcc05376b4bb807f6c5)
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (12 known processed) with 0 events remaining.
