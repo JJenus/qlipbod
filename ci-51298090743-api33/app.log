@@ -1,0 +1,38 @@
+2026-12-23T09:34:27.016Z I service:start sdk=33 batteryExempt=true
+2026-12-23T09:34:27.034Z I debug:pair fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:27.150Z I service:remembered addresses=0 paired=0
+2026-12-23T09:34:27.160Z I net:bind-wifi bound=true
+2026-12-23T09:34:27.176Z I pair:start device=ff0721fa0f52a57f fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:27.180Z I service:listening port=44323 fp=7e89c6680db7
+2026-12-23T09:34:27.187Z I net:available initial
+2026-12-23T09:34:27.188Z I nsd:browse-started _clipsync._tcp
+2026-12-23T09:34:27.351Z I pair:ok fp=89cb6b122ed8 address=10.0.2.2:4343
+2026-12-23T09:34:27.352Z I conn:dial address=10.0.2.2:4343
+2026-12-23T09:34:27.918Z I nsd:registered name=Clipsync-a94dd8926345be99f8d5d05504ffed32 port=44323
+2026-12-23T09:34:31.428Z I debug:dump running=true port=44323 paired=1 connections=1 copyListening=false paused=false status=received clip error=-
+2026-12-23T09:34:31.430Z I debug:connection 89cb6b122ed8 connected 3s ago last=0s ago
+2026-12-23T09:34:31.432Z I debug:paired ip-10-0-139-240 (89cb6b122ed8…)
+2026-12-23T09:34:31.433Z I clip:watch-fired
+2026-12-23T09:34:31.517Z I clip:watch-fired
+2026-12-23T09:34:32.675Z I debug:copy chars=26
+2026-12-23T09:34:38.986Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-23T09:34:48.330Z I service:start sdk=33 batteryExempt=true
+2026-12-23T09:34:48.529Z I service:remembered addresses=1 paired=1
+2026-12-23T09:34:48.536Z I net:bind-wifi bound=true
+2026-12-23T09:34:48.545Z I net:available initial
+2026-12-23T09:34:48.545Z I nsd:browse-started _clipsync._tcp
+2026-12-23T09:34:48.542Z I service:listening port=43455 fp=7e89c6680db7
+2026-12-23T09:34:49.207Z I nsd:registered name=Clipsync-a94dd8926345be99f8d5d05504ffed32 port=43455
+2026-12-23T09:34:51.267Z I debug:pair fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:51.273Z I pair:start device=ff0721fa0f52a57f fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:51.274Z W pair:expired
+2026-12-23T09:34:53.555Z I debug:pair fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:53.557Z I pair:start device=ff0721fa0f52a57f fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:53.967Z W pair:attempt-failed address=10.0.2.2 round=1 reason=pairing authentication failed
+2026-12-23T09:34:53.970Z W pair:failed pairing authentication failed
+2026-12-23T09:34:55.798Z I debug:pair fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:55.799Z I pair:start device=ff0721fa0f52a57f fp=89cb6b122ed8 addresses=1
+2026-12-23T09:34:55.883Z I pair:ok fp=89cb6b122ed8 address=10.0.2.2:4343
+2026-12-23T09:34:55.884Z I conn:dial address=10.0.2.2:4343
+2026-12-23T09:34:59.840Z I debug:pair-pin host=10.0.2.2 port=4344
+2026-12-23T09:35:02.373Z I pair:unpaired fp=89cb6b122ed8 removed=true
