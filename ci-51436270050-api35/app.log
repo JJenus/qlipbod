@@ -1,0 +1,48 @@
+2026-12-23T20:59:59.601Z I service:start sdk=35 batteryExempt=true
+2026-12-23T20:59:59.963Z I net:bind-wifi bound=true
+2026-12-23T20:59:59.963Z I service:remembered addresses=0 paired=0
+2026-12-23T20:59:59.993Z I service:listening port=35379 fp=182277ec7cb1
+2026-12-23T20:59:59.996Z I net:available initial
+2026-12-23T21:00:00.143Z I nsd:browse-started _clipsync._tcp
+2026-12-23T21:00:00.343Z I nsd:found name=Clipsync-c227271a15fd8ff9e38d6adea2130441
+2026-12-23T21:00:00.370Z I nsd:resolved name=Clipsync-c227271a15fd8ff9e38d6adea2130441 address=10.1.0.21:4343 fp=66dfd3f23285
+2026-12-23T21:00:00.372Z I conn:discovered-unpaired label=c227271a15fd8ff9e38d6adea2130441
+2026-12-23T21:00:01.180Z I nsd:registered name=Clipsync-7c7796fa5c0b197d64659e14dc5ea8f1 port=35379
+2026-12-23T21:00:04.037Z I debug:pair fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:04.040Z I pair:start device=c227271a15fd8ff9 fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:04.491Z I pair:ok fp=66dfd3f23285 address=10.0.2.2:4343
+2026-12-23T21:00:04.495Z I conn:dial address=10.0.2.2:4343
+2026-12-23T21:00:11.574Z I debug:dump running=true port=35379 paired=1 connections=1 copyListening=true paused=false status=received clip error=-
+2026-12-23T21:00:11.575Z I debug:connection 66dfd3f23285 connected 6s ago last=0s ago
+2026-12-23T21:00:11.576Z I debug:paired runnervmee2he (66dfd3f23285…)
+2026-12-23T21:00:11.576Z I clip:watch-fired
+2026-12-23T21:00:12.587Z I clip:watch-fired
+2026-12-23T21:00:13.458Z I debug:copy chars=25
+2026-12-23T21:00:13.461Z I clip:watch-fired
+2026-12-23T21:00:13.635Z I clip:watch-fired
+2026-12-23T21:00:19.881Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-23T21:00:20.403Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-23T21:00:37.177Z I service:start sdk=35 batteryExempt=true
+2026-12-23T21:00:38.370Z I service:remembered addresses=1 paired=1
+2026-12-23T21:00:38.430Z I net:bind-wifi bound=true
+2026-12-23T21:00:38.461Z I service:listening port=36853 fp=182277ec7cb1
+2026-12-23T21:00:38.544Z I net:available initial
+2026-12-23T21:00:38.584Z I nsd:browse-started _clipsync._tcp
+2026-12-23T21:00:38.592Z I nsd:found name=Clipsync-c227271a15fd8ff9e38d6adea2130441
+2026-12-23T21:00:38.613Z I nsd:resolved name=Clipsync-c227271a15fd8ff9e38d6adea2130441 address=10.1.0.21:4343 fp=66dfd3f23285
+2026-12-23T21:00:38.688Z I conn:discovered-paired fp=66dfd3f23285 address=10.1.0.21:4343
+2026-12-23T21:00:39.458Z I nsd:registered name=Clipsync-7c7796fa5c0b197d64659e14dc5ea8f1 port=36853
+2026-12-23T21:00:43.424Z I clip:watch-fired
+2026-12-23T21:00:44.175Z I debug:pair fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:44.179Z I pair:start device=c227271a15fd8ff9 fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:44.180Z W pair:expired
+2026-12-23T21:00:46.985Z I debug:pair fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:46.987Z I pair:start device=c227271a15fd8ff9 fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:48.475Z W pair:attempt-failed address=10.0.2.2 round=1 reason=pairing authentication failed
+2026-12-23T21:00:48.476Z W pair:failed pairing authentication failed
+2026-12-23T21:00:50.640Z I debug:pair fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:50.643Z I pair:start device=c227271a15fd8ff9 fp=66dfd3f23285 addresses=1
+2026-12-23T21:00:51.531Z I pair:ok fp=66dfd3f23285 address=10.0.2.2:4343
+2026-12-23T21:00:51.532Z I conn:dial address=10.0.2.2:4343
+2026-12-23T21:00:54.889Z I debug:pair-pin host=10.0.2.2 port=4344
+2026-12-23T21:00:57.597Z I pair:unpaired fp=66dfd3f23285 removed=true
