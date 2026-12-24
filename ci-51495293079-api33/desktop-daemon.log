@@ -1,0 +1,23 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 86b85e0f1876481582b8a72c108c1b1b (d854d3511a21d19865c72d3bec522504fa088994058595e393d9f1aa4123296b)
+qlipbod: found unpaired device 0bf63582fbfcc3dfb5b32e145a20d05a; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 0bf63582fbfcc3dfb5b32e145a20d05a (29266d3fd9b36a7a20b234a5a1a161a666dc4c39f55c7a6176635d4b3a38c276)
+qlipbod: clip received seq=2 origin=0bf63582fbfc… sentAt=1798081035420 deltaMs=324 receivedAt=1798081035744
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 86b85e0f1876481582b8a72c108c1b1b (d854d3511a21d19865c72d3bec522504fa088994058595e393d9f1aa4123296b)
+qlipbod: found paired device 0bf63582fbfcc3dfb5b32e145a20d05a (29266d3fd9b36a7a20b234a5a1a161a666dc4c39f55c7a6176635d4b3a38c276); checking compatible connection
+qlipbod: found paired device 0bf63582fbfcc3dfb5b32e145a20d05a (29266d3fd9b36a7a20b234a5a1a161a666dc4c39f55c7a6176635d4b3a38c276); checking compatible connection
+qlipbod: clip received seq=3 origin=0bf63582fbfc… sentAt=1798081058834 deltaMs=288 receivedAt=1798081059122
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 0bf63582fbfcc3dfb5b32e145a20d05a (29266d3fd9b36a7a20b234a5a1a161a666dc4c39f55c7a6176635d4b3a38c276)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 0bf63582fbfcc3dfb5b32e145a20d05a (29266d3fd9b36a7a20b234a5a1a161a666dc4c39f55c7a6176635d4b3a38c276)
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (12 known processed) with 0 events remaining.
