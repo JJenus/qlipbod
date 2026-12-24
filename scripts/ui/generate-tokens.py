@@ -22,6 +22,8 @@ def color_long(value: str) -> str:
     raw = value.removeprefix("#")
     if not re.fullmatch(r"[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", raw):
         raise ValueError(f"Invalid color token: {value}")
+    if len(raw) == 8:
+        raw = raw[6:8] + raw[:6]  # CSS #RRGGBBAA -> Android ARGB
     return "0x" + (raw if len(raw) == 8 else "FF" + raw).upper() + "L"
 
 
