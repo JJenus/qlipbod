@@ -122,7 +122,7 @@ object UiTokens {
         const val h1SizeSp = 28
         const val h1SizeMobileSp = 24
         const val h1Weight = 800
-        const val h1LetterSpacingEm = -1.0f
+        const val h1LetterSpacingEm = -1f
         const val h2SizeSp = 15
         const val h2Weight = 760
         const val h2LetterSpacingEm = -0.2f
