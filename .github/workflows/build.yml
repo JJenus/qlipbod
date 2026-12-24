@@ -19,7 +19,10 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Verify generated UI tokens
-        run: python3 scripts/ui/generate-tokens.py --check
+        run: |
+          python3 scripts/ui/generate-tokens.py
+          git diff -- linux-app/src/main/resources/web/tokens.css android-app/src/main/kotlin/dev/qlipbod/app/android/ui/theme/UiTokens.kt
+          git diff --exit-code -- linux-app/src/main/resources/web/tokens.css android-app/src/main/kotlin/dev/qlipbod/app/android/ui/theme/UiTokens.kt
       - name: Install X11 integration test prerequisites
         run: sudo apt-get update && sudo apt-get install -y xvfb xclip
       - name: Build, test, and assemble distribution
