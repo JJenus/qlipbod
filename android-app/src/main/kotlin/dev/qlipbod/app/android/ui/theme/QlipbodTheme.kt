@@ -207,7 +207,7 @@ fun QlipbodTheme(
         LocalQlipbodColors provides colors,
         LocalQlipbodShapes provides LightShapes,
     ) {
-        MaterialTheme(colorScheme = materialColors, content = content)
+        MaterialTheme(colorScheme = materialColors, typography = QlipbodTypography, content = content)
     }
 }
 
