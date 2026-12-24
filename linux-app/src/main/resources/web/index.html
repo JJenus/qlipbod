@@ -22,7 +22,15 @@
             >qlipbod<span class="brand-note">BROWSER COMPANION</span></span
           ></a
         >
-        <span id="connection" class="status" role="status">Not connected</span>
+        <div class="topbar-actions">
+          <label class="visually-hidden" for="theme-select">Appearance</label>
+          <select id="theme-select" class="theme-select" aria-label="Appearance">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+          <span id="connection" class="status" role="status">Not connected</span>
+        </div>
       </header>
       <main>
         <section class="intro">
