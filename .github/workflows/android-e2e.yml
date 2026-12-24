@@ -1,0 +1,72 @@
+name: Android end-to-end (emulator)
+
+# Runs the real desktop daemon and the real debug app together on an Android emulator and pushes redacted results to the
+# `diagnostics` branch (folder ci-<run id>-api<N>/). Covers pairing by link, both clipboard directions, daemon and app
+# restarts, expired/wrong secrets, and typed-PIN pairing on Android 13, 14 and 15. It cannot cover real mDNS, Wi-Fi,
+# doze, the camera or password managers: see docs/android-device-testing.md.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [seamless-pairing, main]
+
+concurrency:
+  group: android-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # only to push results to the diagnostics branch
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [33, 34, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install desktop prerequisites
+        run: sudo apt-get update && sudo apt-get install -y xvfb xclip
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build the desktop CLI and the debug APK
+        run: ./gradlew :linux-app:installDist :android-app:assembleDebug --no-daemon --console=plain
+      - name: Run the end-to-end scenario on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          API_LEVEL: ${{ matrix.api-level }}
+          OUT: ${{ github.workspace }}/e2e-out
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/e2e/run-android-e2e.sh
+      - name: Publish results
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -d e2e-out ]; then
+            bash scripts/e2e/push-diagnostics.sh e2e-out "api${{ matrix.api-level }}"
+            cat e2e-out/SUMMARY.md >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+      - name: Keep results as a build artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-api${{ matrix.api-level }}
+          path: e2e-out
+          if-no-files-found: ignore

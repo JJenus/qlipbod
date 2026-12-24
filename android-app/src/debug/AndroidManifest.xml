@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: drive and inspect the app over adb (scripts/adb/qlipbod-adb.sh). -->
+        <receiver
+            android:name="dev.qlipbod.app.android.DebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.qlipbod.debug.DUMP" />
+                <action android:name="dev.qlipbod.debug.PAIR" />
+                <action android:name="dev.qlipbod.debug.COPY" />
+                <action android:name="dev.qlipbod.debug.PAIRPIN" />
+                <action android:name="dev.qlipbod.debug.NETDIAG" />
+                <action android:name="dev.qlipbod.debug.UNPAIR" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
