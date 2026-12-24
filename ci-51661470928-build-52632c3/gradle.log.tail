@@ -1,0 +1,299 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :sync-core:preBuild UP-TO-DATE
+> Task :linux-app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :android-app:preBuild UP-TO-DATE
+> Task :android-app:preDebugBuild UP-TO-DATE
+> Task :sync-core:preDebugBuild UP-TO-DATE
+> Task :android-app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :android-app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :linux-app:processResources
+> Task :android-app:generateDebugResValues
+> Task :linux-app:processTestResources NO-SOURCE
+> Task :sync-core:writeDebugAarMetadata
+> Task :sync-core:generateDebugResValues FROM-CACHE
+> Task :android-app:generateDebugResources
+> Task :sync-core:generateDebugResources
+> Task :sync-core:packageDebugResources
+> Task :sync-core:extractDeepLinksDebug
+> Task :sync-core:compileDebugLibraryResources
+> Task :sync-core:processDebugManifest
+> Task :sync-core:kmpPartiallyResolvedDependenciesChecker
+> Task :sync-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sync-core:parseDebugLocalResources
+> Task :sync-core:javaPreCompileDebug
+> Task :sync-core:mergeDebugShaders
+> Task :sync-core:compileDebugShaders NO-SOURCE
+> Task :sync-core:debugAssetsCopyForAGP NO-SOURCE
+> Task :sync-core:generateDebugAssets UP-TO-DATE
+> Task :sync-core:packageDebugAssets
+> Task :sync-core:mergeDebugJniLibFolders
+> Task :sync-core:mergeDebugNativeLibs NO-SOURCE
+> Task :sync-core:preReleaseBuild UP-TO-DATE
+> Task :sync-core:writeReleaseAarMetadata
+> Task :sync-core:copyDebugJniLibsProjectOnly
+> Task :sync-core:generateReleaseResValues FROM-CACHE
+> Task :sync-core:generateReleaseResources
+> Task :sync-core:generateDebugRFile
+> Task :sync-core:packageReleaseResources
+> Task :sync-core:extractDeepLinksRelease FROM-CACHE
+> Task :sync-core:processReleaseManifest FROM-CACHE
+> Task :sync-core:compileReleaseLibraryResources
+> Task :sync-core:parseReleaseLocalResources FROM-CACHE
+> Task :sync-core:generateReleaseRFile FROM-CACHE
+> Task :sync-core:javaPreCompileRelease FROM-CACHE
+> Task :sync-core:extractProguardFiles
+> Task :sync-core:prepareLintJarForPublish
+> Task :sync-core:mergeReleaseJniLibFolders
+> Task :sync-core:mergeReleaseNativeLibs NO-SOURCE
+> Task :sync-core:stripReleaseDebugSymbols NO-SOURCE
+> Task :sync-core:copyReleaseJniLibsProjectAndLocalJars
+> Task :sync-core:extractDeepLinksForAarRelease
+> Task :sync-core:mergeReleaseShaders
+> Task :sync-core:compileReleaseShaders NO-SOURCE
+> Task :sync-core:generateReleaseAssets UP-TO-DATE
+> Task :sync-core:releaseAssetsCopyForAGP NO-SOURCE
+> Task :sync-core:packageReleaseAssets
+> Task :sync-core:prepareReleaseArtProfile
+> Task :sync-core:writeReleaseLintModelMetadata
+> Task :sync-core:copyReleaseJniLibsProjectOnly
+> Task :sync-core:stripDebugDebugSymbols NO-SOURCE
+> Task :sync-core:copyDebugJniLibsProjectAndLocalJars
+> Task :sync-core:extractDeepLinksForAarDebug FROM-CACHE
+> Task :sync-core:prepareDebugArtProfile
+> Task :sync-core:writeDebugLintModelMetadata
+> Task :sync-core:preDebugAndroidTestBuild UP-TO-DATE
+> Task :sync-core:generateDebugAndroidTestResValues FROM-CACHE
+> Task :sync-core:preDebugUnitTestBuild UP-TO-DATE
+> Task :android-app:checkDebugAarMetadata
+> Task :android-app:mapDebugSourceSetPaths
+> Task :android-app:mergeDebugResources
+> Task :android-app:packageDebugResources
+> Task :android-app:parseDebugLocalResources
+> Task :android-app:createDebugCompatibleScreenManifests
+> Task :android-app:extractDeepLinksDebug FROM-CACHE
+> Task :android-app:processDebugMainManifest
+> Task :android-app:processDebugManifest
+> Task :android-app:processDebugManifestForPackage
+> Task :android-app:processDebugResources
+> Task :android-app:javaPreCompileDebug FROM-CACHE
+> Task :android-app:mergeDebugShaders
+> Task :android-app:compileDebugShaders NO-SOURCE
+> Task :android-app:generateDebugAssets UP-TO-DATE
+> Task :android-app:mergeDebugAssets
+> Task :android-app:compressDebugAssets
+> Task :android-app:desugarDebugFileDependencies
+> Task :android-app:checkDebugDuplicateClasses
+
+> Task :sync-core:compileKotlinJvm
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/jvmMain/kotlin/dev/qlipbod/sync/discovery/JmDnsDiscovery.kt:139:12 'val hostAddress: String!' is deprecated. Deprecated in Java.
+
+> Task :sync-core:compileDebugKotlinAndroid
+> Task :sync-core:compileDebugJavaWithJavac NO-SOURCE
+> Task :sync-core:compileReleaseKotlinAndroid
+> Task :sync-core:processDebugJavaRes
+> Task :sync-core:bundleLibRuntimeToJarDebug
+> Task :sync-core:bundleLibCompileToJarDebug
+> Task :sync-core:compileReleaseJavaWithJavac NO-SOURCE
+> Task :sync-core:bundleLibCompileToJarRelease
+> Task :sync-core:bundleLibRuntimeToDirDebug
+> Task :sync-core:bundleLibRuntimeToJarRelease
+> Task :sync-core:processReleaseJavaRes
+> Task :sync-core:createFullJarRelease
+> Task :sync-core:generateReleaseLintModel
+> Task :sync-core:extractReleaseAnnotations
+> Task :sync-core:mergeReleaseGeneratedProguardFiles
+> Task :sync-core:mergeReleaseConsumerProguardFiles
+> Task :sync-core:mergeReleaseJavaResource
+> Task :sync-core:syncReleaseLibJars
+> Task :sync-core:bundleReleaseLocalLintAar
+> Task :sync-core:generateReleaseLintVitalModel
+> Task :sync-core:extractDebugAnnotations
+> Task :sync-core:mergeDebugGeneratedProguardFiles
+> Task :sync-core:mergeDebugConsumerProguardFiles
+> Task :sync-core:mergeDebugJavaResource
+> Task :sync-core:bundleLibRuntimeToDirRelease
+> Task :sync-core:syncDebugLibJars
+> Task :sync-core:bundleDebugLocalLintAar
+> Task :sync-core:createFullJarDebug
+> Task :sync-core:generateDebugLintModel
+> Task :sync-core:generateDebugAndroidTestLintModel
+> Task :sync-core:generateDebugUnitTestLintModel
+
+> Task :sync-core:lintVitalAnalyzeRelease
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/work/qlipbod/qlipbod/sync-core/build/tmp/kotlin-classes/release/META-INF/dev.qlipbod_sync-core_release.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:lintAnalyzeDebug
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/work/qlipbod/qlipbod/sync-core/build/tmp/kotlin-classes/debug/META-INF/dev.qlipbod_sync-core_debug.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:lintAnalyzeDebugUnitTest
+e: file:///home/runner/.gradle/caches/9.7.1/transforms/6d754a37b063f38d04a7b34e5e3fa4b7/transformed/out/jars/classes.jar!/META-INF/dev.qlipbod_sync-core_debug.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-test-junit/2.4.20/7eb3289e802e4c6cdba3ad5488d125b8d74ed396/kotlin-test-junit-2.4.20.jar!/META-INF/org.jetbrains.kotlin_kotlin-test_JUnit.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-test/2.4.20/ccb0e2baa3fa3a572a753019ce0be5889c587803/kotlin-test-2.4.20.jar!/META-INF/org.jetbrains.kotlin_kotlin-test.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:compileJvmMainJava NO-SOURCE
+> Task :sync-core:jvmProcessResources NO-SOURCE
+> Task :sync-core:processJvmMainResources SKIPPED
+> Task :sync-core:jvmMainClasses
+> Task :sync-core:jvmJar
+
+> Task :sync-core:lintAnalyzeDebugAndroidTest
+e: file:///home/runner/.gradle/caches/9.7.1/transforms/6d754a37b063f38d04a7b34e5e3fa4b7/transformed/out/jars/classes.jar!/META-INF/dev.qlipbod_sync-core_debug.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.11.0/c1905c9bf7452b045d5af9248835abe64ddad6bf/kotlinx-serialization-core-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-core.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm/1.11.0/e7e045e99e56f07599bb9ccb708c2190e2af0606/kotlinx-serialization-json-jvm-1.11.0.jar!/META-INF/kotlinx-serialization-json.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.3.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk8.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+e: file:///home/runner/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.20/94c1451890d164aed65d43b3db0b7ecef7c183e7/kotlin-stdlib-2.4.20.jar!/META-INF/kotlin-stdlib-jdk7.kotlin_module Module was compiled with an incompatible version of Kotlin. The binary version of its metadata is 2.4.0, expected version is 2.0.0.
+
+> Task :sync-core:transformCommonMainDependenciesMetadata
+> Task :sync-core:compileCommonMainKotlinMetadata SKIPPED
+> Task :sync-core:metadataCommonMainProcessResources NO-SOURCE
+> Task :sync-core:metadataCommonMainClasses UP-TO-DATE
+> Task :sync-core:transformJvmAndAndroidMainDependenciesMetadata
+> Task :sync-core:compileJvmAndAndroidMainKotlinMetadata SKIPPED
+> Task :sync-core:generateProjectStructureMetadata
+> Task :sync-core:metadataJvmAndAndroidMainProcessResources NO-SOURCE
+> Task :sync-core:metadataJvmAndAndroidMainClasses UP-TO-DATE
+> Task :sync-core:allMetadataJar
+> Task :sync-core:bundleDebugAar
+> Task :sync-core:assembleDebug
+> Task :sync-core:bundleReleaseAar
+> Task :sync-core:mapReleaseSourceSetPaths
+> Task :sync-core:mergeReleaseResources
+> Task :sync-core:verifyReleaseResources
+> Task :sync-core:assembleRelease
+> Task :sync-core:assemble
+> Task :sync-core:jvmTestProcessResources NO-SOURCE
+> Task :sync-core:processJvmTestResources SKIPPED
+> Task :android-app:mergeExtDexDebug
+> Task :sync-core:generateDebugUnitTestStubRFile
+
+> Task :sync-core:compileTestKotlinJvm
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:31:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:37:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :sync-core:compileJvmTestJava NO-SOURCE
+> Task :sync-core:jvmTestClasses
+
+> Task :linux-app:compileKotlin
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/main/kotlin/dev/qlipbod/app/linux/cli/QlipbodCli.kt:173:114 Unnecessary safe call on a non-null receiver of type 'PairingControlServer'.
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/main/kotlin/dev/qlipbod/app/linux/cli/QlipbodCli.kt:182:35 Unnecessary safe call on a non-null receiver of type 'PairingControlServer'.
+
+> Task :linux-app:compileJava NO-SOURCE
+> Task :linux-app:classes
+> Task :linux-app:jar
+
+> Task :sync-core:compileDebugUnitTestKotlinAndroid
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:31:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:37:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :linux-app:startScripts
+> Task :linux-app:distTar
+> Task :linux-app:distZip
+> Task :linux-app:assemble
+> Task :linux-app:installDist
+
+> Task :linux-app:compileTestKotlin
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/test/kotlin/dev/qlipbod/app/linux/daemon/TestFakes.kt:74:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/linux-app/src/test/kotlin/dev/qlipbod/app/linux/daemon/TestFakes.kt:80:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :linux-app:compileTestJava NO-SOURCE
+> Task :linux-app:testClasses UP-TO-DATE
+> Task :sync-core:jvmTest
+> Task :sync-core:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :sync-core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :sync-core:processDebugUnitTestJavaRes
+> Task :sync-core:testDebugUnitTest
+> Task :sync-core:preReleaseUnitTestBuild UP-TO-DATE
+> Task :sync-core:generateReleaseUnitTestStubRFile FROM-CACHE
+> Task :linux-app:test
+> Task :sync-core:javaPreCompileReleaseUnitTest FROM-CACHE
+
+> Task :sync-core:compileReleaseUnitTestKotlinAndroid
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:31:23 The corresponding parameter in the supertype 'TrustStorage' is named 'peers'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/qlipbod/qlipbod/sync-core/src/commonTest/kotlin/dev/qlipbod/sync/TestSupport.kt:37:23 The corresponding parameter in the supertype 'HistoryStorage' is named 'events'. This may cause problems when calling this function with named arguments.
+
+> Task :sync-core:generateDebugLintReportModel
+> Task :sync-core:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :sync-core:processReleaseUnitTestJavaRes
+> Task :sync-core:testReleaseUnitTest
+> Task :sync-core:allTests
+> Task :sync-core:test
+
+> Task :sync-core:lintReportDebug
+Wrote HTML report to file:///home/runner/work/qlipbod/qlipbod/sync-core/build/reports/lint-results-debug.html
+
+> Task :sync-core:lintDebug
+> Task :sync-core:lint
+> Task :linux-app:jacocoTestCoverageVerification
+> Task :linux-app:check
+> Task :linux-app:build
+> Task :linux-app:jacocoTestReport
+> Task :sync-core:coverageReport
+> Task :sync-core:coverageVerification
+> Task :sync-core:check
+> Task :sync-core:build
+> Task :android-app:mergeDebugJniLibFolders
+> Task :android-app:mergeLibDexDebug
+> Task :android-app:mergeDebugNativeLibs
+> Task :android-app:validateSigningDebug
+> Task :android-app:writeDebugAppMetadata
+> Task :android-app:writeDebugSigningConfigVersions
+
+> Task :android-app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :android-app:buildKotlinToolingMetadata
+> Task :android-app:preReleaseBuild UP-TO-DATE
+> Task :android-app:checkReleaseAarMetadata
+> Task :android-app:generateReleaseResValues FROM-CACHE
+> Task :android-app:mapReleaseSourceSetPaths
+> Task :android-app:generateReleaseResources
+
+> Task :android-app:compileDebugKotlin FAILED
+e: file:///home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/ui/components/SettingRow.kt:62:67 Unresolved reference 'Security'.
+
+> Task :android-app:mergeReleaseResources
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798144079659.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/qlipbod/qlipbod/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':android-app:compileDebugKotlin' (registered by plugin 'org.jetbrains.kotlin.android').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'Security'.
+         Location: /home/runner/work/qlipbod/qlipbod/android-app/src/main/kotlin/dev/qlipbod/app/android/ui/components/SettingRow.kt line 62
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 45s
+147 actionable tasks: 132 executed, 15 from cache
