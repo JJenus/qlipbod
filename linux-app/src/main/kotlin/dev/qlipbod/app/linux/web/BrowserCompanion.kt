@@ -272,6 +272,7 @@ internal class BrowserCompanion(
             "/", "/index.html" -> "index.html"
             "/app.js" -> "app.js"
             "/style.css" -> "style.css"
+            "/tokens.css" -> "tokens.css"
             "/manifest.webmanifest" -> "manifest.webmanifest"
             "/icon.svg", "/favicon.ico" -> "icon.svg"
             else -> throw Problem(404, "not found")
