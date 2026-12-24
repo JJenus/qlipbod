@@ -31,7 +31,7 @@ object UiTokens {
         const val noticeBg: Long = 0xFFFFF9EDL
         const val noticeBorder: Long = 0xFFF0DFBDL
         const val noticeFg: Long = 0xFF805B20L
-        const val scrim: Long = 0x11182780L
+        const val scrim: Long = 0x80111827L
         const val toastBg: Long = 0xFF25263AL
         const val heroGradientStart: Long = 0xFF242344L
         const val heroGradientMiddle: Long = 0xFF37346FL
@@ -70,7 +70,7 @@ object UiTokens {
         const val noticeBg: Long = 0xFF3B301FL
         const val noticeBorder: Long = 0xFF66502CL
         const val noticeFg: Long = 0xFFF1CB86L
-        const val scrim: Long = 0x05070BCCL
+        const val scrim: Long = 0xCC05070BL
         const val toastBg: Long = 0xFFE9EAF3L
         const val accentButtonFg: Long = 0xFF17162DL
         const val heroGradientStart: Long = 0xFF18172DL
