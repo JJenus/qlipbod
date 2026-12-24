@@ -1,6 +1,31 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+
+const themeSelect = $("theme-select");
+function readThemePreference() {
+  try {
+    const saved = localStorage.getItem("qlipbod-theme");
+    return ["system", "light", "dark"].includes(saved) ? saved : "system";
+  } catch (_) {
+    return "system";
+  }
+}
+function applyTheme(preference) {
+  const theme = ["system", "light", "dark"].includes(preference)
+    ? preference
+    : "system";
+  if (theme === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.dataset.theme = theme;
+  if (themeSelect) themeSelect.value = theme;
+  try {
+    localStorage.setItem("qlipbod-theme", theme);
+  } catch (_) {
+    // The UI still works when browser storage is unavailable.
+  }
+}
+applyTheme(readThemePreference());
+themeSelect?.addEventListener("change", () => applyTheme(themeSelect.value));
 const fragment = new URLSearchParams(location.hash.slice(1));
 let ownerToken = fragment.get("owner") || "";
 let authenticated = false;
