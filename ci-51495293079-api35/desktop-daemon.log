@@ -1,0 +1,23 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 98aaf2045eb9c8adb00422ffab3e4894 (78ae35b01af88ff8a19dfb9f813ace5126d96e83a64ec52d4fba31637531d40b)
+qlipbod: found unpaired device 85fbb65ee93d6ece3cfceee6ac65873b; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 85fbb65ee93d6ece3cfceee6ac65873b (953a323ad102d72fe7ff444e84d5e6194100e7bc0d9d680cab8e281127409840)
+qlipbod: clip received seq=2 origin=85fbb65ee93d… sentAt=1798080949869 deltaMs=141 receivedAt=1798080950010
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 98aaf2045eb9c8adb00422ffab3e4894 (78ae35b01af88ff8a19dfb9f813ace5126d96e83a64ec52d4fba31637531d40b)
+qlipbod: found paired device 85fbb65ee93d6ece3cfceee6ac65873b (953a323ad102d72fe7ff444e84d5e6194100e7bc0d9d680cab8e281127409840); checking compatible connection
+qlipbod: found paired device 85fbb65ee93d6ece3cfceee6ac65873b (953a323ad102d72fe7ff444e84d5e6194100e7bc0d9d680cab8e281127409840); checking compatible connection
+qlipbod: clip received seq=3 origin=85fbb65ee93d… sentAt=1798080973391 deltaMs=76 receivedAt=1798080973467
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 85fbb65ee93d6ece3cfceee6ac65873b (953a323ad102d72fe7ff444e84d5e6194100e7bc0d9d680cab8e281127409840)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 85fbb65ee93d6ece3cfceee6ac65873b (953a323ad102d72fe7ff444e84d5e6194100e7bc0d9d680cab8e281127409840)
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (12 known processed) with 0 events remaining.
