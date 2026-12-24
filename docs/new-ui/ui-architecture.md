@@ -40,6 +40,8 @@ Neither blocks the decision below.
    layout). No JavaFX, no third toolkit.
 4. **One source of truth for look: `tokens.json`**, from which both `tokens.css` (web) and `Tokens.kt` (Android) are generated.
 5. **Keep Compose Multiplatform as a later option** for a native desktop GUI that shares the same component library.
+6. **Theme: ship dark and light palettes together**, with dark as the default and an explicit light/system option. The approved
+   reference remains the visual contract; its palette is extended with a tested dark counterpart.
 
 ## 3. One source of truth (DRY at the design level)
 
@@ -52,8 +54,7 @@ docs/new-ui/tokens.json  --generate-->  web/tokens.css        (CSS variables, us
   the two can never drift.
 - Nobody types a colour, radius or font size anywhere else. A lint-style CI check greps composables for `Color(0x` and raw
   `.dp` radii outside `ui/theme` and fails.
-- Dark theme does not exist in the reference. Decision needed (section 11); `tokens.json` already nests colours under `light`
-  so a `dark` block can be added without restructuring.
+- Dark theme is included at launch. `tokens.json` keeps parallel `light` and `dark` palettes; dark is the default.
 
 ## 4. Android code structure
 
@@ -137,7 +138,7 @@ OverviewUi(deviceName, health: Connected | Searching | Paused | NeedsSetup, last
            trustedCount, computers: List<ComputerUi(name, status: Online | Away, lastSeen)>)
 ```
 
-- A computer's friendly name comes from the label stored at pairing; it can be renamed (needs a rename API in core).
+- A computer's friendly name comes from the computer/device peer name. Do not add a phone-side rename unless an existing core API supports it without a protocol change; do not create a divergent local-only label.
 - "Connection" and "sync" are separate in the design's own notice; the mapper exposes both (`reachable`, `lastSyncAt`).
 - Anything the app cannot know is omitted from the model, not faked.
 
@@ -164,7 +165,7 @@ connect, the network probe and diagnostics export. Because it is a separate pack
    what happens.
 7. **Desktop**: the design's sidebar layout is the desktop web UI. It needs a local web server surface for status, devices,
    history and settings (the browser companion exists; these views are new work).
-8. **No dark theme** in the reference.
+8. **Theme:** dark is the default, and light/system modes ship alongside it. Add and verify dark tokens without changing the approved layout.
 9. **Touch size and type size**: 10 to 12 px text and 29 px buttons are small for phones; the mobile theme scales up
    (minimum 12 sp body, 48 dp targets) while keeping the look.
 
@@ -183,13 +184,23 @@ link carried in the URL fragment so the secret never reaches a server.
 - **Unit tests**: `UiStateMapper` is pure and fully tested; components get previews, screens get state-driven previews.
 - **Order, one commit each**: (1) `tokens.json` generator and generated files, with the CI drift check; (2) theme and type;
   (3) components and previews; (4) navigation scaffold; (5) Overview; (6) Devices and pairing sheet; (7) Settings and details;
-  (8) setup/permission screen restyled; (9) engineering mode move; (10) Clipboard history, when its data exists.
+  (8) setup/permission screen restyled; (9) engineering mode move; (10) Clipboard history screen backed by the currently available core/runtime history; expand persistence/search/retention only as a separately tested capability.
 - Each step keeps the app working: the old screens stay until their replacement ships.
 
-## 12. Decisions needed from you
+## 12. Approved decisions
 
-1. Compose-only for Android as described, with the Styles API revisited later? (recommended)
-2. Dark theme: design one, or ship light only first?
-3. Name source and renaming: take names from the computer, allow rename on the phone?
-4. Clipboard history on the phone now, or after the core screens?
-5. Desktop: the reference HTML becomes the browser companion UI, and no native desktop GUI for now?
+These decisions were supplied by the project owner and are implementation constraints, not open questions:
+
+1. **Android:** Jetpack Compose with the small custom design system described above; keep the Styles API deferred.
+2. **Theme:** dark and light ship together; dark is the default.
+3. **Device identity:** derive the initial displayed device name from the computer/device peer name. Do not invent phone-side rename behaviour or a protocol change.
+4. **Clipboard:** include History in the core screens now. Display the copied content currently available from runtime/core history; until persistence is configured, the current copied item may appear in History. Use an honest empty state when there is no item. Do not claim durable history, search, retention, or deletion.
+5. **Desktop:** reuse the reference HTML/CSS in the existing browser companion and extend its local server API. Do not build a native desktop GUI now.
+
+## 13. Testing constraints
+
+- Use the existing GitHub Actions workflows and their current required checks as the source of truth. Do not weaken, replace, or bypass them.
+- Preserve the existing Gradle build/test, Xvfb-backed Linux integration test, CLI smoke test, bundled JavaScript syntax check, and JaCoCo 80% per-module line-coverage standards.
+- Add mapper unit tests for all real runtime states and unavailable data; Compose previews for light/dark and empty/loading/error/normal states; and browser tests for the desktop companion's navigation and interactions.
+- Inspect the workflow definitions before adding jobs or assuming task names. If emulator screenshots cannot run in current CI, keep them optional rather than introducing a failing hardware dependency.
+- The approved `docs/design/qlipbod-redesign-v2.html` remains the visual reference and must not be edited as part of implementation.
