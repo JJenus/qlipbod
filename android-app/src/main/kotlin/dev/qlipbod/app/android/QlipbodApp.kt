@@ -314,7 +314,7 @@ private fun SettingsScreen(
     }
     Panel {
         SectionHeader("Privacy & security")
-        SettingRow(Icons.Outlined.Shield, "Sync sensitive copies", "Passwords and one-time codes can be shared with trusted computers.")
+        SettingRow(Icons.Outlined.Lock, "Sync sensitive copies", "Passwords and one-time codes can be shared with trusted computers.")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(if (sensitiveSyncEnabled) "Enabled" else "Off (recommended)", Modifier.weight(1f), color = QlipbodTheme.colors.muted, fontSize = 12.sp)
             Switch(checked = sensitiveSyncEnabled, onCheckedChange = onSensitiveSyncChange)
