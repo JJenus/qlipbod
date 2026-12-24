@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import dev.qlipbod.app.android.ui.theme.QlipbodTheme
 import dev.qlipbod.app.android.ui.theme.UiTokens
 
@@ -24,7 +25,7 @@ fun Eyebrow(text: String, modifier: Modifier = Modifier) {
         color = QlipbodTheme.colors.eyebrow,
         fontSize = UiTokens.Type.eyebrowSizeSp.coerceAtLeast(12).sp,
         fontWeight = FontWeight(UiTokens.Type.eyebrowWeight),
-        letterSpacing = UiTokens.Type.eyebrowLetterSpacingEm.sp,
+        letterSpacing = UiTokens.Type.eyebrowLetterSpacingEm.em,
     )
 }
 
@@ -48,7 +49,7 @@ fun PageHeader(
                 color = QlipbodTheme.colors.ink,
                 fontSize = UiTokens.Type.h1SizeMobileSp.sp,
                 fontWeight = FontWeight(UiTokens.Type.h1Weight),
-                letterSpacing = UiTokens.Type.h1LetterSpacingEm.sp,
+                letterSpacing = UiTokens.Type.h1LetterSpacingEm.em,
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
