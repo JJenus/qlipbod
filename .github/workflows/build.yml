@@ -36,7 +36,11 @@ jobs:
             echo "# Build failure at ${GITHUB_SHA}"
             echo
             echo "## Gradle errors"
-            grep -E '^e: |FAILED|What went wrong|Execution failed|Could not|error:' gradle.log | head -80 || true
+            if [ -f gradle.log ]; then
+              grep -E '^e: |FAILED|What went wrong|Execution failed|Could not|error:' gradle.log | head -80 || true
+            else
+              echo "Gradle build did not start."
+            fi
             echo
             echo "## Failing tests"
             python3 scripts/ci/failing-tests.py
@@ -44,7 +48,7 @@ jobs:
             echo "## Android lint"
             python3 scripts/ci/lint-errors.py
           } > build-out/FAILURE.md
-          tail -300 gradle.log > build-out/gradle.log.tail
+          if [ -f gradle.log ]; then tail -300 gradle.log > build-out/gradle.log.tail; fi
           python3 scripts/adb/redact.py build-out
           bash scripts/e2e/push-diagnostics.sh build-out "build-${GITHUB_SHA::7}" || true
       - name: Smoke-test installed CLI
