@@ -15,7 +15,7 @@ KOTLIN_OUTPUT = ROOT / "android-app/src/main/kotlin/dev/qlipbod/app/android/ui/t
 
 
 def kebab(value: str) -> str:
-    return re.sub(r"([a-z0-9])([A-Z])", r"\\1-\\2", value).lower()
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", value).lower()
 
 
 def color_long(value: str) -> str:
@@ -38,16 +38,16 @@ def render_css(data: dict) -> str:
                 color_long(value)  # validates the color before it reaches CSS
                 rows.append(f"  {variable}: {value};")
         rows.append(f"  --q-shadow: {'none' if name == 'dark' else '0 8px 36px #19251e05'};")
-        return "\\n".join(rows)
+        return "\n".join(rows)
 
     return (
-        "/* Generated from docs/new-ui/tokens.json. Do not edit by hand. */\\n"
-        ":root {\\n  color-scheme: light;\\n" + palette("light") + "\\n}\\n"
-        ':root[data-theme="light"] {\\n  color-scheme: light;\\n' + palette("light") + "\\n}\\n"
-        ':root[data-theme="dark"] {\\n  color-scheme: dark;\\n' + palette("dark") + "\\n}\\n"
-        "@media (prefers-color-scheme: dark) {\\n  :root:not([data-theme]) {\\n"
-        "    color-scheme: dark;\\n" + palette("dark").replace("\\n", "\\n    ") +
-        "\\n  }\\n}\\n"
+        "/* Generated from docs/new-ui/tokens.json. Do not edit by hand. */\n"
+        ":root {\n  color-scheme: light;\n" + palette("light") + "\n}\n"
+        ':root[data-theme="light"] {\n  color-scheme: light;\n' + palette("light") + "\n}\n"
+        ':root[data-theme="dark"] {\n  color-scheme: dark;\n' + palette("dark") + "\n}\n"
+        "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n"
+        "    color-scheme: dark;\n" + palette("dark").replace("\n", "\n    ") +
+        "\n  }\n}\n"
     )
 
 
@@ -82,7 +82,7 @@ def render_kotlin(data: dict) -> str:
             rendered = f"{value}f" if isinstance(value, float) else str(value)
             lines.append(f"        const val {group[0].lower() + group[1:]}{prop[0].upper() + prop[1:]}{suffix} = {rendered}")
     lines.extend(("    }", "}", ""))
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def main() -> int:
