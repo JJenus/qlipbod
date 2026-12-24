@@ -23,7 +23,7 @@ fun ClipRow(
     content: String,
     metadata: String,
     modifier: Modifier = Modifier,
-    protected: Boolean = false,
+    isProtected: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -32,7 +32,7 @@ fun ClipRow(
             shape = QlipbodTheme.shapes.field,
         ) {
             Icon(
-                if (protected) Icons.Outlined.Lock else Icons.Outlined.ContentCopy,
+                if (isProtected) Icons.Outlined.Lock else Icons.Outlined.ContentCopy,
                 contentDescription = if (protected) "Protected clipboard item" else "Clipboard item",
                 modifier = Modifier.then(Modifier),
                 tint = QlipbodTheme.colors.neutralFg,
