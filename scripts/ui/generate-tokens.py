@@ -81,7 +81,7 @@ def render_kotlin(data: dict) -> str:
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 continue
             suffix = "Sp" if prop in ("size", "sizeMobile") else ("Em" if prop == "letterSpacing" else "")
-            rendered = f"{value}f" if isinstance(value, float) else str(value)
+            rendered = f"{value}f" if isinstance(value, float) or prop == "letterSpacing" else str(value)
             lines.append(f"        const val {group[0].lower() + group[1:]}{prop[0].upper() + prop[1:]}{suffix} = {rendered}")
     lines.extend(("    }", "}", ""))
     return "\n".join(lines)
