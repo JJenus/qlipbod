@@ -48,7 +48,7 @@ def render_css(data: dict) -> str:
         ':root[data-theme="light"] {\n  color-scheme: light;\n' + palette("light") + "\n}\n"
         ':root[data-theme="dark"] {\n  color-scheme: dark;\n' + palette("dark") + "\n}\n"
         "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n"
-        "    color-scheme: dark;\n    " + palette("dark").replace("\n", "\n    ") +
+        "    color-scheme: dark;\n  " + palette("dark").replace("\n", "\n  ") +
         "\n  }\n}\n"
     )
 
