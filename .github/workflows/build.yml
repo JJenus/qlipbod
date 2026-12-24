@@ -28,7 +28,7 @@ jobs:
       - name: Build, test, and assemble distribution
         run: |
           set -o pipefail
-          xvfb-run -a ./gradlew build :linux-app:installDist :sync-core:coverageReport :linux-app:jacocoTestReport --no-daemon --console=plain 2>&1 | tee gradle.log
+          xvfb-run -a ./gradlew build :android-app:testDebugUnitTest :linux-app:installDist :sync-core:coverageReport :linux-app:jacocoTestReport --no-daemon --console=plain 2>&1 | tee gradle.log
       - name: Publish failure details
         if: failure()
         env:
@@ -65,5 +65,6 @@ jobs:
           path: |
             sync-core/build/test-results/
             linux-app/build/test-results/
+            android-app/build/test-results/
             sync-core/build/reports/jacoco/
             linux-app/build/reports/jacoco/

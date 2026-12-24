@@ -1,0 +1,54 @@
+package dev.qlipbod.app.android.ui.state
+
+/** Health shown in normal UI; technical connection state stays in engineering mode. */
+enum class Health { Connected, Searching, Paused, NeedsSetup }
+
+enum class Reachability { Online, Away }
+
+data class ComputerUi(
+    val name: String,
+    val status: Reachability,
+    val statusLabel: String,
+    val lastSeen: String? = null,
+)
+
+/**
+ * Normal-UI view of [dev.qlipbod.app.android.QlipbodRuntime.Snapshot].
+ * Deliberately has no fingerprint, address, port, or device ID field (ui-architecture §5.10, §7).
+ */
+data class OverviewUi(
+    val deviceName: String,
+    val deviceType: String,
+    val health: Health,
+    val healthLabel: String,
+    val lastSync: String?,
+    val trustedCount: Int,
+    val liveConnections: Int,
+    val computers: List<ComputerUi>,
+    val lastReceived: String?,
+    val lastReceivedMeta: String?,
+    val notice: String?,
+    val error: String?,
+)
+
+enum class SetupRequirementId { Notifications, CopyListening, Battery }
+
+data class SetupRequirementUi(
+    val id: SetupRequirementId,
+    val title: String,
+    val description: String,
+    val granted: Boolean,
+    val status: String,
+    val actionLabel: String,
+    val showAppInfoAction: Boolean,
+)
+
+data class SetupUi(
+    val eyebrow: String,
+    val title: String,
+    val intro: String,
+    val requirements: List<SetupRequirementUi>,
+    val allAllowed: Boolean,
+    val notice: String,
+    val exitLabel: String,
+)

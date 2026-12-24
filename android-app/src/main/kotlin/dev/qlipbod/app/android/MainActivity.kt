@@ -15,17 +15,17 @@ import android.os.Handler
 import android.os.Looper
 import android.text.InputType
 import android.view.View
-import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import dev.qlipbod.app.android.ui.screens.setup.SetupScreen
+import dev.qlipbod.app.android.ui.state.SetupRequirementId
+import dev.qlipbod.app.android.ui.state.SetupUi
+import dev.qlipbod.app.android.ui.state.UiStateMapper
 import dev.qlipbod.app.android.ui.theme.QlipbodTheme
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -47,16 +47,7 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
     private var composeSnapshot by mutableStateOf(QlipbodRuntime.snapshot())
-    private lateinit var statusView: TextView
-    private lateinit var batteryView: TextView
-    private lateinit var fingerprintView: TextView
-    private lateinit var peersView: TextView
-    private lateinit var connectionsView: TextView
-    private lateinit var receivedView: TextView
-    private lateinit var copyListeningView: TextView
-    private lateinit var hostInput: EditText
-    private lateinit var portInput: EditText
-    private lateinit var pinInput: EditText
+    private var setupUi by mutableStateOf<SetupUi?>(null)
     private val ticker = object : Runnable {
         override fun run() {
             if (!isFinishing) {
@@ -72,7 +63,6 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var mainView: View
     private lateinit var setupView: View
-    private val setupRows = mutableMapOf<Requirements.Id, Pair<TextView, Button>>()
     private var showingMain = false
     private var showingSetup = false
     private var askedForNotifications = false
@@ -109,7 +99,21 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        setupView = buildSetupView()
+        setupView = ComposeView(this).apply {
+            setContent {
+                val state = setupUi
+                if (state != null) {
+                    QlipbodTheme(darkTheme = true) {
+                        SetupScreen(
+                            state = state,
+                            onGrant = ::grantSetupRequirement,
+                            onOpenAppInfo = ::openAppInfo,
+                            onExit = { finishAffinity() },
+                        )
+                    }
+                }
+            }
+        }
 
         applyDebugBypass(intent)
         enterCorrectScreen()
@@ -151,50 +155,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun buildSetupView(): View {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(24), dp(16), dp(16))
-        }
-        box.addView(TextView(this).apply {
-            text = "Set up Qlipbod"
-            textSize = 22f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        box.addView(TextView(this).apply {
-            text = "Qlipbod keeps your clipboards in sync, so it needs the permissions below. It will not run until every one is allowed. If you would rather not, choose Exit."
-            setPadding(0, dp(8), 0, dp(16))
-        })
-        for (item in Requirements.items(this)) {
-            box.addView(TextView(this).apply {
-                text = item.title
-                textSize = 16f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            })
-            box.addView(TextView(this).apply { text = item.why })
-            val status = TextView(this)
-            val grant = Button(this).apply { text = "Allow"; setOnClickListener { grantRequirement(item.id) } }
-            setupRows[item.id] = status to grant
-            box.addView(status)
-            box.addView(grant)
-            if (item.id == Requirements.Id.COPY_LISTENING) {
-                box.addView(Button(this).apply {
-                    text = "Open App info (restricted settings)"
-                    setOnClickListener { openAppInfo() }
-                })
-            }
-            box.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(12)) })
-        }
-        box.addView(Button(this).apply { text = "Exit"; setOnClickListener { finishAffinity() } })
-        return ScrollView(this).apply { addView(box) }
+    private fun updateSetupRows() {
+        setupUi = UiStateMapper.setup(Requirements.items(this))
     }
 
-    private fun updateSetupRows() {
-        for (item in Requirements.items(this)) {
-            val (status, grant) = setupRows[item.id] ?: continue
-            status.text = if (item.granted) "Allowed" else "Not allowed yet"
-            grant.visibility = if (item.granted) View.GONE else View.VISIBLE
-        }
+    private fun grantSetupRequirement(id: SetupRequirementId) {
+        grantRequirement(
+            when (id) {
+                SetupRequirementId.Notifications -> Requirements.Id.NOTIFICATIONS
+                SetupRequirementId.CopyListening -> Requirements.Id.COPY_LISTENING
+                SetupRequirementId.Battery -> Requirements.Id.BATTERY
+            },
+        )
     }
 
     private fun grantRequirement(id: Requirements.Id) {
@@ -423,5 +395,4 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }

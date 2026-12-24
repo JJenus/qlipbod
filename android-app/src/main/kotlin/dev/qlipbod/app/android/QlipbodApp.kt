@@ -65,6 +65,8 @@ import dev.qlipbod.app.android.ui.components.SettingRow
 import dev.qlipbod.app.android.ui.components.StatTile
 import dev.qlipbod.app.android.ui.components.StatusPill
 import dev.qlipbod.app.android.ui.components.QlipbodButton
+import dev.qlipbod.app.android.ui.state.Health
+import dev.qlipbod.app.android.ui.state.UiStateMapper
 import dev.qlipbod.app.android.ui.theme.QlipbodTheme
 
 private enum class AppTab(val label: String) {
@@ -162,7 +164,8 @@ private fun OverviewScreen(
     onScanPair: () -> Unit,
     onNearbyPair: () -> Unit,
 ) {
-    PageHeader("QLIPBOD", "Your devices", "Clipboard sync at a glance.")
+    val ui = UiStateMapper.overview(s, deviceName)
+    PageHeader("OVERVIEW", "Your devices", "Clipboard sync at a glance.")
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Surface(color = QlipbodTheme.colors.accentSoft, shape = MaterialTheme.shapes.large) {
@@ -172,31 +175,28 @@ private fun OverviewScreen(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(deviceName, color = QlipbodTheme.colors.ink, fontWeight = FontWeight.SemiBold)
-                Text("This phone", color = QlipbodTheme.colors.muted, fontSize = 12.sp)
+                Text(ui.deviceName, color = QlipbodTheme.colors.ink, fontWeight = FontWeight.SemiBold)
+                Text(ui.deviceType, color = QlipbodTheme.colors.muted, fontSize = 12.sp)
             }
             StatusPill(
-                when {
-                    !s.running -> "Stopped"
-                    s.paused -> "Paused"
-                    else -> "Running"
-                },
-                when {
-                    !s.running -> PillTone.Neutral
-                    s.paused -> PillTone.Warning
-                    else -> PillTone.Success
+                ui.healthLabel,
+                when (ui.health) {
+                    Health.Connected -> PillTone.Success
+                    Health.Searching -> PillTone.Warning
+                    Health.Paused -> PillTone.Warning
+                    Health.NeedsSetup -> PillTone.Neutral
                 },
             )
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            if (s.running) "Sync service listening on port ${s.port}." else "The sync service is not running.",
+            ui.notice ?: if (ui.lastSync != null) "Last sync ${ui.lastSync}." else "Ready to sync with your paired computers.",
             color = QlipbodTheme.colors.muted,
             fontSize = 13.sp,
         )
-        if (s.error != null) {
+        if (ui.error != null) {
             Spacer(Modifier.height(8.dp))
-            NoticeBanner(text = s.error, tone = NoticeTone.Danger)
+            NoticeBanner(text = ui.error, tone = NoticeTone.Danger)
         }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -210,18 +210,18 @@ private fun OverviewScreen(
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatTile("Trusted devices", s.pairedDevices.size.toString(), modifier = Modifier.weight(1f))
-        StatTile("Live connections", s.connections.size.toString(), modifier = Modifier.weight(1f))
+        StatTile("Trusted devices", ui.trustedCount.toString(), modifier = Modifier.weight(1f))
+        StatTile("Live connections", ui.liveConnections.toString(), modifier = Modifier.weight(1f))
     }
     Panel {
         SectionHeader("Clipboard")
         Spacer(Modifier.height(10.dp))
-        if (s.lastReceived.isNullOrBlank()) {
+        if (ui.lastReceived == null) {
             EmptyState(title = "Nothing received yet", description = "Clipboard items received from a paired computer will appear here.")
         } else {
             ClipRow(
-                content = s.lastReceived.take(220),
-                metadata = s.lastReceivedAt?.let { "Latest received · " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(it)) } ?: "Latest received",
+                content = ui.lastReceived.take(220),
+                metadata = ui.lastReceivedMeta ?: "Latest received",
             )
         }
         Spacer(Modifier.height(10.dp))
@@ -267,7 +267,7 @@ private fun DevicesScreen(s: QlipbodRuntime.Snapshot, onScan: () -> Unit, onNear
         } else {
             s.pairedDevices.forEachIndexed { index, device ->
                 if (index > 0) Spacer(Modifier.height(14.dp))
-                DeviceRow(device.label, "Fingerprint ${device.fingerprintHex.take(12)}…", "Trusted", PillTone.Neutral)
+                DeviceRow(device.label, "Paired computer", "Trusted", PillTone.Neutral)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -296,7 +296,7 @@ private fun SettingsScreen(
     PageHeader("PREFERENCES", "Settings", "Control how Qlipbod runs and what it shares.")
     Panel {
         SectionHeader("Sync service")
-        SettingRow(Icons.Outlined.Refresh, "Service state", if (s.running) "Listening on port ${s.port}" else "Stopped")
+        SettingRow(Icons.Outlined.Refresh, "Service state", if (s.running) "Listening for paired computers" else "Stopped")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (s.running) {
                 ActionButton(if (s.paused) "Resume sync" else "Pause sync", if (s.paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, onPauseToggle, Modifier.weight(1f))
