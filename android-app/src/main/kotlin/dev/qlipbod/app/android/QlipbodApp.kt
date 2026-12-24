@@ -56,6 +56,7 @@ import dev.qlipbod.app.android.ui.components.DeviceRow
 import dev.qlipbod.app.android.ui.components.EmptyState
 import dev.qlipbod.app.android.ui.components.Eyebrow
 import dev.qlipbod.app.android.ui.components.NoticeBanner
+import dev.qlipbod.app.android.ui.components.NoticeTone
 import dev.qlipbod.app.android.ui.components.PageHeader
 import dev.qlipbod.app.android.ui.components.Panel
 import dev.qlipbod.app.android.ui.components.PillTone
@@ -195,7 +196,7 @@ private fun OverviewScreen(
         )
         if (s.error != null) {
             Spacer(Modifier.height(8.dp))
-            NoticeBanner(text = s.error, tone = PillTone.Danger)
+            NoticeBanner(text = s.error, tone = NoticeTone.Danger)
         }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -209,8 +210,8 @@ private fun OverviewScreen(
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatTile("Trusted devices", s.pairedDevices.size.toString(), Modifier.weight(1f))
-        StatTile("Live connections", s.connections.size.toString(), Modifier.weight(1f))
+        StatTile("Trusted devices", s.pairedDevices.size.toString(), modifier = Modifier.weight(1f))
+        StatTile("Live connections", s.connections.size.toString(), modifier = Modifier.weight(1f))
     }
     Panel {
         SectionHeader("Clipboard")
