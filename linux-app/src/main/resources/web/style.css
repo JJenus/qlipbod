@@ -255,7 +255,7 @@ p {
   overflow-wrap: anywhere;
 }
 .clipboard-card textarea::placeholder {
-  color: #6b746a;
+  color: var(--muted);
 }
 .received-card textarea {
   background: var(--soft);
@@ -296,7 +296,7 @@ p {
   color: var(--primary-fg);
 }
 .primary:hover:not(:disabled) {
-  background: var(--q-color-accent-soft-border);
+  filter: brightness(0.94);
 }
 .secondary {
   background: var(--surface);
