@@ -1,10 +1,12 @@
 package dev.qlipbod.app.android.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Lock
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.qlipbod.app.android.ui.theme.QlipbodTheme
+import dev.qlipbod.app.android.ui.theme.UiTokens
 
 @Composable
 fun ClipRow(
@@ -28,15 +31,17 @@ fun ClipRow(
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Surface(
+            modifier = Modifier.size(UiTokens.Size.clipIconDp.dp),
             color = QlipbodTheme.colors.neutralBg,
             shape = QlipbodTheme.shapes.field,
         ) {
-            Icon(
-                if (isProtected) Icons.Outlined.Lock else Icons.Outlined.ContentCopy,
-                contentDescription = if (protected) "Protected clipboard item" else "Clipboard item",
-                modifier = Modifier.then(Modifier),
-                tint = QlipbodTheme.colors.neutralFg,
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    if (isProtected) Icons.Outlined.Lock else Icons.Outlined.ContentCopy,
+                    contentDescription = if (isProtected) "Protected clipboard item" else "Clipboard item",
+                    tint = QlipbodTheme.colors.neutralFg,
+                )
+            }
         }
         Spacer(Modifier.width(11.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
