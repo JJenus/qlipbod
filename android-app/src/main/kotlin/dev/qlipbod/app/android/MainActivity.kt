@@ -22,6 +22,11 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import dev.qlipbod.app.android.ui.theme.QlipbodTheme
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -41,6 +46,7 @@ import java.util.Locale
  */
 class MainActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
+    private var composeSnapshot by mutableStateOf(QlipbodRuntime.snapshot())
     private lateinit var statusView: TextView
     private lateinit var batteryView: TextView
     private lateinit var fingerprintView: TextView
@@ -74,131 +80,35 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = dp(16)
-            setPadding(pad, dp(24), pad, pad)
-        }
-        fun label(text: String, size: Float = 14f, bold: Boolean = false) = TextView(this).apply {
-            this.text = text
-            textSize = size
-            setTypeface(typeface, if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-        }
-        fun field(hint: String, inputType: Int = InputType.TYPE_CLASS_TEXT): EditText = EditText(this).apply {
-            this.hint = hint
-            this.inputType = inputType
-        }
-        fun button(text: String, onClick: () -> Unit) = Button(this).apply {
-            this.text = text
-            setOnClickListener { onClick() }
-        }
-        fun gap(h: Int = 8) = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(h))
-        }
-
-        root.addView(label("Qlipbod Android", 22f, true))
-        root.addView(label("Auto clipboard sync: copy once, available everywhere. No send action."))
-        root.addView(gap(12))
-
-        statusView = label("Status: stopped")
-        fingerprintView = label("Fingerprint: -")
-        peersView = label("Paired: -")
-        connectionsView = label("Connections: -")
-        receivedView = label("Last received: -")
-        copyListeningView = label("Copy listening: -")
-        root.addView(statusView)
-        root.addView(fingerprintView)
-        root.addView(peersView)
-        root.addView(connectionsView)
-        root.addView(receivedView)
-        root.addView(copyListeningView)
-        root.addView(gap(8))
-
-        val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        controls.addView(button("Start service") { startSyncService() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        controls.addView(button("Stop") { SyncService.stop(this); refresh() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        controls.addView(button("Refresh") { refresh() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(controls)
-        root.addView(button("Pause / Resume sync") { QlipbodRuntime.togglePause { renderOnMain() } })
-        root.addView(button("Enable copy listening") {
-            runCatching { startActivity(ClipboardCopyAccessibilityService.settingsIntent()) }
-                .onFailure { toast("Could not open accessibility settings") }
-        })
-        root.addView(button("Manual sync") {
-            QlipbodRuntime.manualSync(AndroidClipboard.readNow(this)) { renderOnMain() }
-            toast("Re-syncing current clipboard")
-        })
-        root.addView(gap(12))
-
-        root.addView(label("Pair a computer", 16f, true))
-        root.addView(label("On the computer run: qlipbod pair --listen, then scan the QR code. No camera: run qlipbod pair --listen --no-qr, then pick the computer here and type the 6-digit PIN. Paired devices reconnect on their own."))
-        root.addView(button("Scan QR to pair") { scanToPair() })
-        root.addView(button("No camera? Pair with a nearby computer (PIN)") { showNearbyComputers() })
-        root.addView(gap(8))
-
-        batteryView = label("")
-        root.addView(batteryView)
-        root.addView(button("Keep running in the background") { openBatterySettings() })
-        root.addView(label("Some phones (Xiaomi, Huawei, Oppo, OnePlus, Samsung) also have an \"autostart\" or \"sleeping apps\" list: allow Qlipbod there too, or Android may silently stop syncing."))
-        root.addView(gap(8))
-        root.addView(button("Manage paired computers") { showPairedComputers() })
-        root.addView(gap(8))
-        var syncSensitiveProgrammatic = false
-        val syncSensitiveSwitch = Switch(this).apply {
-            text = "Also sync passwords and other secret copies"
-            isChecked = QlipbodRuntime.syncSensitive(this@MainActivity)
-        }
-        syncSensitiveSwitch.setOnCheckedChangeListener { _, checked ->
-            if (syncSensitiveProgrammatic) return@setOnCheckedChangeListener
-            if (!checked) {
-                QlipbodRuntime.setSyncSensitive(this, false)
-                toast("Secret copies stay on this phone")
-                return@setOnCheckedChangeListener
+        mainView = ComposeView(this).apply {
+            setContent {
+                QlipbodTheme(darkTheme = true) {
+                    QlipbodApp(
+                        snapshot = composeSnapshot,
+                        deviceName = Build.MODEL?.takeIf { it.isNotBlank() } ?: "This phone",
+                        sensitiveSyncEnabled = QlipbodRuntime.syncSensitive(this@MainActivity),
+                        batteryExempt = QlipbodRuntime.isBatteryExempt(this@MainActivity),
+                        onStart = { startSyncService() },
+                        onStop = { SyncService.stop(this@MainActivity); refresh() },
+                        onRefresh = { refresh() },
+                        onPauseToggle = { QlipbodRuntime.togglePause { renderOnMain() } },
+                        onManualSync = {
+                            QlipbodRuntime.manualSync(AndroidClipboard.readNow(this@MainActivity)) { renderOnMain() }
+                            toast("Re-syncing current clipboard")
+                        },
+                        onScanPair = { scanToPair() },
+                        onNearbyPair = { showNearbyComputers() },
+                        onManageDevices = { showPairedComputers() },
+                        onCopyListening = {
+                            runCatching { startActivity(ClipboardCopyAccessibilityService.settingsIntent()) }
+                                .onFailure { toast("Could not open accessibility settings") }
+                        },
+                        onBatterySettings = { openBatterySettings() },
+                        onSensitiveSyncChange = { enabled -> confirmSensitiveSync(enabled) },
+                    )
+                }
             }
-            AlertDialog.Builder(this)
-                .setTitle("Sync secret copies?")
-                .setMessage("Passwords and one-time codes copied from a password manager will be sent to every paired computer and may appear in clip history there. Off by default for a reason.")
-                .setPositiveButton("Sync them") { _, _ -> QlipbodRuntime.setSyncSensitive(this, true) }
-                .setNegativeButton("Cancel") { _, _ -> syncSensitiveProgrammatic = true; syncSensitiveSwitch.isChecked = false; syncSensitiveProgrammatic = false }
-                .setOnCancelListener { syncSensitiveProgrammatic = true; syncSensitiveSwitch.isChecked = false; syncSensitiveProgrammatic = false }
-                .show()
         }
-        root.addView(syncSensitiveSwitch)
-        root.addView(label("Off by default: copies from password managers and one-time-code fields stay on this phone."))
-        root.addView(gap(8))
-
-        val manual = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-        hostInput = field("Desktop host/IP (e.g. 192.168.0.4)")
-        portInput = field("Port (sync 4343 / pairing 4344)", InputType.TYPE_CLASS_NUMBER)
-        pinInput = field("PIN (for pairing)", InputType.TYPE_CLASS_NUMBER)
-        portInput.setText("4343")
-        manual.addView(hostInput)
-        manual.addView(portInput)
-        manual.addView(button("Connect to host:port") {
-            val host = hostInput.text.toString().trim()
-            val port = portInput.text.toString().trim().toIntOrNull() ?: 0
-            if (host.isEmpty() || port <= 0) { toast("Enter host and port"); return@button }
-            QlipbodRuntime.connect(host, port) { renderOnMain() }
-            toast("Connecting…")
-        })
-        manual.addView(gap(4))
-        manual.addView(pinInput)
-        manual.addView(button("Pair with host:pair-port + PIN") {
-            val host = hostInput.text.toString().trim()
-            val port = portInput.text.toString().trim().toIntOrNull() ?: 0
-            val pin = pinInput.text.toString().trim()
-            if (host.isEmpty() || port <= 0 || pin.isEmpty()) { toast("Enter host, pairing port, PIN"); return@button }
-            QlipbodRuntime.pair(host, port, pin) { renderOnMain() }
-            toast("Pairing…")
-        })
-        root.addView(button("Manual connect (advanced)") {
-            manual.visibility = if (manual.visibility == View.GONE) View.VISIBLE else View.GONE
-        })
-        root.addView(manual)
-        root.addView(gap(12))
-        root.addView(label("Enable copy listening once in accessibility settings so copies made in other apps reach this service."))
-
-        mainView = ScrollView(this).apply { addView(root) }
         setupView = buildSetupView()
 
         applyDebugBypass(intent)
@@ -342,13 +252,7 @@ class MainActivity : ComponentActivity() {
         renderOnMain()
     }
 
-    private fun updateBatteryStatus() {
-        batteryView.text = if (QlipbodRuntime.isBatteryExempt(this)) {
-            "Background: allowed (battery optimization is off for Qlipbod)"
-        } else {
-            "Background: NOT allowed. Android may stop syncing when the screen is off."
-        }
-    }
+    private fun updateBatteryStatus() = Unit
 
     /** Asks Android to exempt the app from battery optimization; falls back to the settings list, then app details. */
     private fun openBatterySettings() {
@@ -497,16 +401,25 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun render() {
-        val s = QlipbodRuntime.snapshot()
-        val time = { ms: Long? -> ms?.let { SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(it)) } ?: "-" }
-        statusView.text = "Status: ${s.status}${if (s.running) " (port ${s.port})" else ""}${if (s.paused) " [PAUSED]" else ""}" +
-            (s.error?.let { "\nError: $it" } ?: "")
-        fingerprintView.text = "Fingerprint: ${s.fingerprint}"
-        peersView.text = "Paired (${s.paired.size}):\n" + s.paired.ifEmpty { listOf("(none)") }.joinToString("\n")
-        connectionsView.text = "Connections (${s.connections.size}):\n" + s.connections.ifEmpty { listOf("(none)") }.joinToString("\n")
-        receivedView.text = "Last received: ${time(s.lastReceivedAt)}\nLast auto/manual sync: ${time(s.lastSentAt)}\n" +
-            "Clipboard text: ${s.lastReceived?.take(200) ?: "-"}"
-        copyListeningView.text = "Copy listening: ${if (s.copyListening) "on" else "off (enable above)"}"
+        composeSnapshot = QlipbodRuntime.snapshot()
+    }
+
+    private fun confirmSensitiveSync(enabled: Boolean) {
+        if (!enabled) {
+            QlipbodRuntime.setSyncSensitive(this, false)
+            renderOnMain()
+            toast("Secret copies stay on this phone")
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Sync secret copies?")
+            .setMessage("Passwords and one-time codes copied from a password manager will be sent to every paired computer and may appear in clip history there. Off by default for a reason.")
+            .setPositiveButton("Sync them") { _, _ ->
+                QlipbodRuntime.setSyncSensitive(this, true)
+                renderOnMain()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

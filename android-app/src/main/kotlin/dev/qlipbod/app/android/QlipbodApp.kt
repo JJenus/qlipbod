@@ -1,0 +1,352 @@
+package dev.qlipbod.app.android
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.Computer
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
+import dev.qlipbod.app.android.ui.components.ClipRow
+import dev.qlipbod.app.android.ui.components.DeviceRow
+import dev.qlipbod.app.android.ui.components.EmptyState
+import dev.qlipbod.app.android.ui.components.Eyebrow
+import dev.qlipbod.app.android.ui.components.NoticeBanner
+import dev.qlipbod.app.android.ui.components.PageHeader
+import dev.qlipbod.app.android.ui.components.Panel
+import dev.qlipbod.app.android.ui.components.PillTone
+import dev.qlipbod.app.android.ui.components.SectionHeader
+import dev.qlipbod.app.android.ui.components.SettingRow
+import dev.qlipbod.app.android.ui.components.StatTile
+import dev.qlipbod.app.android.ui.components.StatusPill
+import dev.qlipbod.app.android.ui.components.QlipbodButton
+import dev.qlipbod.app.android.ui.theme.QlipbodTheme
+
+private enum class AppTab(val label: String) {
+    Overview("Overview"), Clipboard("Clipboard"), Devices("Devices"), Settings("Settings")
+}
+
+@Composable
+fun QlipbodApp(
+    snapshot: QlipbodRuntime.Snapshot,
+    deviceName: String,
+    sensitiveSyncEnabled: Boolean,
+    batteryExempt: Boolean,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+    onRefresh: () -> Unit,
+    onPauseToggle: () -> Unit,
+    onManualSync: () -> Unit,
+    onScanPair: () -> Unit,
+    onNearbyPair: () -> Unit,
+    onManageDevices: () -> Unit,
+    onCopyListening: () -> Unit,
+    onBatterySettings: () -> Unit,
+    onSensitiveSyncChange: (Boolean) -> Unit,
+) {
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val tabs = AppTab.entries
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    Scaffold(
+        containerColor = QlipbodTheme.colors.background,
+        bottomBar = {
+            if (!wide) {
+                NavigationBar(containerColor = QlipbodTheme.colors.surface) {
+                    tabs.forEachIndexed { index, tab ->
+                        NavigationBarItem(
+                            selected = selected == index,
+                            onClick = { selected = index },
+                            icon = { TabIcon(index) },
+                            label = { Text(tab.label) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { insets ->
+        Row(Modifier.fillMaxSize().padding(insets)) {
+            if (wide) {
+                NavigationRail(containerColor = QlipbodTheme.colors.surface) {
+                    tabs.forEachIndexed { index, tab ->
+                        NavigationRailItem(
+                            selected = selected == index,
+                            onClick = { selected = index },
+                            icon = { TabIcon(index) },
+                            label = { Text(tab.label) },
+                        )
+                    }
+                }
+            }
+            Column(
+                Modifier.weight(1f).fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                when (tabs[selected]) {
+                    AppTab.Overview -> OverviewScreen(snapshot, deviceName, onStart, onStop, onRefresh, onPauseToggle, onManualSync, onScanPair, onNearbyPair)
+                    AppTab.Clipboard -> ClipboardScreen(snapshot, onManualSync)
+                    AppTab.Devices -> DevicesScreen(snapshot, onScanPair, onNearbyPair, onManageDevices)
+                    AppTab.Settings -> SettingsScreen(snapshot, sensitiveSyncEnabled, batteryExempt, onPauseToggle, onCopyListening, onBatterySettings, onSensitiveSyncChange, onStart, onStop)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabIcon(index: Int) {
+    val image = when (index) {
+        0 -> Icons.Outlined.Home
+        1 -> Icons.Outlined.ContentCopy
+        2 -> Icons.Outlined.Devices
+        else -> Icons.Outlined.Settings
+    }
+    Icon(image, contentDescription = null)
+}
+
+@Composable
+private fun OverviewScreen(
+    s: QlipbodRuntime.Snapshot,
+    deviceName: String,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+    onRefresh: () -> Unit,
+    onPauseToggle: () -> Unit,
+    onManualSync: () -> Unit,
+    onScanPair: () -> Unit,
+    onNearbyPair: () -> Unit,
+) {
+    PageHeader("QLIPBOD", "Your devices", "Clipboard sync at a glance.")
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(color = QlipbodTheme.colors.accentSoft, shape = MaterialTheme.shapes.large) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Smartphone, contentDescription = null, tint = QlipbodTheme.colors.accent)
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(deviceName, color = QlipbodTheme.colors.ink, fontWeight = FontWeight.SemiBold)
+                Text("This phone", color = QlipbodTheme.colors.muted, fontSize = 12.sp)
+            }
+            StatusPill(
+                when {
+                    !s.running -> "Stopped"
+                    s.paused -> "Paused"
+                    else -> "Running"
+                },
+                when {
+                    !s.running -> PillTone.Neutral
+                    s.paused -> PillTone.Warning
+                    else -> PillTone.Success
+                },
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            if (s.running) "Sync service listening on port ${s.port}." else "The sync service is not running.",
+            color = QlipbodTheme.colors.muted,
+            fontSize = 13.sp,
+        )
+        if (s.error != null) {
+            Spacer(Modifier.height(8.dp))
+            NoticeBanner(text = s.error, tone = PillTone.Danger)
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (s.running) {
+                ActionButton(if (s.paused) "Resume" else "Pause", if (s.paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, onPauseToggle, Modifier.weight(1f))
+                ActionButton("Stop", Icons.Outlined.Stop, onStop, Modifier.weight(1f), secondary = true)
+            } else {
+                ActionButton("Start service", Icons.Outlined.PlayArrow, onStart, Modifier.weight(1f))
+            }
+            ActionButton("Refresh", Icons.Outlined.Refresh, onRefresh, Modifier.weight(1f), secondary = true)
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatTile("Trusted devices", s.pairedDevices.size.toString(), Modifier.weight(1f))
+        StatTile("Live connections", s.connections.size.toString(), Modifier.weight(1f))
+    }
+    Panel {
+        SectionHeader("Clipboard")
+        Spacer(Modifier.height(10.dp))
+        if (s.lastReceived.isNullOrBlank()) {
+            EmptyState(title = "Nothing received yet", description = "Clipboard items received from a paired computer will appear here.")
+        } else {
+            ClipRow(
+                content = s.lastReceived.take(220),
+                metadata = s.lastReceivedAt?.let { "Latest received · " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(it)) } ?: "Latest received",
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        TextButton(onClick = onManualSync) { Text("Re-sync current clipboard") }
+    }
+    Panel {
+        SectionHeader("Pair a computer")
+        Text("Connect a trusted computer to start sharing clipboard items.", color = QlipbodTheme.colors.muted, fontSize = 13.sp)
+        Spacer(Modifier.height(12.dp))
+        ActionButton("Scan QR code", Icons.Outlined.Computer, onScanPair, Modifier.fillMaxWidth())
+        TextButton(onClick = onNearbyPair) { Text("Pair nearby with a PIN") }
+    }
+}
+
+@Composable
+private fun ClipboardScreen(s: QlipbodRuntime.Snapshot, onManualSync: () -> Unit) {
+    PageHeader("YOUR CLIPS", "Clipboard", "The latest item received by this phone.")
+    Panel {
+        if (s.lastReceived.isNullOrBlank()) {
+            EmptyState(title = "No received clipboard item", description = "When a paired computer sends a clipboard item, the latest received item will show here.")
+        } else {
+            ClipRow(
+                content = s.lastReceived,
+                metadata = s.lastReceivedAt?.let { java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it)) } ?: "Received on this phone",
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        ActionButton("Re-sync current clipboard", Icons.Outlined.Refresh, onManualSync, Modifier.fillMaxWidth())
+        Text("This view currently shows the latest received item, not a searchable or retained history.", color = QlipbodTheme.colors.muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun DevicesScreen(s: QlipbodRuntime.Snapshot, onScan: () -> Unit, onNearby: () -> Unit, onManage: () -> Unit) {
+    PageHeader("TRUST", "Devices", "Computers paired with this phone.")
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionHeader("Trusted computers", Modifier.weight(1f))
+            StatusPill("${s.pairedDevices.size} paired", PillTone.Neutral)
+        }
+        if (s.pairedDevices.isEmpty()) {
+            EmptyState(title = "No paired computers", description = "Pair a computer to begin syncing.")
+        } else {
+            s.pairedDevices.forEachIndexed { index, device ->
+                if (index > 0) Spacer(Modifier.height(14.dp))
+                DeviceRow(device.label, "Fingerprint ${device.fingerprintHex.take(12)}…", "Trusted", PillTone.Neutral)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text("Live connections: ${s.connections.size}", color = QlipbodTheme.colors.muted, fontSize = 12.sp)
+        TextButton(onClick = onManage) { Text("Manage / forget paired computers") }
+    }
+    Panel {
+        SectionHeader("Add a computer")
+        ActionButton("Scan QR code", Icons.Outlined.Computer, onScan, Modifier.fillMaxWidth())
+        TextButton(onClick = onNearby) { Text("Pair with nearby computer using PIN") }
+    }
+}
+
+@Composable
+private fun SettingsScreen(
+    s: QlipbodRuntime.Snapshot,
+    sensitiveSyncEnabled: Boolean,
+    batteryExempt: Boolean,
+    onPauseToggle: () -> Unit,
+    onCopyListening: () -> Unit,
+    onBatterySettings: () -> Unit,
+    onSensitiveSyncChange: (Boolean) -> Unit,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+) {
+    PageHeader("PREFERENCES", "Settings", "Control how Qlipbod runs and what it shares.")
+    Panel {
+        SectionHeader("Sync service")
+        SettingRow(Icons.Outlined.Refresh, "Service state", if (s.running) "Listening on port ${s.port}" else "Stopped")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (s.running) {
+                ActionButton(if (s.paused) "Resume sync" else "Pause sync", if (s.paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, onPauseToggle, Modifier.weight(1f))
+                ActionButton("Stop service", Icons.Outlined.Stop, onStop, Modifier.weight(1f), secondary = true)
+            } else ActionButton("Start service", Icons.Outlined.PlayArrow, onStart, Modifier.fillMaxWidth())
+        }
+    }
+    Panel {
+        SectionHeader("Device & background")
+        SettingRow(Icons.Outlined.Smartphone, "Copy listening", if (s.copyListening) "Enabled in Android accessibility settings" else "Not enabled")
+        ActionButton(if (s.copyListening) "Review copy-listening access" else "Enable copy listening", Icons.Outlined.ContentCopy, onCopyListening, Modifier.fillMaxWidth(), secondary = true)
+        Spacer(Modifier.height(10.dp))
+        SettingRow(Icons.Outlined.BatteryChargingFull, "Background activity", if (batteryExempt) "Battery optimization is disabled" else "Android may restrict background syncing")
+        ActionButton("Battery settings", Icons.Outlined.Settings, onBatterySettings, Modifier.fillMaxWidth(), secondary = true)
+    }
+    Panel {
+        SectionHeader("Privacy & security")
+        SettingRow(Icons.Outlined.Shield, "Sync sensitive copies", "Passwords and one-time codes can be shared with trusted computers.")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (sensitiveSyncEnabled) "Enabled" else "Off (recommended)", Modifier.weight(1f), color = QlipbodTheme.colors.muted, fontSize = 12.sp)
+            Switch(checked = sensitiveSyncEnabled, onCheckedChange = onSensitiveSyncChange)
+        }
+        Text("Off by default. Enabling this sends matching secret copies to every paired computer.", color = QlipbodTheme.colors.muted, fontSize = 11.sp)
+    }
+    if (s.error != null) {
+        Panel { SectionHeader("Service error"); Text(s.error, color = QlipbodTheme.colors.danger) }
+    }
+}
+
+@Composable
+private fun ActionButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    secondary: Boolean = false,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(48.dp),
+        shape = QlipbodTheme.shapes.button,
+        colors = if (secondary) ButtonDefaults.buttonColors(
+            containerColor = QlipbodTheme.colors.secondaryButtonBg,
+            contentColor = QlipbodTheme.colors.secondaryButtonFg,
+        ) else ButtonDefaults.buttonColors(
+            containerColor = QlipbodTheme.colors.accent,
+            contentColor = QlipbodTheme.colors.accentButtonFg,
+        ),
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(7.dp))
+        Text(label, maxLines = 1, fontSize = 12.sp)
+    }
+}

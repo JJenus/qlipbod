@@ -59,7 +59,7 @@ fun SettingRow(
 private fun SettingRowPreview() {
     QlipbodTheme {
         SettingRow(
-            icon = androidx.compose.material.icons.Icons.Outlined.Security,
+            icon = androidx.compose.material.icons.Icons.Outlined.Shield,
             title = "Privacy & security",
             subtitle = "Control what gets shared",
         )
