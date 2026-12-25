@@ -157,7 +157,7 @@ object QlipbodCli {
                 val bind = java.net.InetAddress.getByName(command.webBind)
                 val tls = if (!bind.isLoopbackAddress || command.webHost != null)
                     BrowserTls.load(File(command.dataDir, "web")) else null
-                browser = BrowserCompanion(daemon, File(command.dataDir, "web"), port, bind, tls, command.webHost)
+                browser = BrowserCompanion(daemon, File(command.dataDir, "web"), port, bind, tls, command.webHost, settings = syncSettings)
             }
             return DaemonRuntime(
                 daemon = daemon,

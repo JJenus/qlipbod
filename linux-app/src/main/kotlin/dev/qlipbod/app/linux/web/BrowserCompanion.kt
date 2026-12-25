@@ -4,7 +4,11 @@ import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import com.sun.net.httpserver.HttpsConfigurator
 import com.sun.net.httpserver.HttpsServer
+import dev.qlipbod.sync.crypto.Hex
+import dev.qlipbod.sync.crypto.Sha256
 import dev.qlipbod.sync.daemon.SyncDaemon
+import dev.qlipbod.sync.protocol.SyncEvent
+import dev.qlipbod.sync.settings.SyncSettings
 import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -32,6 +36,7 @@ internal class BrowserCompanion(
     bind: InetAddress = InetAddress.getByName("127.0.0.1"),
     private val tls: BrowserTls.Material? = null,
     publicHost: String? = null,
+    private val settings: SyncSettings = SyncSettings(File(directory, SyncSettings.FILE_NAME)),
 ) : AutoCloseable {
     private class Problem(val status: Int, override val message: String) : RuntimeException(message)
     private val access = BrowserAccess(File(directory, "browser-clients.json"))
@@ -144,6 +149,76 @@ internal class BrowserCompanion(
                             put("label", if (isOwner) "Desktop owner" else browser!!.label)
                             put("remoteOrigin", remoteOrigin?.let(::JsonPrimitive) ?: JsonNull)
                         })
+                    }
+                    "/api/overview" -> {
+                        ownerOnly(isOwner); requireGet(exchange)
+                        val history = daemon.recentHistory(HISTORY_LIMIT)
+                        val devices = deviceEntries()
+                        val connected = daemon.connectedSessions().size
+                        val trusted = daemon.trustStore.all().size
+                        json(exchange, 200, buildJsonObject {
+                            put("paused", daemon.isSyncPaused())
+                            put("trustedCount", trusted)
+                            put("connectedCount", connected)
+                            put("historyCount", history.size)
+                            put("syncSensitive", settings.syncSensitive)
+                            put("historyRetentionDays", settings.historyRetentionDays?.let(::JsonPrimitive) ?: JsonNull)
+                            put("recent", buildJsonArray { history.take(3).forEach { add(historyJson(it)) } })
+                            put("devices", buildJsonArray { devices.forEach(::add) })
+                        })
+                    }
+                    "/api/devices" -> {
+                        ownerOnly(isOwner); requireGet(exchange)
+                        val devices = deviceEntries()
+                        json(exchange, 200, buildJsonObject {
+                            put("devices", buildJsonArray { devices.forEach(::add) })
+                        })
+                    }
+                    "/api/devices/revoke" -> {
+                        ownerOnly(isOwner); requirePost(exchange)
+                        val id = string(body(exchange, setOf("id")), "id")
+                        val peer = daemon.trustStore.all().firstOrNull {
+                            opaqueToken("d_", "device:${it.fingerprint.hex}") == id
+                        } ?: throw Problem(404, "trusted device not found")
+                        if (!daemon.unpair(peer.fingerprint)) throw Problem(404, "trusted device not found")
+                        json(exchange, 200, buildJsonObject { put("revoked", true) })
+                    }
+                    "/api/history" -> {
+                        ownerOnly(isOwner); requireGet(exchange)
+                        val history = daemon.recentHistory(HISTORY_LIMIT)
+                        json(exchange, 200, buildJsonObject {
+                            put("entries", buildJsonArray { history.forEach { add(historyJson(it)) } })
+                            put("retentionDays", settings.historyRetentionDays?.let(::JsonPrimitive) ?: JsonNull)
+                        })
+                    }
+                    "/api/history/delete" -> {
+                        ownerOnly(isOwner); requirePost(exchange)
+                        val id = string(body(exchange, setOf("id")), "id")
+                        val target = daemon.recentHistory(HISTORY_LIMIT).firstOrNull { clipToken(it) == id }
+                            ?: throw Problem(404, "history item not found")
+                        if (!daemon.deleteHistory(target.origin, target.sequence)) throw Problem(404, "history item not found")
+                        json(exchange, 200, buildJsonObject { put("deleted", true) })
+                    }
+                    "/api/history/clear" -> {
+                        ownerOnly(isOwner); requirePost(exchange); body(exchange, emptySet())
+                        json(exchange, 200, buildJsonObject { put("cleared", daemon.clearHistory()) })
+                    }
+                    "/api/settings" -> {
+                        ownerOnly(isOwner); requireGet(exchange)
+                        json(exchange, 200, settingsJson())
+                    }
+                    "/api/settings/sensitive" -> {
+                        ownerOnly(isOwner); requirePost(exchange)
+                        val enabled = boolean(body(exchange, setOf("enabled")), "enabled")
+                        settings.setSyncSensitive(enabled)
+                        json(exchange, 200, settingsJson())
+                    }
+                    "/api/settings/retention" -> {
+                        ownerOnly(isOwner); requirePost(exchange)
+                        val days = retentionDays(body(exchange, setOf("days")))
+                        settings.setHistoryRetentionDays(days)
+                        daemon.pruneHistory()
+                        json(exchange, 200, settingsJson())
                     }
                     "/api/clipboard" -> {
                         if (daemon.isSyncPaused()) throw Problem(423, "desktop sync is paused")
@@ -302,6 +377,72 @@ internal class BrowserCompanion(
 
     private fun ownerOnly(owner: Boolean) { if (!owner) throw Problem(403, "desktop owner permission required") }
 
+    private fun settingsJson(): JsonObject = buildJsonObject {
+        put("syncSensitive", settings.syncSensitive)
+        put("historyRetentionDays", settings.historyRetentionDays?.let(::JsonPrimitive) ?: JsonNull)
+    }
+
+    private fun deviceEntries(): List<JsonObject> {
+        val sessions = daemon.connectedSessions().associateBy { it.fingerprint }
+        return daemon.trustStore.all().map { peer ->
+            val live = sessions[peer.fingerprint.hex]
+            buildJsonObject {
+                put("id", opaqueToken("d_", "device:${peer.fingerprint.hex}"))
+                put("label", peer.label.ifBlank { "Paired device" })
+                put("online", daemon.isConnected(peer.fingerprint))
+                put("lastActivityEpochMillis", live?.lastActivityEpochMillis?.let(::JsonPrimitive) ?: JsonNull)
+            }
+        }
+    }
+
+    private fun historyJson(event: SyncEvent): JsonObject {
+        val fromThisDevice = event.origin == daemon.identity.deviceId
+        val kind = when {
+            event.sensitive -> "protected"
+            isLikelyCode(event.payload) -> "code"
+            else -> "text"
+        }
+        val source = if (fromThisDevice) "This device" else {
+            daemon.trustStore.all().firstOrNull { it.deviceId == event.origin }
+                ?.label?.takeIf { it.isNotBlank() } ?: "Paired device"
+        }
+        return buildJsonObject {
+            put("id", clipToken(event))
+            put("kind", kind)
+            put("text", if (event.sensitive) JsonNull else JsonPrimitive(event.payload))
+            put("fromThisDevice", fromThisDevice)
+            put("sourceLabel", source)
+            put("sentAtMillis", event.sentAtMillis?.let(::JsonPrimitive) ?: JsonNull)
+        }
+    }
+
+    private fun clipToken(event: SyncEvent) =
+        opaqueToken("c_", "clip:${event.origin.value}:${event.sequence}")
+
+    private fun opaqueToken(prefix: String, value: String): String =
+        prefix + Sha256.digestHex(value.toByteArray(Charsets.UTF_8)).take(24)
+
+    private fun isLikelyCode(text: String): Boolean =
+        text.isNotBlank() && CODE_PATTERN.containsMatchIn(text)
+
+    private fun boolean(body: JsonObject, key: String): Boolean {
+        val value = body[key] as? JsonPrimitive ?: throw Problem(400, "$key must be true or false")
+        if (value.isString || value.content !in setOf("true", "false")) {
+            throw Problem(400, "$key must be true or false")
+        }
+        return value.content == "true"
+    }
+
+    private fun retentionDays(body: JsonObject): Int? {
+        val value = body["days"] ?: throw Problem(400, "days must be a positive number or null")
+        if (value is JsonNull) return null
+        val primitive = value as? JsonPrimitive ?: throw Problem(400, "days must be a positive number or null")
+        if (primitive.isString) throw Problem(400, "days must be a positive number or null")
+        val days = primitive.content.toIntOrNull() ?: throw Problem(400, "days must be a positive number or null")
+        if (days <= 0) throw Problem(400, "days must be a positive number or null")
+        return days
+    }
+
     @Synchronized
     private fun allowRequest(address: String): Boolean {
         val now = System.nanoTime()
@@ -325,7 +466,21 @@ internal class BrowserCompanion(
 
     companion object {
         private const val MAX_BODY = 1_000_000
+        private const val HISTORY_LIMIT = 50
         private const val COOKIE = "__Host-qlipbod"
         private fun urlHost(host: String) = if (':' in host) "[$host]" else host
+
+        // Mirrors the Android Clipboard tab's conservative code heuristic. Ordinary prose that
+        // starts with a common word stays Text; only commands, declarations, or operators count.
+        private val CODE_PATTERN = Regex(
+            listOf(
+                """^\s*(?:\./)?(?:git|gradle|gradlew|npm|pnpm|yarn|docker|kubectl|curl|ssh|sudo|make|cargo|python3?|kotlinc?|java|node|adb|grep|rg|sed|awk|cd|ls|cat|echo)\s+\S""",
+                """\$\s+\S""",
+                """&&|\|\||=>|::|->|==|!=|[{}]""",
+                """^\s*(?:fun\s+[A-Za-z_]\w*\s*\(|val\s+[A-Za-z_]\w*\s*(?::|=)|var\s+[A-Za-z_]\w*\s*(?::|=)|(?:class|object|interface)\s+[A-Za-z_]\w*|def\s+[A-Za-z_]\w*\s*\(|import\s+[A-Za-z_][\w.]*|package\s+[A-Za-z_][\w.]*|(?:function|fn)\s+[A-Za-z_]\w*\s*\(|pub\s+fn\b|SELECT\s+.+\s+FROM\b|INSERT\s+INTO\b|UPDATE\s+\w+\s+SET\b|DELETE\s+FROM\b)""",
+                """</?[A-Za-z][A-Za-z0-9-]*(?:\s[^>]*)?>""",
+            ).joinToString("|"),
+            setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
+        )
     }
 }

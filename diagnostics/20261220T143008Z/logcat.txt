@@ -1,0 +1,804 @@
+--------- beginning of system
+12-20 14:00:57.673  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-20 14:00:57.673  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-20 14:00:57.673  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-20 14:00:58.293  1447  3932 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:00:59.460  1447  2154 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:01:01.154  1447  4056 W ActivityManager: Scheduling restart of crashed service com.sec.android.app.shealth/com.samsung.android.service.health.HealthService in 1000ms for connection
+12-20 14:01:09.814  1447  1752 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 10000ms for connection
+12-20 14:01:11.834  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1979ms for mem-pressure-event
+12-20 14:01:36.637  1447  2195 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:01:36.877  1447  1530 W ActivityManager: Stopping service due to app idle: u0a290 -1m3s275ms com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService
+12-20 14:02:22.729  1447  1832 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1000ms for connection
+12-20 14:02:22.803  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 29923ms for mem-pressure-event
+12-20 14:02:23.450  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 9275ms for mem-pressure-event
+12-20 14:02:25.462  1447  1494 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 14:02:25.463  1447  1494 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@a23158c
+12-20 14:03:10.886  1447  4053 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gcm.ACTION_TASK_READY cmp=com.google.android.gms/.nearby.sharing.SharingSyncService } U=0: not found
+12-20 14:03:10.887  1447  4053 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@35b3846
+12-20 14:03:24.419  1447  1531 W ActivityManager: Slow operation: 377ms so far, now at startProcess: returned from zygote!
+12-20 14:03:24.419  1447  1531 W ActivityManager: Slow operation: 377ms so far, now at startProcess: done updating battery stats
+12-20 14:03:24.419  1447  1531 W ActivityManager: Slow operation: 377ms so far, now at startProcess: building log message
+12-20 14:03:24.419  1447  1531 W ActivityManager: Slow operation: 377ms so far, now at startProcess: starting to update pids map
+12-20 14:03:24.419  1447  1531 W ActivityManager: Slow operation: 377ms so far, now at startProcess: done updating pids map
+12-20 14:03:24.419  1447  1531 W ActivityManager: Slow operation: 132ms so far, now at startProcess: asking zygote to start proc
+12-20 14:03:24.439  1447  1531 W ActivityManager: Slow operation: 152ms so far, now at startProcess: returned from zygote!
+12-20 14:03:24.440  1447  1531 W ActivityManager: Slow operation: 153ms so far, now at startProcess: done updating battery stats
+12-20 14:03:24.440  1447  1531 W ActivityManager: Slow operation: 153ms so far, now at startProcess: building log message
+12-20 14:03:24.440  1447  1531 W ActivityManager: Slow operation: 153ms so far, now at startProcess: starting to update pids map
+12-20 14:03:24.441  1447  1531 W ActivityManager: Slow operation: 154ms so far, now at startProcess: done updating pids map
+12-20 14:03:30.708  1447  4752 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:03:35.955  1447  4752 W ActivityManager: Unable to start service Intent { cmp=com.samsung.knox.securefolder/.common.provider.DebugService } U=0: not found
+12-20 14:03:36.642  1447  2195 W ActivityManager: Unable to start service Intent { cmp=com.samsung.knox.securefolder/.common.provider.DebugService } U=0: not found
+12-20 14:03:43.430  1447  1530 W ActivityManager: Stopping service due to app idle: u0a291 -1m19s558ms org.telegram.messenger/.NotificationsService
+12-20 14:03:43.761  1447  1832 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 1000ms for connection
+12-20 14:03:51.426  1447  2180 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.427  1447  2180 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@223fc0b
+12-20 14:03:51.465  1447  2180 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.466  1447  2180 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@c3b003d
+12-20 14:03:51.480  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.481  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@b5fe032
+12-20 14:03:51.485  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.485  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@6cde183
+12-20 14:03:51.501  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.502  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@eb11f00
+12-20 14:03:51.529  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.530  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@2dc6339
+12-20 14:03:51.539  1447  2180 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.539  1447  2180 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@8892b2c
+12-20 14:03:51.556  1447  2180 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.557  1447  2180 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@d96f9f5
+12-20 14:03:51.564  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.564  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@1ef438a
+12-20 14:03:51.576  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.577  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@2ffdfb
+12-20 14:03:51.584  1447  2180 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.584  1447  2180 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@ef3ce18
+12-20 14:03:51.591  1447  2180 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.592  1447  2180 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@52a4071
+12-20 14:03:51.599  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.599  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@b060e56
+12-20 14:03:51.607  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.608  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@6767ed7
+12-20 14:03:51.617  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.617  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@c63b3c4
+12-20 14:03:51.627  1447  2180 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.627  1447  2180 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@4d172ad
+12-20 14:03:51.636  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.636  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@cecb9e2
+12-20 14:03:51.644  1447  4753 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.644  1447  4753 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@63f8ca9
+12-20 14:03:51.650  1447  4753 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.650  1447  4753 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@9a0922e
+12-20 14:03:51.658  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.658  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@37c71cf
+12-20 14:03:51.664  1447  4753 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.665  1447  4753 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@bc3b75c
+12-20 14:03:51.673  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.673  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@15b4a65
+12-20 14:03:51.680  1447  1763 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.mdocstore.service.MDOC_STORE pkg=com.google.android.gms } U=0: not found
+12-20 14:03:51.680  1447  1763 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@3a7a33a
+12-20 14:03:55.552  1447  4753 W ActivityManager: Exception when unbinding service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:8
+12-20 14:03:55.552  1447  4753 W ActivityManager: android.os.DeadObjectException
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:653)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1445)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5138)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:3310)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:15021)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2966)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:3077)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1316)
+12-20 14:03:55.552  1447  4753 W ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1280)
+12-20 14:04:00.325  1447  2180 W ActivityManager: Scheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 10000ms for start-requested
+12-20 14:04:04.354  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 15971ms for mem-pressure-event
+12-20 14:04:05.789  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 4535ms for mem-pressure-event
+12-20 14:04:06.716  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 0ms for mem-pressure-event
+12-20 14:04:13.901  1447  1530 W ActivityManager: Stopping service due to app idle: u0a478 -59s855ms com.anthropic.claude/.chat.MessageSseService
+12-20 14:04:52.549  1447  1492 W ActivityManager: Unable to start service Intent { act=com.netflix.intent.action.BIND pkg=com.netflix.mediaclient } U=0: not found
+12-20 14:04:54.278  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: returned from zygote!
+12-20 14:04:54.291  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
+12-20 14:04:54.291  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
+12-20 14:04:54.291  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: starting to update pids map
+12-20 14:04:54.292  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-20 14:04:54.499  1447  4018 W ActivityManager: Slow operation: 105ms so far, now at attachApplicationLocked: before bindApplication
+12-20 14:04:54.500  1447  4018 W ActivityManager: Slow operation: 106ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-20 14:04:54.502  1447  4018 W ActivityManager: Slow operation: 108ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 14:04:54.502  1447  4018 W ActivityManager: Slow operation: 108ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 14:04:54.502  1447  4018 W ActivityManager: Slow operation: 108ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:04:54.504  1447  4018 W ActivityManager: Slow operation: 109ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 14:04:55.387  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-20 14:04:55.388  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating battery stats
+12-20 14:04:55.388  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: building log message
+12-20 14:04:55.388  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-20 14:04:55.388  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-20 14:04:56.588  1447  4055 W ActivityManager: Slow operation: 117ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:04:56.592  1447  4055 W ActivityManager: Slow operation: 121ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 14:04:56.659  1447  4056 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.PrivilegedProcessService0 in 10000ms for connection
+12-20 14:04:56.826  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.brave.browser/org.chromium.content.app.PrivilegedProcessService0 in 29777ms for mem-pressure-event
+12-20 14:04:57.355  1447  4752 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.libraries.search.assistant.invocation.android.voiceinteraction.sessionservice.assemblies.agsa.AgsaApaRemoteVoiceInteractionSessionService in 10000ms for connection
+12-20 14:04:57.389  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 6641
+12-20 14:04:59.393  1447  1531 W ActivityManager: Slow operation: 110ms so far, now at startProcess: returned from zygote!
+12-20 14:04:59.395  1447  1531 W ActivityManager: Slow operation: 112ms so far, now at startProcess: done updating battery stats
+12-20 14:04:59.399  1447  1531 W ActivityManager: Slow operation: 116ms so far, now at startProcess: building log message
+12-20 14:04:59.412  1447  1531 W ActivityManager: Slow operation: 129ms so far, now at startProcess: starting to update pids map
+12-20 14:04:59.413  1447  1531 W ActivityManager: Slow operation: 130ms so far, now at startProcess: done updating pids map
+12-20 14:04:59.971  1447  4752 W ActivityManager: Slow operation: 103ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:04:59.975  1447  4752 W ActivityManager: Slow operation: 107ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 14:05:01.118  1447  1531 W ActivityManager: Slow operation: 60ms so far, now at startProcess: returned from zygote!
+12-20 14:05:01.120  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating battery stats
+12-20 14:05:01.121  1447  1531 W ActivityManager: Slow operation: 63ms so far, now at startProcess: building log message
+12-20 14:05:01.122  1447  1531 W ActivityManager: Slow operation: 64ms so far, now at startProcess: starting to update pids map
+12-20 14:05:01.122  1447  1531 W ActivityManager: Slow operation: 64ms so far, now at startProcess: done updating pids map
+12-20 14:05:02.200  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: returned from zygote!
+12-20 14:05:02.200  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: done updating battery stats
+12-20 14:05:02.200  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: building log message
+12-20 14:05:02.208  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-20 14:05:02.208  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-20 14:05:02.629  1447  1752 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 14:05:02.631  1447  1762 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@9c2d9ec
+12-20 14:05:05.075  1447  4060 W ActivityManager: Exception when unbinding service com.samsung.android.authfw/.pass.PassService
+12-20 14:05:05.075  1447  4060 W ActivityManager: android.os.DeadObjectException
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:653)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1445)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5138)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:5663)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:14638)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3778)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3978)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1774)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:323)
+12-20 14:05:05.075  1447  4060 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:772)
+12-20 14:05:05.087  1447  4060 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 10000ms for connection
+12-20 14:05:05.753  1447  1763 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 30000ms for connection
+12-20 14:05:05.789  1447  1763 W ActivityManager: Not TGL 13335:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:05:05.831  1447  1763 W ActivityManager: Not TGL 13335:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:05:05.865  1447  4753 W ActivityManager: Not TGL 13335:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:05:05.901  1447  2195 W ActivityManager: Not TGL 13335:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:05:05.909  1447  4057 W ActivityManager: Not TGL 13335:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:05:05.933  1447  4752 W ActivityManager: Not TGL 13335:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:05:05.956  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 14809
+12-20 14:05:05.978  1447  2180 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.gsa.nowoverlayservice.DrawerOverlayService in 1000ms for connection
+12-20 14:05:05.994  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 27678
+12-20 14:05:07.264  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-20 14:05:07.264  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-20 14:05:07.268  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: building log message
+12-20 14:05:07.269  1447  1531 W ActivityManager: Slow operation: 56ms so far, now at startProcess: starting to update pids map
+12-20 14:05:07.269  1447  1531 W ActivityManager: Slow operation: 56ms so far, now at startProcess: done updating pids map
+12-20 14:05:09.249  1447  1531 W ActivityManager: Slow operation: 82ms so far, now at startProcess: returned from zygote!
+12-20 14:05:09.252  1447  1531 W ActivityManager: Slow operation: 85ms so far, now at startProcess: done updating battery stats
+12-20 14:05:09.253  1447  1531 W ActivityManager: Slow operation: 86ms so far, now at startProcess: building log message
+12-20 14:05:09.253  1447  1531 W ActivityManager: Slow operation: 86ms so far, now at startProcess: starting to update pids map
+12-20 14:05:09.253  1447  1531 W ActivityManager: Slow operation: 86ms so far, now at startProcess: done updating pids map
+12-20 14:05:10.446  1447  2180 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:05:11.036  1447  1531 W ActivityManager: Slow operation: 88ms so far, now at startProcess: done updating battery stats
+12-20 14:05:11.036  1447  1531 W ActivityManager: Slow operation: 88ms so far, now at startProcess: building log message
+12-20 14:05:11.036  1447  1531 W ActivityManager: Slow operation: 88ms so far, now at startProcess: starting to update pids map
+12-20 14:05:11.037  1447  1531 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating pids map
+12-20 14:05:14.987  1447  1530 W ActivityManager: Slow operation: 173ms so far, now at startProcess: done creating new process record
+12-20 14:05:14.987  1447  1530 W ActivityManager: Slow operation: 173ms so far, now at startProcess: stepping in to startProcess
+12-20 14:05:15.008  1447  1530 W ActivityManager: Slow operation: 194ms so far, now at startProcess: done starting proc!
+12-20 14:05:15.040  1447  1531 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating battery stats
+12-20 14:05:15.042  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: building log message
+12-20 14:05:15.042  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: starting to update pids map
+12-20 14:05:15.084  1447  1531 W ActivityManager: Slow operation: 96ms so far, now at startProcess: done updating pids map
+12-20 14:05:15.328  1447  4061 W ActivityManager: Slow operation: 52ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-20 14:05:17.715  1447  4061 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@987bb52
+12-20 14:05:17.720  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-20 14:05:17.720  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating battery stats
+12-20 14:05:17.721  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: building log message
+12-20 14:05:17.721  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-20 14:05:17.804  1447  1531 W ActivityManager: Slow operation: 149ms so far, now at startProcess: done updating pids map
+12-20 14:05:17.805  1447  1531 W ActivityManager: Slow operation: 91ms so far, now at startProcess: asking zygote to start proc
+12-20 14:05:17.839  1447  1531 W ActivityManager: Slow operation: 126ms so far, now at startProcess: returned from zygote!
+12-20 14:05:17.864  1447  1531 W ActivityManager: Slow operation: 150ms so far, now at startProcess: done updating battery stats
+12-20 14:05:17.864  1447  1531 W ActivityManager: Slow operation: 151ms so far, now at startProcess: building log message
+12-20 14:05:17.864  1447  1531 W ActivityManager: Slow operation: 151ms so far, now at startProcess: starting to update pids map
+12-20 14:05:17.870  1447  1531 W ActivityManager: Slow operation: 153ms so far, now at startProcess: done updating pids map
+12-20 14:05:18.071  1447  2154 W ActivityManager: Slow operation: 106ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:05:21.354  1447  4749 W ActivityManager: Slow operation: 121ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-20 14:05:21.366  1447  4749 W ActivityManager: Slow operation: 133ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 14:05:21.366  1447  4749 W ActivityManager: Slow operation: 133ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 14:05:21.370  1447  4749 W ActivityManager: Slow operation: 137ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:05:21.394  1447  2197 W ActivityManager: Scheduling restart of crashed service com.android.vending/com.google.android.finsky.billing.iab.InAppBillingService in 10000ms for connection
+12-20 14:05:21.467  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 2966
+12-20 14:05:21.491  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.android.vending/com.google.android.finsky.billing.iab.InAppBillingService in 29900ms for mem-pressure-event
+12-20 14:05:22.223  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.android.vending/com.google.android.finsky.billing.iab.InAppBillingService in 9168ms for mem-pressure-event
+12-20 14:05:23.413  1447  1939 W ActivityManager: Scheduling restart of crashed service com.zhiliaoapp.musically/org.chromium.content.app.SandboxedProcessService0:0 in 27978ms for connection
+12-20 14:05:23.424  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.android.vending/com.google.android.finsky.billing.iab.InAppBillingService in 17968ms for mem-pressure-event
+12-20 14:05:23.424  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.zhiliaoapp.musically/org.chromium.content.app.SandboxedProcessService0:0 in 47968ms for mem-pressure-event
+12-20 14:05:23.906  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 26011
+12-20 14:05:23.985  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.android.vending/com.google.android.finsky.billing.iab.InAppBillingService in 7406ms for mem-pressure-event
+12-20 14:05:25.011  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.android.vending/com.google.android.finsky.billing.iab.InAppBillingService in 0ms for mem-pressure-event
+12-20 14:05:25.081  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating battery stats
+12-20 14:05:25.081  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: building log message
+12-20 14:05:25.081  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-20 14:05:25.083  1447  1531 W ActivityManager: Slow operation: 71ms so far, now at startProcess: done updating pids map
+12-20 14:05:26.296  1447  1531 W ActivityManager: Slow operation: 123ms so far, now at startProcess: returned from zygote!
+12-20 14:05:26.360  1447  2197 W ActivityManager: Slow operation: 66ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:05:26.361  1447  1531 W ActivityManager: Slow operation: 188ms so far, now at startProcess: done updating battery stats
+12-20 14:05:26.361  1447  1531 W ActivityManager: Slow operation: 188ms so far, now at startProcess: building log message
+12-20 14:05:26.361  1447  1531 W ActivityManager: Slow operation: 188ms so far, now at startProcess: starting to update pids map
+12-20 14:05:26.364  1447  1531 W ActivityManager: Slow operation: 191ms so far, now at startProcess: done updating pids map
+12-20 14:05:27.272  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: returned from zygote!
+12-20 14:05:27.272  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating battery stats
+12-20 14:05:27.272  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: building log message
+12-20 14:05:27.273  1447  1531 W ActivityManager: Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-20 14:05:27.273  1447  1531 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating pids map
+12-20 14:05:27.910  1447  1531 W ActivityManager: Slow operation: 141ms so far, now at startProcess: done updating battery stats
+12-20 14:05:27.910  1447  1531 W ActivityManager: Slow operation: 141ms so far, now at startProcess: building log message
+12-20 14:05:27.910  1447  1531 W ActivityManager: Slow operation: 141ms so far, now at startProcess: starting to update pids map
+12-20 14:05:27.916  1447  1531 W ActivityManager: Slow operation: 147ms so far, now at startProcess: done updating pids map
+12-20 14:05:28.552  1447  4749 W ActivityManager: Scheduling restart of crashed service com.samsung.android.app.galaxyfinder/.acceleration.AppCoreService in 1120ms for start-requested
+12-20 14:05:29.688  1447  4052 W ActivityManager: Slow operation: 52ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:05:32.264  1447  1531 W ActivityManager: Slow operation: 71ms so far, now at startProcess: returned from zygote!
+12-20 14:05:32.264  1447  1531 W ActivityManager: Slow operation: 71ms so far, now at startProcess: done updating battery stats
+12-20 14:05:32.265  1447  1531 W ActivityManager: Slow operation: 72ms so far, now at startProcess: building log message
+12-20 14:05:32.265  1447  1531 W ActivityManager: Slow operation: 72ms so far, now at startProcess: starting to update pids map
+12-20 14:05:32.267  1447  1531 W ActivityManager: Slow operation: 74ms so far, now at startProcess: done updating pids map
+12-20 14:05:32.417  1447  1763 W ActivityManager: Binding with unknown activity: Token{a858f9f ActivityRecord{9ac8ec u0 com.linkedin.android/.authenticator.LaunchActivityDefault} t-1 f}}}
+12-20 14:05:32.431  1447  4748 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@75e8376
+12-20 14:05:34.217  1447  4748 W ActivityManager: Slow operation: 60ms so far, now at attachApplicationLocked: before bindApplication
+12-20 14:05:34.217  1447  4748 W ActivityManager: Slow operation: 61ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-20 14:05:34.219  1447  4748 W ActivityManager: Slow operation: 63ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 14:05:34.219  1447  4748 W ActivityManager: Slow operation: 63ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 14:05:34.219  1447  4748 W ActivityManager: Slow operation: 63ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:05:34.221  1447  4748 W ActivityManager: Slow operation: 65ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 14:05:35.706  1447  4748 W ActivityManager: Unable to start service Intent { act=com.netflix.intent.action.BIND pkg=com.netflix.mediaclient } U=0: not found
+12-20 14:05:36.681  1447  1531 W ActivityManager: Slow operation: 1164ms so far, now at startProcess: returned from zygote!
+12-20 14:05:36.681  1447  1531 W ActivityManager: Slow operation: 1164ms so far, now at startProcess: done updating battery stats
+12-20 14:05:36.682  1447  1531 W ActivityManager: Slow operation: 1165ms so far, now at startProcess: building log message
+12-20 14:05:36.682  1447  1531 W ActivityManager: Slow operation: 1165ms so far, now at startProcess: starting to update pids map
+12-20 14:05:36.682  1447  1531 W ActivityManager: Slow operation: 1165ms so far, now at startProcess: done updating pids map
+12-20 14:05:36.683  1447  1531 W ActivityManager: Slow operation: 680ms so far, now at startProcess: asking zygote to start proc
+12-20 14:05:36.725  1447  1531 W ActivityManager: Slow operation: 722ms so far, now at startProcess: returned from zygote!
+12-20 14:05:36.726  1447  1531 W ActivityManager: Slow operation: 723ms so far, now at startProcess: done updating battery stats
+12-20 14:05:36.726  1447  1531 W ActivityManager: Slow operation: 723ms so far, now at startProcess: building log message
+12-20 14:05:36.726  1447  1531 W ActivityManager: Slow operation: 723ms so far, now at startProcess: starting to update pids map
+12-20 14:05:36.728  1447  1531 W ActivityManager: Slow operation: 725ms so far, now at startProcess: done updating pids map
+12-20 14:05:40.917  1447  3932 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@4590ed6
+12-20 14:05:41.869  1447  1531 W ActivityManager: Slow operation: 67ms so far, now at startProcess: returned from zygote!
+12-20 14:05:41.869  1447  1531 W ActivityManager: Slow operation: 67ms so far, now at startProcess: done updating battery stats
+12-20 14:05:41.870  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
+12-20 14:05:41.870  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: starting to update pids map
+12-20 14:05:41.870  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating pids map
+12-20 14:05:42.089  1447  3444 W ActivityManager: Slow operation: 76ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 14:05:42.089  1447  3444 W ActivityManager: Slow operation: 76ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 14:05:42.115  1447  3444 W ActivityManager: Slow operation: 102ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:05:42.120  1447  3444 W ActivityManager: Slow operation: 107ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-20 14:05:42.121  1447  1531 W ActivityManager: Slow operation: 128ms so far, now at startProcess: done updating battery stats
+12-20 14:05:42.121  1447  1531 W ActivityManager: Slow operation: 128ms so far, now at startProcess: building log message
+12-20 14:05:42.122  1447  1531 W ActivityManager: Slow operation: 129ms so far, now at startProcess: starting to update pids map
+12-20 14:05:42.135  1447  1531 W ActivityManager: Slow operation: 142ms so far, now at startProcess: done updating pids map
+12-20 14:05:42.196  1447  1763 W ActivityManager: Slow operation: 57ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:05:42.395  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: returned from zygote!
+12-20 14:05:42.396  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating battery stats
+12-20 14:05:42.396  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: building log message
+12-20 14:05:42.396  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: starting to update pids map
+12-20 14:05:42.396  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating pids map
+12-20 14:05:43.650  1447  1531 W ActivityManager: Slow operation: 56ms so far, now at startProcess: returned from zygote!
+12-20 14:05:43.651  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: done updating battery stats
+12-20 14:05:43.651  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: building log message
+12-20 14:05:43.651  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: starting to update pids map
+12-20 14:05:43.652  1447  1531 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-20 14:05:44.117  1447  2168 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:3 in 10000ms for connection
+12-20 14:05:45.884  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-20 14:05:45.884  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-20 14:05:45.885  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
+12-20 14:05:45.885  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-20 14:05:45.886  1447  1531 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-20 14:05:48.504  1447  1531 W ActivityManager: Slow operation: 53ms so far, now at startProcess: returned from zygote!
+12-20 14:05:48.505  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating battery stats
+12-20 14:05:48.505  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: building log message
+12-20 14:05:48.505  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: starting to update pids map
+12-20 14:05:48.506  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating pids map
+12-20 14:06:10.422  1447  1530 W ActivityManager: Stopping service due to app idle: u0a481 -1m15s594ms com.spotify.music/com.spotify.musicappplatform.state.foregroundkeeperservice.impl.ForegroundKeeperService
+12-20 14:06:26.859  1447  4054 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 1000ms for connection
+12-20 14:06:26.967  1447  4054 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.PrivilegedProcessService0 in 10892ms for connection
+12-20 14:06:27.315  1447  1531 W ActivityManager: Slow operation: 96ms so far, now at startProcess: returned from zygote!
+12-20 14:06:27.362  1447  1531 W ActivityManager: Slow operation: 143ms so far, now at startProcess: done updating battery stats
+12-20 14:06:27.362  1447  1531 W ActivityManager: Slow operation: 143ms so far, now at startProcess: building log message
+12-20 14:06:27.362  1447  1531 W ActivityManager: Slow operation: 143ms so far, now at startProcess: starting to update pids map
+12-20 14:06:27.362  1447  1531 W ActivityManager: Slow operation: 143ms so far, now at startProcess: done updating pids map
+12-20 14:06:27.970  1447  1531 W ActivityManager: Slow operation: 104ms so far, now at startProcess: returned from zygote!
+12-20 14:06:27.971  1447  1531 W ActivityManager: Slow operation: 105ms so far, now at startProcess: done updating battery stats
+12-20 14:06:27.971  1447  1531 W ActivityManager: Slow operation: 105ms so far, now at startProcess: building log message
+12-20 14:06:27.972  1447  1531 W ActivityManager: Slow operation: 106ms so far, now at startProcess: starting to update pids map
+12-20 14:06:27.972  1447  1531 W ActivityManager: Slow operation: 106ms so far, now at startProcess: done updating pids map
+12-20 14:06:29.753  1447  1752 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:1 in 10000ms for connection
+12-20 14:06:35.109  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-20 14:06:35.110  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-20 14:06:35.110  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
+12-20 14:06:35.110  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-20 14:06:35.110  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-20 14:06:37.943  1447  2154 W ActivityManager: Scheduling restart of crashed service com.android.vending/com.google.frameworks.client.data.android.server.play.BackgroundProcessEndpointService in 10000ms for connection
+12-20 14:06:38.676  1447  2195 W ActivityManager: Scheduling restart of crashed service com.spotify.music/org.chromium.content.app.SandboxedProcessService0:0 in 10000ms for connection
+12-20 14:06:42.103  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 19461
+12-20 14:06:43.175  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 18818
+12-20 14:06:52.517  1447  1530 W ActivityManager: Stopping service due to app idle: u0a290 -1m28s542ms com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService
+12-20 14:06:52.597  1447  2169 W ActivityManager: Exception when unbinding service com.samsung.android.samsungpass/.passservice.PassService
+12-20 14:06:52.597  1447  2169 W ActivityManager: android.os.DeadObjectException
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:653)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1445)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5138)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:5663)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:14638)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3778)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3978)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1774)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:323)
+12-20 14:06:52.597  1447  2169 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:772)
+12-20 14:06:52.601  1447  2169 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 10000ms for connection
+12-20 14:07:49.412  1447  4055 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 14:08:18.555  1447  1763 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:09:09.111  1447  1530 W ActivityManager: Stopping service due to app idle: u0a290 -1m19s779ms com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService
+12-20 14:09:59.681  1447  4748 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:10:00.899  1447  4052 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:10:37.892  1447  4054 W ActivityManager: Slow operation: 59ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:10:43.246  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 15371
+12-20 14:11:37.416  1447  2180 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 14:12:18.341  1447  1763 W ActivityManager: Exception when unbinding service com.google.android.gm/org.chromium.content.app.SandboxedProcessService0:0
+12-20 14:12:18.341  1447  1763 W ActivityManager: android.os.DeadObjectException
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:653)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1445)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5138)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:5663)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:14638)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3778)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3978)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1774)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:323)
+12-20 14:12:18.341  1447  1763 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:772)
+12-20 14:12:18.347  1447  1763 W ActivityManager: Not TGL 12271:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:12:18.355  1447  1763 W ActivityManager: Not TGL 12271:com.android.server.am.ProcessRecord.killLocked:1194 com.android.server.am.OomAdjuster.updateAndTrimProcessLSP:1428 
+12-20 14:12:18.369  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 11983
+12-20 14:13:51.384  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 17642
+12-20 14:13:57.476  1447  1832 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1000ms for connection
+12-20 14:15:02.743  1447  1832 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 1000ms for connection
+12-20 14:15:54.188  1447  1531 W ActivityManager: Slow operation: 94ms so far, now at startProcess: returned from zygote!
+12-20 14:15:54.188  1447  1531 W ActivityManager: Slow operation: 94ms so far, now at startProcess: done updating battery stats
+12-20 14:15:54.188  1447  1531 W ActivityManager: Slow operation: 94ms so far, now at startProcess: building log message
+12-20 14:15:54.188  1447  1531 W ActivityManager: Slow operation: 94ms so far, now at startProcess: starting to update pids map
+12-20 14:15:54.188  1447  1531 W ActivityManager: Slow operation: 94ms so far, now at startProcess: done updating pids map
+12-20 14:15:55.447  1447  1519 W ActivityManager: Unable to start service Intent { cmp=com.samsung.android.app.tips/.TipsIntentService (has extras) } U=0: not found
+12-20 14:16:02.045  1447  1531 W ActivityManager: Slow operation: 727ms so far, now at startProcess: returned from zygote!
+12-20 14:16:02.045  1447  1531 W ActivityManager: Slow operation: 727ms so far, now at startProcess: done updating battery stats
+12-20 14:16:02.053  1447  1531 W ActivityManager: Slow operation: 735ms so far, now at startProcess: building log message
+12-20 14:16:02.055  1447  1531 W ActivityManager: Slow operation: 736ms so far, now at startProcess: starting to update pids map
+12-20 14:16:02.055  1447  1531 W ActivityManager: Slow operation: 737ms so far, now at startProcess: done updating pids map
+12-20 14:16:02.231  1447  4754 W ActivityManager: Slow operation: 103ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:16:32.167  1447  1492 W ActivityManager: Scheduling restart of crashed service com.linkedin.android/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-20 14:16:32.196  1447  1492 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 14:16:32.197  1447  1492 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@d22ec75
+12-20 14:16:32.431  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 17031
+12-20 14:16:50.536  1447  1530 W ActivityManager: Stopping service due to app idle: u0a290 -5m13s178ms com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService
+12-20 14:17:24.225  1447  1530 W ActivityManager: Stopping service due to app idle: u0a262 -1m31s626ms com.facebook.katana/com.facebook.mqtt.service.MqttServiceV2
+12-20 14:17:28.287  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 32705
+12-20 14:17:48.646  1447  1530 W ActivityManager: Stopping service due to app idle: u0a291 -1m19s555ms org.telegram.messenger/.NotificationsService
+12-20 14:21:25.155  1447  3444 W ActivityManager: Scheduling restart of crashed service com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService in 1000ms for start-requested
+12-20 14:21:26.203  1447  3444 W ActivityManager: Stopping service due to app idle: u0a290 -2m18s569ms com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService
+12-20 14:21:26.553  1447  4053 W ActivityManager: Service done with onDestroy, but executeNesting=2: ServiceRecord{3dbdfd5 u0 com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService}
+12-20 14:21:27.517  1447  3444 W ActivityManager: Background start not allowed: service Intent { act=com.whatsapp.messageservice.messaging.MessageService.START cmp=com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService } to com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService from pid=8561 uid=10290 pkg=com.whatsapp.w4b startFg?=false
+12-20 14:22:51.910  1447  4053 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-20 14:24:27.645  1447  4754 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 1000ms for connection
+12-20 14:25:52.777  1447  4748 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 14:26:35.658  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 1085
+12-20 14:26:37.424  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 1605
+12-20 14:27:27.275  1447  4057 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-20 14:27:37.778  1447  1531 W ActivityManager: Slow operation: 416ms so far, now at startProcess: returned from zygote!
+12-20 14:27:37.778  1447  1531 W ActivityManager: Slow operation: 416ms so far, now at startProcess: done updating battery stats
+12-20 14:27:37.778  1447  1531 W ActivityManager: Slow operation: 416ms so far, now at startProcess: building log message
+12-20 14:27:37.778  1447  1531 W ActivityManager: Slow operation: 416ms so far, now at startProcess: starting to update pids map
+12-20 14:27:37.779  1447  1531 W ActivityManager: Slow operation: 417ms so far, now at startProcess: done updating pids map
+12-20 14:30:55.350  1447  3920 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:30:56.582  1447  1492 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:33:53.910  1447  3444 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:34:35.918  1447  1447 E ActivityManager: Cancel pending or running compactions as system is awake
+12-20 14:35:06.180  1447  1530 W ActivityManager: Stopping service due to app idle: u0a291 -2m20s493ms org.telegram.messenger/.NotificationsService
+12-20 14:35:09.204  1447  4059 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1000ms for connection
+12-20 14:35:09.303  1447  4061 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 14:35:09.304  1447  4061 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@a0e156a
+12-20 14:35:23.976  1447  1531 W ActivityManager: Slow operation: 269ms so far, now at startProcess: returned from zygote!
+12-20 14:35:23.977  1447  1531 W ActivityManager: Slow operation: 270ms so far, now at startProcess: done updating battery stats
+12-20 14:35:23.977  1447  1531 W ActivityManager: Slow operation: 270ms so far, now at startProcess: building log message
+12-20 14:35:23.977  1447  1531 W ActivityManager: Slow operation: 270ms so far, now at startProcess: starting to update pids map
+12-20 14:35:23.977  1447  1531 W ActivityManager: Slow operation: 270ms so far, now at startProcess: done updating pids map
+12-20 14:35:23.977  1447  1531 W ActivityManager: Slow operation: 108ms so far, now at startProcess: asking zygote to start proc
+12-20 14:35:23.998  1447  1531 W ActivityManager: Slow operation: 129ms so far, now at startProcess: returned from zygote!
+12-20 14:35:24.000  1447  1531 W ActivityManager: Slow operation: 131ms so far, now at startProcess: done updating battery stats
+12-20 14:35:24.000  1447  1531 W ActivityManager: Slow operation: 131ms so far, now at startProcess: building log message
+12-20 14:35:24.000  1447  1531 W ActivityManager: Slow operation: 131ms so far, now at startProcess: starting to update pids map
+12-20 14:35:24.001  1447  1531 W ActivityManager: Slow operation: 132ms so far, now at startProcess: done updating pids map
+12-20 14:36:26.322  1447  1447 E ActivityManager: Cancel pending or running compactions as system is awake
+12-20 14:36:26.395  1447  4055 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:37:04.100  1447  3444 W ActivityManager: Scheduling restart of crashed service com.sec.android.app.shealth/com.samsung.android.service.health.HealthService in 1000ms for connection
+12-20 14:40:46.893  1447  2862 W ActivityManager: cgroup.freeze not present
+12-20 14:40:47.013  1447  1763 W ActivityManager: cgroup.freeze not present
+12-20 14:40:47.050  1447  2862 W ActivityManager: cgroup.freeze not present
+12-20 14:41:10.520  1447  4752 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1000ms for connection
+12-20 14:41:10.671  1447  4752 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 14:41:14.610  1447  4754 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.PrivilegedProcessService0 in 1000ms for connection
+12-20 14:41:28.661  1447  4754 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:1 in 1000ms for connection
+12-20 14:45:56.487  1447  1494 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:47:17.418  1447  1494 W ActivityManager: Unable to start service Intent { cmp=com.samsung.knox.securefolder/.common.provider.DebugService } U=0: not found
+12-20 14:48:04.119  1447  1531 W ActivityManager: Slow operation: 645ms so far, now at startProcess: returned from zygote!
+12-20 14:48:04.120  1447  1531 W ActivityManager: Slow operation: 646ms so far, now at startProcess: done updating battery stats
+12-20 14:48:04.120  1447  1531 W ActivityManager: Slow operation: 646ms so far, now at startProcess: building log message
+12-20 14:48:04.120  1447  1531 W ActivityManager: Slow operation: 646ms so far, now at startProcess: starting to update pids map
+12-20 14:48:04.120  1447  1531 W ActivityManager: Slow operation: 646ms so far, now at startProcess: done updating pids map
+12-20 14:48:47.130  1447  2195 W ActivityManager: cgroup.freeze not present
+12-20 14:48:47.257  1447  1762 W ActivityManager: cgroup.freeze not present
+12-20 14:48:47.320  1447  1762 W ActivityManager: cgroup.freeze not present
+12-20 14:49:36.786  1447  1832 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1000ms for connection
+12-20 14:49:38.947  1447  4749 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 14:49:42.861  1447  1530 W ActivityManager: Stopping service due to app idle: u0a262 -1m44s119ms com.facebook.katana/com.facebook.mqtt.service.MqttServiceV2
+12-20 14:50:03.363  1447  4060 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 14:50:03.364  1447  4060 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@5faa24e
+12-20 14:50:29.761  1447  4056 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:50:30.701  1447  4055 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-20 14:50:31.621  1447  4055 W ActivityManager: Broadcast Intent { act=com.sec.intent.action.CP_CHAN_INFO flg=0x1000010 (has extras) } not ordered but result callback requested!
+12-20 14:50:41.182  1447  1531 W ActivityManager: Slow operation: 391ms so far, now at startProcess: returned from zygote!
+12-20 14:50:41.183  1447  1531 W ActivityManager: Slow operation: 391ms so far, now at startProcess: done updating battery stats
+12-20 14:50:41.183  1447  1531 W ActivityManager: Slow operation: 392ms so far, now at startProcess: building log message
+12-20 14:50:41.183  1447  1531 W ActivityManager: Slow operation: 392ms so far, now at startProcess: starting to update pids map
+12-20 14:50:41.183  1447  1531 W ActivityManager: Slow operation: 392ms so far, now at startProcess: done updating pids map
+12-20 14:51:05.883  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 7772
+12-20 14:51:20.345  1447  1530 W ActivityManager: Stopping service due to app idle: u0a291 -1m19s604ms org.telegram.messenger/.NotificationsService
+12-20 14:51:41.400  1447  4057 W ActivityManager: Scheduling restart of crashed service android/com.android.server.DrmEventService in 0ms for persistent
+12-20 14:51:41.957  1447  1530 W ActivityManager: Slow operation: 162ms so far, now at startProcess: done starting proc!
+12-20 14:51:41.958  1447  1531 W ActivityManager: Slow operation: 136ms so far, now at startProcess: asking zygote to start proc
+12-20 14:51:42.039  1447  1494 W ActivityManager: Scheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 10000ms for start-requested
+12-20 14:51:42.088  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 9430
+12-20 14:51:42.103  1447  1531 W ActivityManager: Slow operation: 280ms so far, now at startProcess: returned from zygote!
+12-20 14:51:42.235  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 29802ms for mem-pressure-event
+12-20 14:51:42.311  1447  4018 W ActivityManager: Scheduling restart of crashed service com.samsung.android.rubin.app/com.samsung.android.rubin.controller.KeepAliveService in 1000ms for start-requested
+12-20 14:51:42.326  1447  1531 W ActivityManager: Slow operation: 504ms so far, now at startProcess: done updating battery stats
+12-20 14:51:42.335  1447  1531 W ActivityManager: Slow operation: 513ms so far, now at startProcess: building log message
+12-20 14:51:42.340  1447  1531 W ActivityManager: Slow operation: 518ms so far, now at startProcess: starting to update pids map
+12-20 14:51:42.340  1447  1531 W ActivityManager: Slow operation: 518ms so far, now at startProcess: done updating pids map
+12-20 14:51:42.433  1447  4052 W ActivityManager: Exception when unbinding service com.samsung.android.authfw/.pass.PassService
+12-20 14:51:42.433  1447  4052 W ActivityManager: android.os.DeadObjectException
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:653)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1445)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5138)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:5663)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:14638)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3778)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3978)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1774)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:323)
+12-20 14:51:42.433  1447  4052 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:772)
+12-20 14:51:42.443  1447  4052 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 49595ms for connection
+12-20 14:51:42.539  1447  4748 W ActivityManager: Scheduling restart of crashed service com.samsung.android.smartface/.SmartFaceServiceStarter in 79498ms for start-requested
+12-20 14:51:42.566  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.rubin.app/com.samsung.android.rubin.controller.KeepAliveService in 9743ms for mem-pressure-event
+12-20 14:51:42.566  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 29743ms for mem-pressure-event
+12-20 14:51:42.566  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.smartface/.SmartFaceServiceStarter in 49743ms for mem-pressure-event
+12-20 14:51:42.785  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.rubin.app/com.samsung.android.rubin.controller.KeepAliveService in 19524ms for mem-pressure-event
+12-20 14:51:42.785  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 49524ms for mem-pressure-event
+12-20 14:51:42.785  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.smartface/.SmartFaceServiceStarter in 79524ms for mem-pressure-event
+12-20 14:51:42.924  1447  2862 W ActivityManager: Slow operation: 64ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:51:42.932  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.rubin.app/com.samsung.android.rubin.controller.KeepAliveService in 29377ms for mem-pressure-event
+12-20 14:51:42.933  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 69377ms for mem-pressure-event
+12-20 14:51:42.933  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.smartface/.SmartFaceServiceStarter in 109377ms for mem-pressure-event
+12-20 14:51:42.934  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.rubin.app/com.samsung.android.rubin.controller.KeepAliveService in 9375ms for mem-pressure-event
+12-20 14:51:42.934  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 29375ms for mem-pressure-event
+12-20 14:51:42.934  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.smartface/.SmartFaceServiceStarter in 49375ms for mem-pressure-event
+12-20 14:51:47.026  1447  1531 W ActivityManager: Slow operation: 60ms so far, now at startProcess: returned from zygote!
+12-20 14:51:47.027  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: done updating battery stats
+12-20 14:51:47.027  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: building log message
+12-20 14:51:47.028  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: starting to update pids map
+12-20 14:51:47.028  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating pids map
+12-20 14:51:49.209  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.rubin.app/com.samsung.android.rubin.controller.KeepAliveService in 0ms for mem-pressure-event
+12-20 14:51:49.209  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.easysetup/com.samsung.android.intelligentcontinuity.IntelligentContinuityService in 0ms for mem-pressure-event
+12-20 14:51:49.209  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.smartface/.SmartFaceServiceStarter in 0ms for mem-pressure-event
+12-20 14:51:49.294  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-20 14:51:49.295  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: done updating battery stats
+12-20 14:51:49.295  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: building log message
+12-20 14:51:49.295  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-20 14:51:49.295  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-20 14:51:49.295  1447  1531 W ActivityManager: Slow operation: 64ms so far, now at startProcess: asking zygote to start proc
+12-20 14:51:49.325  1447  1531 W ActivityManager: Slow operation: 94ms so far, now at startProcess: returned from zygote!
+12-20 14:51:49.326  1447  1531 W ActivityManager: Slow operation: 95ms so far, now at startProcess: done updating battery stats
+12-20 14:51:49.326  1447  1531 W ActivityManager: Slow operation: 95ms so far, now at startProcess: building log message
+12-20 14:51:49.326  1447  1531 W ActivityManager: Slow operation: 95ms so far, now at startProcess: starting to update pids map
+12-20 14:51:49.328  1447  1531 W ActivityManager: Slow operation: 97ms so far, now at startProcess: done updating pids map
+12-20 14:51:49.434  1447  4053 W ActivityManager: Slow operation: 60ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 14:51:49.436  1447  4053 W ActivityManager: Slow operation: 66ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 14:51:49.468  1447  4053 W ActivityManager: Slow operation: 98ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:51:53.947  1447  2862 W ActivityManager: Slow operation: 67ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:51:53.948  1447  2862 W ActivityManager: Slow operation: 68ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 14:51:54.499  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 7370
+12-20 14:52:00.301  1447  4057 W ActivityManager: Receiver with filter android.content.IntentFilter@840a051 already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.307  1447  1492 W ActivityManager: Receiver with filter android.content.IntentFilter@40320b6 already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.317  1447  1492 W ActivityManager: Receiver with filter android.content.IntentFilter@c1091b7 already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.327  1447  1492 W ActivityManager: Receiver with filter android.content.IntentFilter@189242 already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.347  1447  4052 W ActivityManager: Receiver with filter android.content.IntentFilter@8129253 already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.378  1447  1492 W ActivityManager: Receiver with filter android.content.IntentFilter@7afc790 already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.428  1447  1492 W ActivityManager: Receiver with filter android.content.IntentFilter@e2a00af already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.446  1447  4052 W ActivityManager: Receiver with filter android.content.IntentFilter@a71ccbc already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:00.473  1447  4052 W ActivityManager: Receiver with filter android.content.IntentFilter@43da445 already registered for pid 11621, callerPackage is com.samsung.android.rubin.app
+12-20 14:52:01.050  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: returned from zygote!
+12-20 14:52:01.050  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating battery stats
+12-20 14:52:01.051  1447  1531 W ActivityManager: Slow operation: 79ms so far, now at startProcess: building log message
+12-20 14:52:01.051  1447  1531 W ActivityManager: Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-20 14:52:01.051  1447  1531 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating pids map
+12-20 14:52:01.457  1447  4052 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 14:52:01.460  1447  4057 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@14c4a13
+12-20 14:53:06.054  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 5591
+12-20 14:53:11.367  1447  4018 W ActivityManager: Exception when unbinding service com.google.android.gm/org.chromium.content.app.SandboxedProcessService0:0
+12-20 14:53:11.367  1447  4018 W ActivityManager: android.os.DeadObjectException
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:653)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1445)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5138)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:5663)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:14638)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3778)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3978)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1774)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:323)
+12-20 14:53:11.367  1447  4018 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:772)
+12-20 14:53:11.379  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 23427
+12-20 14:56:04.700  1447  1531 W ActivityManager: Slow operation: 60ms so far, now at startProcess: returned from zygote!
+12-20 14:56:04.700  1447  1531 W ActivityManager: Slow operation: 60ms so far, now at startProcess: done updating battery stats
+12-20 14:56:04.700  1447  1531 W ActivityManager: Slow operation: 60ms so far, now at startProcess: building log message
+12-20 14:56:04.700  1447  1531 W ActivityManager: Slow operation: 60ms so far, now at startProcess: starting to update pids map
+12-20 14:56:04.702  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating pids map
+12-20 14:56:04.731  1447  1531 W ActivityManager: Slow operation: 70ms so far, now at startProcess: returned from zygote!
+12-20 14:56:04.731  1447  1531 W ActivityManager: Slow operation: 71ms so far, now at startProcess: done updating battery stats
+12-20 14:56:04.731  1447  1531 W ActivityManager: Slow operation: 71ms so far, now at startProcess: building log message
+12-20 14:56:04.731  1447  1531 W ActivityManager: Slow operation: 71ms so far, now at startProcess: starting to update pids map
+12-20 14:56:04.731  1447  1531 W ActivityManager: Slow operation: 71ms so far, now at startProcess: done updating pids map
+12-20 14:56:04.732  1447  1531 W ActivityManager: Slow operation: 58ms so far, now at startProcess: asking zygote to start proc
+12-20 14:56:04.753  1447  1531 W ActivityManager: Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-20 14:56:04.753  1447  1531 W ActivityManager: Slow operation: 80ms so far, now at startProcess: done updating battery stats
+12-20 14:56:04.753  1447  1531 W ActivityManager: Slow operation: 80ms so far, now at startProcess: building log message
+12-20 14:56:04.753  1447  1531 W ActivityManager: Slow operation: 80ms so far, now at startProcess: starting to update pids map
+12-20 14:56:04.753  1447  1531 W ActivityManager: Slow operation: 80ms so far, now at startProcess: done updating pids map
+12-20 14:56:04.968  1447  1762 W ActivityManager: Slow operation: 142ms so far, now at attachApplicationLocked: before bindApplication
+12-20 14:56:04.970  1447  1762 W ActivityManager: Slow operation: 144ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-20 14:56:04.971  1447  1762 W ActivityManager: Slow operation: 145ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 14:56:04.971  1447  1762 W ActivityManager: Slow operation: 145ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 14:56:04.972  1447  1762 W ActivityManager: Slow operation: 146ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 14:56:04.975  1447  1762 W ActivityManager: Slow operation: 149ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-20 14:56:05.519  1447  4052 W ActivityManager: Permission Denial: Accessing service dev.qlipbod.app.android/.SyncService from pid=17058, uid=2000 that is not exported from uid 10489
+12-20 14:56:05.857  1447  1531 W ActivityManager: Slow operation: 98ms so far, now at startProcess: returned from zygote!
+12-20 14:56:05.858  1447  1531 W ActivityManager: Slow operation: 99ms so far, now at startProcess: done updating battery stats
+12-20 14:56:05.858  1447  1531 W ActivityManager: Slow operation: 99ms so far, now at startProcess: building log message
+12-20 14:56:05.858  1447  1531 W ActivityManager: Slow operation: 99ms so far, now at startProcess: starting to update pids map
+12-20 14:56:05.859  1447  1531 W ActivityManager: Slow operation: 99ms so far, now at startProcess: done updating pids map
+12-20 14:56:07.035  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating battery stats
+12-20 14:56:07.035  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: building log message
+12-20 14:56:07.035  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: starting to update pids map
+12-20 14:56:07.035  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating pids map
+12-20 14:56:12.740  1447  4018 W ActivityManager: Unable to start service Intent { cmp=com.samsung.knox.securefolder/.common.provider.DebugService } U=0: not found
+12-20 14:56:39.775  1447  4754 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:2 in 1000ms for connection
+12-20 14:56:50.450  1447  1531 W ActivityManager: Slow operation: 514ms so far, now at startProcess: returned from zygote!
+12-20 14:56:50.450  1447  1531 W ActivityManager: Slow operation: 514ms so far, now at startProcess: done updating battery stats
+12-20 14:56:50.451  1447  1531 W ActivityManager: Slow operation: 515ms so far, now at startProcess: building log message
+12-20 14:56:50.451  1447  1531 W ActivityManager: Slow operation: 515ms so far, now at startProcess: starting to update pids map
+12-20 14:56:50.451  1447  1531 W ActivityManager: Slow operation: 515ms so far, now at startProcess: done updating pids map
+12-20 14:56:50.451  1447  1531 W ActivityManager: Slow operation: 484ms so far, now at startProcess: asking zygote to start proc
+12-20 14:56:50.495  1447  1531 W ActivityManager: Slow operation: 528ms so far, now at startProcess: returned from zygote!
+12-20 14:56:50.497  1447  1531 W ActivityManager: Slow operation: 530ms so far, now at startProcess: done updating battery stats
+12-20 14:56:50.497  1447  1531 W ActivityManager: Slow operation: 530ms so far, now at startProcess: building log message
+12-20 14:56:50.497  1447  1531 W ActivityManager: Slow operation: 530ms so far, now at startProcess: starting to update pids map
+12-20 14:56:50.498  1447  1531 W ActivityManager: Slow operation: 531ms so far, now at startProcess: done updating pids map
+12-20 14:56:51.081  1447  4018 W ActivityManager: Unable to start service Intent { cmp=com.samsung.knox.securefolder/.common.provider.DebugService } U=0: not found
+12-20 14:57:39.344  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: returned from zygote!
+12-20 14:57:39.345  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
+12-20 14:57:39.345  1447  1531 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
+12-20 14:57:39.346  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-20 14:57:39.346  1447  1531 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-20 14:57:39.480  1447  4060 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 14:57:39.481  1447  4060 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@9e3a8aa
+12-20 14:57:49.740  1447  1530 W ActivityManager: Stopping service due to app idle: u0a488 -6m4s416ms com.zhiliaoapp.musically/com.ss.android.newmedia.redbadge.RedBadgePushProcessService
+12-20 14:59:09.553  1447  4753 W ActivityManager: Permission Denial: Accessing service dev.qlipbod.app.android/.SyncService from pid=20757, uid=2000 that is not exported from uid 10489
+12-20 14:59:55.152  1447  1530 W ActivityManager: Stopping service due to app idle: u0a291 -2m17s702ms org.telegram.messenger/.NotificationsService
+12-20 15:00:19.523  1447  2197 W ActivityManager: Unable to start service Intent { act=com.netflix.intent.action.BIND pkg=com.netflix.mediaclient } U=0: not found
+12-20 15:00:19.804  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: returned from zygote!
+12-20 15:00:19.804  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: done updating battery stats
+12-20 15:00:19.805  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: building log message
+12-20 15:00:19.805  1447  1531 W ActivityManager: Slow operation: 58ms so far, now at startProcess: starting to update pids map
+12-20 15:00:19.805  1447  1531 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-20 15:00:20.593  1447  1531 W ActivityManager: Slow operation: 77ms so far, now at startProcess: asking zygote to start proc
+12-20 15:00:20.604  1447  1531 W ActivityManager: Slow operation: 89ms so far, now at startProcess: returned from zygote!
+12-20 15:00:20.604  1447  1531 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating battery stats
+12-20 15:00:20.604  1447  1531 W ActivityManager: Slow operation: 89ms so far, now at startProcess: building log message
+12-20 15:00:20.604  1447  1531 W ActivityManager: Slow operation: 89ms so far, now at startProcess: starting to update pids map
+12-20 15:00:20.604  1447  1531 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating pids map
+12-20 15:00:23.880  1447  4059 W ActivityManager: Slow operation: 80ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-20 15:00:23.896  1447  4059 W ActivityManager: Slow operation: 96ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 15:00:23.896  1447  4059 W ActivityManager: Slow operation: 96ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 15:00:23.897  1447  4059 W ActivityManager: Slow operation: 97ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 15:00:23.926  1447  4059 W ActivityManager: Slow operation: 118ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 15:00:23.984  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: returned from zygote!
+12-20 15:00:23.984  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating battery stats
+12-20 15:00:23.985  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: building log message
+12-20 15:00:23.985  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: starting to update pids map
+12-20 15:00:23.985  1447  1531 W ActivityManager: Slow operation: 55ms so far, now at startProcess: done updating pids map
+12-20 15:00:26.257  1447  1531 W ActivityManager: Slow operation: 84ms so far, now at startProcess: returned from zygote!
+12-20 15:00:26.258  1447  1531 W ActivityManager: Slow operation: 84ms so far, now at startProcess: done updating battery stats
+12-20 15:00:26.259  1447  1531 W ActivityManager: Slow operation: 86ms so far, now at startProcess: building log message
+12-20 15:00:26.259  1447  1531 W ActivityManager: Slow operation: 86ms so far, now at startProcess: starting to update pids map
+12-20 15:00:26.260  1447  1531 W ActivityManager: Slow operation: 87ms so far, now at startProcess: done updating pids map
+12-20 15:00:29.879  1447  4059 W ActivityManager: Scheduling restart of crashed service com.brave.browser/org.chromium.content.app.SandboxedProcessService0:3 in 1000ms for connection
+12-20 15:00:35.588  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-20 15:00:35.588  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-20 15:00:35.588  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-20 15:00:35.588  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-20 15:00:35.588  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-20 15:00:37.545  1447  2197 W ActivityManager: cgroup.freeze not present
+12-20 15:00:41.608  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: returned from zygote!
+12-20 15:00:41.645  1447  1531 W ActivityManager: Slow operation: 115ms so far, now at startProcess: done updating battery stats
+12-20 15:00:41.646  1447  1531 W ActivityManager: Slow operation: 115ms so far, now at startProcess: building log message
+12-20 15:00:41.646  1447  1531 W ActivityManager: Slow operation: 116ms so far, now at startProcess: starting to update pids map
+12-20 15:00:41.648  1447  1531 W ActivityManager: Slow operation: 118ms so far, now at startProcess: done updating pids map
+12-20 15:00:41.701  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-20 15:00:41.702  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
+12-20 15:00:41.702  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
+12-20 15:00:41.702  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+12-20 15:00:41.702  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-20 15:00:43.635  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-20 15:00:43.646  1447  2197 W ActivityManager: Scheduling restart of crashed service com.dti.cricket/com.dti.phoenix.core.service.CoreService in 10000ms for start-requested
+12-20 15:00:45.694  1447  4056 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@ab9350c
+12-20 15:00:47.030  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.dti.cricket/com.dti.phoenix.core.service.CoreService in 26614ms for mem-pressure-event
+12-20 15:00:47.031  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.dti.cricket/com.dti.phoenix.core.service.CoreService in 6613ms for mem-pressure-event
+12-20 15:00:47.088  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.dti.cricket/com.dti.phoenix.core.service.CoreService in 26556ms for mem-pressure-event
+12-20 15:00:47.089  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.dti.cricket/com.dti.phoenix.core.service.CoreService in 6555ms for mem-pressure-event
+12-20 15:00:47.557  1447  4055 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 15:00:47.558  1447  4055 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@bf2817f
+12-20 15:00:52.968  1447  2195 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 20677ms for connection
+12-20 15:00:59.327  1447  4053 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 10000ms for connection
+12-20 15:01:08.338  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 0ms for mem-pressure-event
+12-20 15:01:09.072  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: returned from zygote!
+12-20 15:01:09.073  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating battery stats
+12-20 15:01:09.073  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: building log message
+12-20 15:01:09.073  1447  1531 W ActivityManager: Slow operation: 62ms so far, now at startProcess: starting to update pids map
+12-20 15:01:09.075  1447  1531 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+12-20 15:01:28.960  1447  1530 W ActivityManager: Stopping service due to app idle: u0a481 -1m7s910ms com.spotify.music/com.spotify.musicappplatform.state.foregroundkeeperservice.impl.ForegroundKeeperService
+12-20 15:03:12.033  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 10592
+12-20 15:03:32.461  1447  2169 W ActivityManager: Permission Denial: Accessing service dev.qlipbod.app.android/.SyncService from pid=26266, uid=2000 that is not exported from uid 10489
+12-20 15:03:34.593  1447  2169 W ActivityManager: Permission Denial: Accessing service dev.qlipbod.app.android/.SyncService from pid=26277, uid=2000 that is not exported from uid 10489
+12-20 15:03:34.905  1447  2169 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 15:03:51.527  1447  2169 W ActivityManager: Unable to start service Intent { act=com.netflix.intent.action.BIND pkg=com.netflix.mediaclient } U=0: not found
+12-20 15:03:51.560  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 18371
+12-20 15:03:54.422  1447  4752 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@ac75969
+12-20 15:06:01.092  1447  4055 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 15:07:20.961  1447  1530 W ActivityManager: Stopping service due to app idle: u0a290 -1m19s918ms com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService
+12-20 15:08:42.062  1447  4749 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 15:10:02.090  1447  1530 W ActivityManager: Stopping service due to app idle: u0a290 -1m20s30ms com.whatsapp.w4b/com.whatsapp.messageservice.messaging.MessageService
+12-20 15:10:24.927  1447  4749 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 10000ms for connection
+12-20 15:10:24.981  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 29945ms for mem-pressure-event
+12-20 15:10:24.981  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 9945ms for mem-pressure-event
+12-20 15:10:33.201  1447  1528 W ActivityManager: Rescheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 0ms for mem-pressure-event
+12-20 15:10:41.845  1447  2168 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gestureexchange.service.START pkg=com.google.android.gms } U=0: not found
+12-20 15:10:41.860  1447  2168 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@8492ccd
+12-20 15:11:11.445  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 22905
+12-20 15:11:11.551  1447  4748 W ActivityManager: Scheduling restart of crashed service com.sec.android.app.shealth/com.samsung.android.service.health.HealthService in 1000ms for connection
+12-20 15:11:15.479  1447  1494 W ActivityManager: Scheduling restart of crashed service com.spotify.music/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-20 15:11:27.451  1447  4057 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1000ms for connection
+12-20 15:12:00.942  1447  4053 W ActivityManager: Permission Denial: Accessing service dev.qlipbod.app.android/.SyncService from pid=4831, uid=2000 that is not exported from uid 10489
+12-20 15:12:31.568  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 21855
+12-20 15:12:31.739  1447  3920 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.whatsapp.w4b/com.whatsapp.messaging.service.GcmFGService
+12-20 15:13:33.672  1447  1530 W ActivityManager: Stopping service due to app idle: u0a488 -2m14s30ms com.zhiliaoapp.musically/com.ss.android.newmedia.redbadge.RedBadgePushProcessService
+12-20 15:14:37.577  1447  4057 W ActivityManager: Unable to start service Intent { cmp=com.samsung.android.deviceidservice/.DeviceIdService } U=0: not found
+12-20 15:14:45.103  1447  4057 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 15:14:45.104  1447  4057 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@afc4962
+12-20 15:15:13.409  1447  1530 W ActivityManager: Stopping service due to app idle: u0a488 -1m1s756ms com.zhiliaoapp.musically/com.ss.android.newmedia.redbadge.RedBadgePushProcessService
+12-20 15:16:00.171  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 8889
+12-20 15:16:16.106  1447  2197 W ActivityManager: Slow operation: 204ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-20 15:16:16.108  1447  2197 W ActivityManager: Slow operation: 206ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 15:16:16.108  1447  2197 W ActivityManager: Slow operation: 206ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 15:16:16.120  1447  2197 W ActivityManager: Slow operation: 218ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 15:16:16.393  1447  2197 W ActivityManager: Unable to start service Intent { act=com.netflix.intent.action.BIND pkg=com.netflix.mediaclient } U=0: not found
+12-20 15:16:22.548  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: building log message
+12-20 15:16:22.548  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: starting to update pids map
+12-20 15:16:22.548  1447  1531 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating pids map
+12-20 15:16:23.262  1447  1531 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating pids map
+12-20 15:16:23.505  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-20 15:16:23.505  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating battery stats
+12-20 15:16:23.505  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: building log message
+12-20 15:16:23.506  1447  1531 W ActivityManager: Slow operation: 65ms so far, now at startProcess: starting to update pids map
+12-20 15:16:23.506  1447  1531 W ActivityManager: Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-20 15:16:27.926  1447  1531 W ActivityManager: Slow operation: 56ms so far, now at startProcess: returned from zygote!
+12-20 15:16:27.927  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: done updating battery stats
+12-20 15:16:27.927  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: building log message
+12-20 15:16:27.927  1447  1531 W ActivityManager: Slow operation: 57ms so far, now at startProcess: starting to update pids map
+12-20 15:16:27.928  1447  1531 W ActivityManager: Slow operation: 58ms so far, now at startProcess: done updating pids map
+12-20 15:16:31.340  1447  4749 W ActivityManager: Slow operation: 59ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-20 15:16:32.088  1447  1531 W ActivityManager: Slow operation: 75ms so far, now at startProcess: returned from zygote!
+12-20 15:16:32.089  1447  1531 W ActivityManager: Slow operation: 76ms so far, now at startProcess: done updating battery stats
+12-20 15:16:32.089  1447  1531 W ActivityManager: Slow operation: 76ms so far, now at startProcess: building log message
+12-20 15:16:32.089  1447  1531 W ActivityManager: Slow operation: 76ms so far, now at startProcess: starting to update pids map
+12-20 15:16:32.089  1447  1531 W ActivityManager: Slow operation: 76ms so far, now at startProcess: done updating pids map
+12-20 15:16:32.977  1447  4749 W ActivityManager: cgroup.freeze not present
+12-20 15:16:33.906  1447  1531 W ActivityManager: Slow operation: 86ms so far, now at startProcess: returned from zygote!
+12-20 15:16:33.906  1447  1531 W ActivityManager: Slow operation: 87ms so far, now at startProcess: done updating battery stats
+12-20 15:16:33.906  1447  1531 W ActivityManager: Slow operation: 87ms so far, now at startProcess: building log message
+12-20 15:16:33.906  1447  1531 W ActivityManager: Slow operation: 87ms so far, now at startProcess: starting to update pids map
+12-20 15:16:33.906  1447  1531 W ActivityManager: Slow operation: 87ms so far, now at startProcess: done updating pids map
+12-20 15:16:37.582  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-20 15:16:37.582  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-20 15:16:37.582  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-20 15:16:38.149  1447  2545 W ActivityManager: Scheduling restart of crashed service com.samsung.android.fmm/com.samsung.android.fme.offlinefinding.OfflineFindingService in 30000ms for start-requested
+12-20 15:16:38.285  1447  2545 W ActivityManager: Scheduling restart of crashed service com.samsung.android.authfw/.pass.PassService in 1000ms for connection
+12-20 15:16:39.080  1447  1531 W ActivityManager: Slow operation: 77ms so far, now at startProcess: returned from zygote!
+12-20 15:16:39.081  1447  1531 W ActivityManager: Slow operation: 77ms so far, now at startProcess: done updating battery stats
+12-20 15:16:39.081  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: building log message
+12-20 15:16:39.081  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: starting to update pids map
+12-20 15:16:39.081  1447  1531 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating pids map
+12-20 15:16:39.800  1447  4018 W ActivityManager: Slow operation: 54ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 15:16:39.801  1447  4018 W ActivityManager: Slow operation: 55ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 15:16:50.001  1447  4754 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@4df8e3a
+12-20 15:16:57.857  1447  1531 W ActivityManager: Slow operation: 81ms so far, now at startProcess: returned from zygote!
+12-20 15:16:57.857  1447  1531 W ActivityManager: Slow operation: 81ms so far, now at startProcess: done updating battery stats
+12-20 15:16:57.857  1447  1531 W ActivityManager: Slow operation: 81ms so far, now at startProcess: building log message
+12-20 15:16:57.857  1447  1531 W ActivityManager: Slow operation: 81ms so far, now at startProcess: starting to update pids map
+12-20 15:16:57.857  1447  1531 W ActivityManager: Slow operation: 81ms so far, now at startProcess: done updating pids map
+12-20 15:16:58.065  1447  4018 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gestureexchange.service.START pkg=com.google.android.gms } U=0: not found
+12-20 15:16:58.066  1447  4018 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@95f06b3
+--------- beginning of main
+12-20 15:17:18.171 26603 26784 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:17:27.414  1447  1530 W ActivityManager: Stopping service due to app idle: u0a481 -1m9s512ms com.spotify.music/com.spotify.musicappplatform.state.foregroundkeeperservice.impl.ForegroundKeeperService
+12-20 15:17:48.371 26603 26667 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:18:18.577 26603 26748 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:18:22.805  1447  1762 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.gservices.START pkg=com.google.android.gms } U=0: not found
+12-20 15:18:22.807  1447  4052 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@457954b
+12-20 15:18:24.015  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-20 15:18:24.015  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-20 15:18:24.015  1447  1531 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-20 15:18:24.016  1447  1531 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-20 15:18:24.060  1447  1531 W ActivityManager: Slow operation: 59ms so far, now at startProcess: returned from zygote!
+12-20 15:18:24.061  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: done updating battery stats
+12-20 15:18:24.061  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: building log message
+12-20 15:18:24.062  1447  1531 W ActivityManager: Slow operation: 61ms so far, now at startProcess: starting to update pids map
+12-20 15:18:24.063  1447  1531 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+12-20 15:18:25.173  1447  1531 W ActivityManager: Slow operation: 84ms so far, now at startProcess: returned from zygote!
+12-20 15:18:25.173  1447  1531 W ActivityManager: Slow operation: 84ms so far, now at startProcess: done updating battery stats
+12-20 15:18:25.173  1447  1531 W ActivityManager: Slow operation: 84ms so far, now at startProcess: building log message
+12-20 15:18:25.174  1447  1531 W ActivityManager: Slow operation: 84ms so far, now at startProcess: starting to update pids map
+12-20 15:18:25.175  1447  1531 W ActivityManager: Slow operation: 86ms so far, now at startProcess: done updating pids map
+12-20 15:18:25.406  1447  1763 W ActivityManager: Slow operation: 67ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 15:18:25.424  1447  1763 W ActivityManager: Slow operation: 77ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 15:18:25.426  1447  1763 W ActivityManager: Slow operation: 87ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 15:18:26.573  1447  2862 W ActivityManager: Slow operation: 60ms so far, now at attachApplicationLocked: before bindApplication
+12-20 15:18:26.574  1447  2862 W ActivityManager: Slow operation: 61ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-20 15:18:26.575  1447  2862 W ActivityManager: Slow operation: 62ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 15:18:26.575  1447  2862 W ActivityManager: Slow operation: 62ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 15:18:26.578  1447  2862 W ActivityManager: Slow operation: 65ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 15:18:48.798 26603 26756 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:18:55.641  1447  2545 W ActivityManager: Slow operation: 51ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-20 15:18:55.641  1447  2545 W ActivityManager: Slow operation: 51ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-20 15:18:55.642  1447  2545 W ActivityManager: Slow operation: 52ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-20 15:18:55.643  1447  2545 W ActivityManager: Slow operation: 53ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-20 15:18:56.660  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 32765
+12-20 15:19:18.998 26603 26784 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:19:49.101 26603 26667 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:20:12.869  1447  1519 W ActivityManager: setHasOverlayUi called on unknown pid: 10252
+12-20 15:20:19.147 26603 26748 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:20:49.315 26603 26756 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:21:19.421 26603 26784 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:21:49.524 26603 26667 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:22:19.633 26603 26748 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:22:49.838 26603 26756 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:23:19.853 26603 26784 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:23:49.952 26603 26667 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:24:20.159 26603 26748 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:24:50.367 26603 26756 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:25:15.276  1447  1832 W ActivityManager: Scheduling restart of crashed service com.samsung.android.samsungpass/.passservice.PassService in 1000ms for connection
+12-20 15:25:20.473 26603 26784 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:25:50.689 26603 26667 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:26:20.738 26603 26748 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:26:50.895 26603 26756 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:27:21.040 26603 26784 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:27:51.205 26603 26667 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:28:21.279 26603 26748 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:28:22.993  1447  1492 W ActivityManager: Unable to start service Intent { cmp=com.samsung.knox.securefolder/.common.provider.DebugService } U=0: not found
+12-20 15:28:51.419 26603 26756 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:29:21.629 26603 26784 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+12-20 15:29:51.734 26603 26667 W Qlipbod : conn:dial-failed address=192.168.0.5:4343 reason=ConnectException

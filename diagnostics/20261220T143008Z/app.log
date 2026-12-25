@@ -1,0 +1,106 @@
+2026-12-20T13:56:49.204Z I service:start sdk=33
+2026-12-20T13:56:49.917Z I service:remembered addresses=0 paired=0
+2026-12-20T13:56:49.932Z I net:bind-wifi bound=true
+2026-12-20T13:56:50.010Z I service:listening port=36761 fp=243e1d5fa460
+2026-12-20T13:56:50.030Z I net:available initial
+2026-12-20T13:56:50.112Z I nsd:browse-started _clipsync._tcp
+2026-12-20T13:56:50.946Z I nsd:registered name=Clipsync-5e657df5c3ac166b96aebc823485b941 port=36761
+2026-12-20T13:57:18.313Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T13:57:19.075Z W nsd:skip-non-ipv4 name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T13:57:58.964Z I nsd:lost name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T13:58:52.506Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T13:58:53.497Z W nsd:skip-non-ipv4 name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T13:59:10.656Z I debug:pair fp=eff67c52d6d5 addresses=1
+2026-12-20T13:59:10.659Z I pair:start device=2439d0349fcc14b3 fp=eff67c52d6d5 addresses=1
+2026-12-20T13:59:11.915Z I pair:ok fp=eff67c52d6d5 address=192.168.0.5:4343
+2026-12-20T13:59:11.917Z I conn:dial address=192.168.0.5:4343
+2026-12-20T13:59:56.659Z I debug:dump running=true port=36761 paired=1 connections=1 copyListening=false paused=false status=received clip error=-
+2026-12-20T13:59:56.659Z I debug:connection eff67c52d6d5 connected 43s ago last=14s ago
+2026-12-20T13:59:56.660Z I debug:paired jjenus-root (eff67c52d6d5…)
+2026-12-20T14:02:27.762Z I nsd:lost name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:02:30.757Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:02:31.371Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:02:32.494Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:02:34.648Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:02:38.766Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:02:46.810Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:02:59.228Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:03:00.239Z W nsd:skip-non-ipv4 name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:03:55.384Z I service:start sdk=33
+2026-12-20T14:03:55.501Z I service:remembered addresses=1 paired=1
+2026-12-20T14:03:55.503Z I net:bind-wifi bound=true
+2026-12-20T14:03:55.525Z I service:listening port=41373 fp=243e1d5fa460
+2026-12-20T14:03:55.530Z I nsd:browse-started _clipsync._tcp
+2026-12-20T14:03:55.533Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:03:55.539Z I net:available initial
+2026-12-20T14:03:55.544Z W nsd:skip-non-ipv4 name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:03:56.526Z I nsd:registered name=Clipsync-5e657df5c3ac166b96aebc823485b941 port=41373
+2026-12-20T14:04:14.516Z I net:unbind-wifi
+2026-12-20T14:04:14.517Z I net:lost
+2026-12-20T14:04:14.528Z I nsd:lost name=Clipsync-5e657df5c3ac166b96aebc823485b941
+2026-12-20T14:04:14.529Z I nsd:lost name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:04:14.816Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:04:15.394Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:04:16.425Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:04:18.360Z I net:bind-wifi bound=true
+2026-12-20T14:04:18.361Z I net:available changed
+2026-12-20T14:04:19.863Z I nsd:restart
+2026-12-20T14:04:19.867Z I nsd:unregistered
+2026-12-20T14:04:19.869Z I nsd:browse-stopped
+2026-12-20T14:04:19.871Z I nsd:browse-started _clipsync._tcp
+2026-12-20T14:04:20.717Z I nsd:registered name=Clipsync-5e657df5c3ac166b96aebc823485b941 port=41373
+2026-12-20T14:04:28.592Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:04:42.718Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:05:00.846Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:05:09.109Z I nsd:registered name=Clipsync-5e657df5c3ac166b96aebc823485b941 (2) port=41373
+2026-12-20T14:05:09.114Z I nsd:found name=Clipsync-5e657df5c3ac166b96aebc823485b941 (2)
+2026-12-20T14:05:09.132Z I nsd:resolved name=Clipsync-5e657df5c3ac166b96aebc823485b941 (2) address=192.168.0.2:41373 fp=243e1d5fa460
+2026-12-20T14:05:26.958Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:06:07.041Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:06:47.241Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:07:24.569Z I nsd:lost name=Clipsync-5e657df5c3ac166b96aebc823485b941
+2026-12-20T14:07:27.381Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:08:07.522Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:08:38.898Z W conn:dial-failed address=192.168.0.5:4343 reason=HandshakeException
+2026-12-20T14:09:09.024Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:09:15.144Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:09:15.948Z W nsd:skip-non-ipv4 name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-20T14:12:02.031Z I debug:pair fp=eff67c52d6d5 addresses=1
+2026-12-20T14:12:02.038Z I pair:start device=2439d0349fcc14b3 fp=eff67c52d6d5 addresses=1
+2026-12-20T14:12:02.039Z W pair:expired
+2026-12-20T14:12:43.873Z I nearby:browse-started
+2026-12-20T14:13:42.994Z I nearby:browse-stopped
+2026-12-20T14:16:15.901Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:16:16.443Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:16:17.480Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:16:19.532Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:16:23.648Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:16:27.151Z I nsd:lost name=Clipsync-5e657df5c3ac166b96aebc823485b941 (2)
+2026-12-20T14:16:31.775Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:16:47.966Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:17:18.171Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:17:48.371Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:18:18.578Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:18:48.799Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:19:18.999Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:19:49.101Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:20:19.147Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:20:49.315Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:21:19.421Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:21:49.524Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:22:19.633Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:22:49.839Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:23:19.853Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:23:49.952Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:24:20.159Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:24:50.367Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:25:20.473Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:25:50.689Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:26:20.738Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:26:50.895Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:27:21.040Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:27:51.206Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:28:21.279Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:28:51.424Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:29:21.630Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-20T14:29:51.734Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException

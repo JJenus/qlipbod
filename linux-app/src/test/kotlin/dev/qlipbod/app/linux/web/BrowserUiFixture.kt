@@ -19,8 +19,16 @@ fun main() {
     val tlsDirectory = File(directory, "tls")
     if (!File(tlsDirectory, "browser-tls.p12").exists()) BrowserTls.initialize(tlsDirectory, listOf("localhost"))
     val clipboard = FakeClipboard("Private bootstrap text must not appear automatically")
-    val daemon = newTestDaemon("fixture-desktop", clipboard, trustFor("fixture-desktop"))
-    val web = BrowserCompanion(daemon, directory, 0, InetAddress.getByName("127.0.0.1"), BrowserTls.load(tlsDirectory), "localhost")
+    val settings = dev.qlipbod.sync.settings.SyncSettings(File(directory, dev.qlipbod.sync.settings.SyncSettings.FILE_NAME))
+    val daemon = newTestDaemon(
+        "fixture-desktop", clipboard, trustFor("fixture-desktop"),
+        allowSensitive = { settings.syncSensitive },
+        historyRetentionDays = { settings.historyRetentionDays },
+    )
+    val web = BrowserCompanion(
+        daemon, directory, 0, InetAddress.getByName("127.0.0.1"), BrowserTls.load(tlsDirectory), "localhost",
+        settings = settings,
+    )
     val shutdown = Thread { web.close(); daemon.close() }
     Runtime.getRuntime().addShutdownHook(shutdown)
     directory.toPath().fileSystem.newWatchService().use { watch ->

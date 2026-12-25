@@ -1,0 +1,101 @@
+2026-12-21T11:36:56.112Z I service:start sdk=33
+2026-12-21T11:36:57.478Z I service:remembered addresses=0 paired=0
+2026-12-21T11:36:57.549Z I net:bind-wifi bound=true
+2026-12-21T11:36:58.417Z I nsd:registered name=Clipsync-a6fffc1bc852a255de221790d6cbbcf9 port=46099
+2026-12-21T11:37:02.565Z I service:listening port=46099 fp=b67a696a022a
+2026-12-21T11:37:02.567Z I net:available initial
+2026-12-21T11:37:02.571Z I nsd:browse-started _clipsync._tcp
+2026-12-21T11:37:02.682Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:37:02.688Z I nsd:resolved name=Clipsync-2439d0349fcc14b3f9c597a2149260f7 address=192.168.0.5:4343 fp=eff67c52d6d5
+2026-12-21T11:37:02.690Z I conn:discovered-unpaired label=2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:39:23.343Z I debug:pair fp=eff67c52d6d5 addresses=1
+2026-12-21T11:39:23.352Z I pair:start device=2439d0349fcc14b3 fp=eff67c52d6d5 addresses=1
+2026-12-21T11:39:34.089Z I pair:ok fp=eff67c52d6d5 address=192.168.0.5:4343
+2026-12-21T11:39:34.093Z I conn:dial address=192.168.0.5:4343
+2026-12-21T11:39:48.835Z I debug:dump running=true port=46099 paired=1 connections=1 copyListening=false paused=false status=paired jjenus-root; connecting error=-
+2026-12-21T11:39:48.840Z I debug:connection eff67c52d6d5 connected 10s ago
+2026-12-21T11:39:48.841Z I debug:paired jjenus-root (eff67c52d6d5…)
+2026-12-21T11:40:04.694Z I debug:dump running=true port=46099 paired=1 connections=1 copyListening=false paused=false status=received clip error=-
+2026-12-21T11:40:04.699Z I debug:connection eff67c52d6d5 connected 25s ago last=4s ago
+2026-12-21T11:40:04.699Z I debug:paired jjenus-root (eff67c52d6d5…)
+2026-12-21T11:40:15.407Z I debug:copy chars=19
+2026-12-21T11:40:33.327Z I nsd:lost name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:40:35.964Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-21T11:40:36.575Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-21T11:40:37.805Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-21T11:40:40.059Z W conn:dial-failed address=192.168.0.5:4343 reason=ConnectException
+2026-12-21T11:40:45.389Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:40:46.419Z I nsd:resolved name=Clipsync-2439d0349fcc14b3f9c597a2149260f7 address=192.168.0.5:4343 fp=eff67c52d6d5
+2026-12-21T11:40:46.545Z I conn:discovered-paired fp=eff67c52d6d5 address=192.168.0.5:4343
+2026-12-21T11:40:57.854Z I service:start sdk=33
+2026-12-21T11:40:57.996Z I service:remembered addresses=1 paired=1
+2026-12-21T11:40:58.010Z I net:bind-wifi bound=true
+2026-12-21T11:40:58.032Z I nsd:browse-started _clipsync._tcp
+2026-12-21T11:40:58.035Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:40:58.026Z I service:listening port=37239 fp=b67a696a022a
+2026-12-21T11:40:58.042Z I net:available initial
+2026-12-21T11:40:58.050Z I nsd:resolved name=Clipsync-2439d0349fcc14b3f9c597a2149260f7 address=192.168.0.5:4343 fp=eff67c52d6d5
+2026-12-21T11:40:58.169Z I conn:discovered-paired fp=eff67c52d6d5 address=192.168.0.5:4343
+2026-12-21T11:40:58.785Z I nsd:registered name=Clipsync-a6fffc1bc852a255de221790d6cbbcf9 port=37239
+2026-12-21T11:43:19.625Z I debug:pair fp=eff67c52d6d5 addresses=1
+2026-12-21T11:43:19.641Z I pair:start device=2439d0349fcc14b3 fp=eff67c52d6d5 addresses=1
+2026-12-21T11:43:19.642Z W pair:expired
+2026-12-21T11:44:04.088Z I nearby:browse-started
+2026-12-21T11:44:04.183Z I nearby:found label=2439d0349fcc14b3f9c597a2149260f7 fp=eff67c52d6d5
+2026-12-21T11:44:10.806Z I nearby:browse-stopped
+2026-12-21T11:46:50.189Z I nearby:browse-started
+2026-12-21T11:46:50.278Z I nearby:found label=2439d0349fcc14b3f9c597a2149260f7 fp=eff67c52d6d5
+2026-12-21T11:46:54.770Z I nearby:browse-stopped
+2026-12-21T11:47:01.858Z I pair:pin-start label=2439d0349fcc14b3f9c597a2149260f7 fp=eff67c52d6d5
+2026-12-21T11:47:02.410Z I pair:ok fp=eff67c52d6d5 via=pin
+2026-12-21T11:56:19.036Z I net:lost
+2026-12-21T11:56:19.111Z I net:unbind-wifi
+2026-12-21T11:56:19.112Z I nsd:lost name=Clipsync-a6fffc1bc852a255de221790d6cbbcf9
+2026-12-21T11:56:19.113Z I nsd:lost name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:56:19.143Z I net:available changed
+2026-12-21T11:56:20.646Z I nsd:restart
+2026-12-21T11:56:20.658Z I nsd:unregistered
+2026-12-21T11:56:20.660Z I nsd:browse-stopped
+2026-12-21T11:56:21.274Z I nsd:browse-started _clipsync._tcp
+2026-12-21T11:56:24.412Z W conn:dial-failed address=192.168.0.5:4343 reason=SocketTimeoutException
+2026-12-21T11:56:26.814Z I net:bind-wifi bound=true
+2026-12-21T11:56:26.888Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:56:26.925Z I nsd:resolved name=Clipsync-2439d0349fcc14b3f9c597a2149260f7 address=192.168.0.5:4343 fp=eff67c52d6d5
+2026-12-21T11:56:26.971Z I conn:discovered-paired fp=eff67c52d6d5 address=192.168.0.5:4343
+2026-12-21T11:56:27.285Z I net:available changed
+2026-12-21T11:56:27.588Z I nsd:registered name=Clipsync-a6fffc1bc852a255de221790d6cbbcf9 port=37239
+2026-12-21T11:56:28.788Z I nsd:restart
+2026-12-21T11:56:28.792Z I nsd:unregistered
+2026-12-21T11:56:28.794Z I nsd:browse-stopped
+2026-12-21T11:56:29.404Z I nsd:browse-started _clipsync._tcp
+2026-12-21T11:56:29.406Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T11:56:29.413Z I nsd:resolved name=Clipsync-2439d0349fcc14b3f9c597a2149260f7 address=192.168.0.5:4343 fp=eff67c52d6d5
+2026-12-21T11:56:29.428Z I conn:discovered-paired fp=eff67c52d6d5 address=192.168.0.5:4343
+2026-12-21T11:56:30.047Z W conn:dial-failed address=192.168.0.5:4343 reason=SocketTimeoutException
+2026-12-21T11:56:30.157Z I nsd:registered name=Clipsync-a6fffc1bc852a255de221790d6cbbcf9 port=37239
+2026-12-21T11:57:59.611Z I debug:dump running=true port=37239 paired=1 connections=1 copyListening=false paused=false status=paired 2439d0349fcc14b3f9c597a2149260f7; connecting error=-
+2026-12-21T11:57:59.616Z I debug:connection eff67c52d6d5 connected 2s ago
+2026-12-21T11:57:59.618Z I debug:paired 2439d0349fcc14b3f9c597a2149260f7 (eff67c52d6d5…)
+2026-12-21T11:58:20.301Z I debug:dump running=true port=37239 paired=1 connections=1 copyListening=false paused=false status=received clip error=-
+2026-12-21T11:58:20.309Z I debug:connection eff67c52d6d5 connected 23s ago last=2s ago
+2026-12-21T11:58:20.310Z I debug:paired 2439d0349fcc14b3f9c597a2149260f7 (eff67c52d6d5…)
+2026-12-21T11:58:23.143Z I debug:copy chars=22
+2026-12-21T12:28:50.900Z I debug:dump running=true port=37239 paired=1 connections=1 copyListening=true paused=false status=received clip error=-
+2026-12-21T12:28:50.910Z I debug:connection eff67c52d6d5 connected 1854s ago last=343s ago
+2026-12-21T12:28:50.911Z I debug:paired 2439d0349fcc14b3f9c597a2149260f7 (eff67c52d6d5…)
+2026-12-21T12:33:05.076Z I debug:dump running=true port=37239 paired=1 connections=1 copyListening=true paused=false status=copy observed error=-
+2026-12-21T12:33:05.080Z I debug:connection eff67c52d6d5 connected 2108s ago last=597s ago
+2026-12-21T12:33:05.081Z I debug:paired 2439d0349fcc14b3f9c597a2149260f7 (eff67c52d6d5…)
+2026-12-21T12:41:19.224Z I service:start sdk=33
+2026-12-21T12:41:19.427Z I service:remembered addresses=1 paired=1
+2026-12-21T12:41:19.446Z I net:bind-wifi bound=true
+2026-12-21T12:41:19.513Z I service:listening port=36205 fp=b67a696a022a
+2026-12-21T12:41:19.552Z I nsd:browse-started _clipsync._tcp
+2026-12-21T12:41:19.569Z I nsd:found name=Clipsync-2439d0349fcc14b3f9c597a2149260f7
+2026-12-21T12:41:19.608Z I net:available initial
+2026-12-21T12:41:19.626Z I nsd:resolved name=Clipsync-2439d0349fcc14b3f9c597a2149260f7 address=192.168.0.5:4343 fp=eff67c52d6d5
+2026-12-21T12:41:19.797Z I conn:discovered-paired fp=eff67c52d6d5 address=192.168.0.5:4343
+2026-12-21T12:41:20.451Z I nsd:registered name=Clipsync-a6fffc1bc852a255de221790d6cbbcf9 port=36205
+2026-12-21T12:42:08.243Z I debug:dump running=true port=36205 paired=1 connections=1 copyListening=true paused=false status=listening error=-
+2026-12-21T12:42:08.269Z I debug:connection eff67c52d6d5 connected 48s ago
+2026-12-21T12:42:08.270Z I debug:paired 2439d0349fcc14b3f9c597a2149260f7 (eff67c52d6d5…)

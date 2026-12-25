@@ -1,0 +1,5 @@
+      4 : dev.qlipbod.app.android/.ClipboardCopyAccessibilityService
+     Bound services:{Service[label=Qlipbod copy sync, id=dev.qlipbod.app.android/.ClipboardCopyAccessibilityService, isDefault=false, requestTouchExplorationMode=false, requestFilterKeyEvents=false, retrieveInteractiveWindows=false, captureFingerprintGestures=false, requestAccessibilityButton=false, receivedAccessibilityButtonCallbackSinceBind=false, lastAccessibilityButtonCallbackState=false, fetchFlags=0, nonInteractiveUiTimeout=0, interactiveUiTimeout=0, feedbackType[FEEDBACK_GENERIC], capabilities=0, eventTypes=[TYPE_VIEW_CLICKED, TYPE_VIEW_CONTEXT_CLICKED], notificationTimeout=150, requestA11yBtn=false]}
+     Enabled services:{{dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService}}
+[com.google.android.as][com.google.android.googlequicksearchbox][com.brave.browser][com.touchtype.swiftkey][dev.qlipbod.app.android][com.google.android.gsf, com.google.android.gms]}]
+value : dev.qlipbod.app.android/dev.qlipbod.app.android.ClipboardCopyAccessibilityService

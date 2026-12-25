@@ -1,0 +1,8 @@
+collected: 20261220T143008Z
+model: samsung SM-A326U
+android: 13 sdk 33
+phone wifi ip: 192.168.0.2/24
+    versionCode=1 minSdk=26 targetSdk=35
+    versionName=0.1.0
+    lastUpdateTime=2026-12-20 14:56:03
+repo commit: fa2dcec

@@ -15,34 +15,67 @@
     <script src="/app.js" defer></script>
   </head>
   <body id="top">
-    <div class="shell">
-      <header class="topbar">
-        <a href="#top" class="brand" aria-label="Qlipbod home"
-          ><img src="/icon.svg" width="36" height="36" alt="" /><span
-            >qlipbod<span class="brand-note">BROWSER COMPANION</span></span
-          ></a
-        >
-        <div class="topbar-actions">
-          <label class="visually-hidden" for="theme-select">Appearance</label>
-          <select id="theme-select" class="theme-select" aria-label="Appearance">
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-          <span id="connection" class="status" role="status">Not connected</span>
-        </div>
-      </header>
-      <main>
-        <section class="intro">
-          <p class="eyebrow">A LITTLE LESS COPYING AROUND</p>
-          <h1>Your clipboard.<br /><span>Across the room.</span></h1>
-          <p class="lede">
-            Send a thought to your desktop. Bring a link back to your phone.<br
-              class="desktop-break"
-            />
-            Direct over your network. No cloud in between.
+    <div id="app-shell" class="app-shell">
+      <aside
+        id="owner-sidebar"
+        class="sidebar"
+        hidden
+        aria-label="Desktop owner"
+      >
+        <a href="#top" class="brand sidebar-brand" aria-label="Qlipbod overview">
+          <img src="/icon.svg" width="32" height="32" alt="" />
+          <span
+            >qlipbod<span class="brand-note">DESKTOP</span></span
+          >
+        </a>
+        <p class="navlabel">Workspace</p>
+        <nav class="side-nav" aria-label="Owner sections">
+          <button type="button" class="nav-item" data-owner-page="overview">
+            <span class="nav-dot" aria-hidden="true"></span>Overview
+          </button>
+          <button type="button" class="nav-item" data-owner-page="clipboard">
+            <span class="nav-dot" aria-hidden="true"></span>Clipboard
+          </button>
+          <button type="button" class="nav-item" data-owner-page="devices">
+            <span class="nav-dot" aria-hidden="true"></span>Devices
+          </button>
+          <button type="button" class="nav-item" data-owner-page="settings">
+            <span class="nav-dot" aria-hidden="true"></span>Settings
+          </button>
+        </nav>
+        <div class="sidebar-foot">
+          <span data-connection class="status" role="status">Not connected</span>
+          <p id="owner-sidebar-detail" class="fine-print">
+            Private local owner session
           </p>
-        </section>
+        </div>
+      </aside>
+
+      <div id="content-shell" class="content-shell">
+        <header id="paired-topbar" class="topbar">
+          <a href="#top" class="brand" aria-label="Qlipbod home"
+            ><img src="/icon.svg" width="36" height="36" alt="" /><span
+              >qlipbod<span class="brand-note">BROWSER COMPANION</span></span
+            ></a
+          >
+          <div class="topbar-actions">
+            <label class="visually-hidden" for="theme-select"
+              >Appearance</label
+            >
+            <select
+              id="theme-select"
+              class="theme-select"
+              aria-label="Appearance"
+            >
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            <span id="connection" data-connection class="status" role="status"
+              >Not connected</span
+            >
+          </div>
+        </header>
 
         <div
           id="notice"
@@ -51,251 +84,744 @@
           aria-live="polite"
           hidden
         ></div>
-        <section
-          id="connect-panel"
-          class="card connect-card"
-          aria-labelledby="connect-title"
-        >
-          <div>
-            <p class="eyebrow">ONE-TIME INVITE</p>
-            <h2 id="connect-title">Make this browser yours.</h2>
-            <p>
-              Scan an invite QR from the desktop controls, or paste its link
-              below. Only connect to a desktop you trust.
+
+        <main id="paired-main">
+          <section class="intro">
+            <p class="eyebrow">A LITTLE LESS COPYING AROUND</p>
+            <h1>Your clipboard.<br /><span>Across the room.</span></h1>
+            <p class="lede">
+              Send a thought to your desktop. Bring a link back to your
+              phone.<br class="desktop-break" />
+              Direct over your network. No cloud in between.
             </p>
-          </div>
-          <form id="connect-form">
-            <label for="invite-code">Invite link or code</label>
-            <input
-              id="invite-code"
-              type="password"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="Paste the desktop invite"
-              required
-            />
-            <label for="browser-name">Name this browser</label>
-            <input
-              id="browser-name"
-              autocomplete="off"
-              maxlength="64"
-              value="Phone browser"
-              required
-            />
-            <button id="connect-button" type="submit" class="primary">
-              Connect browser <span aria-hidden="true">↗</span>
-            </button>
-          </form>
-          <p class="fine-print">
-            On the desktop? Open the private owner link printed by
-            <code>qlipbod start --web</code>. Reopen that link after reloading
-            this tab.
-          </p>
-        </section>
+          </section>
 
-        <section id="workspace" hidden aria-label="Clipboard workspace">
-          <div id="paused-banner" class="notice warning" hidden>
-            Desktop sync is paused. Sending and receiving are blocked until the
-            desktop resumes.
-          </div>
-          <div class="workspace-grid">
-            <section class="card clipboard-card" aria-labelledby="send-title">
-              <div class="card-heading">
-                <div>
-                  <p class="eyebrow">01 / FROM THIS DEVICE</p>
-                  <h2 id="send-title">Send to desktop</h2>
-                </div>
-                <span class="direction" aria-hidden="true">↗</span>
-              </div>
-              <p class="card-description">
-                Paste something, check it, then send. Your browser clipboard is
-                never read automatically.
-              </p>
-              <label class="visually-hidden" for="draft"
-                >Text to send to desktop</label
-              >
-              <textarea
-                id="draft"
-                spellcheck="false"
-                maxlength="1000000"
-                placeholder="A link, a note, that thing you wanted to keep…"
-              ></textarea>
-              <div class="text-meta">
-                <span id="draft-size">0 bytes</span
-                ><span>Text only · 1 MB limit</span>
-              </div>
-              <div class="actions">
-                <button id="paste-button" type="button" class="secondary">
-                  Paste from this device</button
-                ><button
-                  id="send-button"
-                  type="button"
-                  class="primary"
-                  disabled
-                >
-                  Send text <span aria-hidden="true">↗</span>
-                </button>
-              </div>
-              <p class="fine-print">
-                Review before sending. Browsers cannot reliably identify
-                passwords, OTPs, or sensitive clipboard content.
-              </p>
-            </section>
-
-            <section
-              class="card clipboard-card received-card"
-              aria-labelledby="received-title"
-            >
-              <div class="card-heading">
-                <div>
-                  <p class="eyebrow">02 / FROM YOUR DESKTOP</p>
-                  <h2 id="received-title">Ready when you are</h2>
-                </div>
-                <span class="direction" aria-hidden="true">↙</span>
-              </div>
-              <p class="card-description">
-                New shared text appears here while this tab is visible. Tap Copy
-                when you want it on this device.
-              </p>
-              <label class="visually-hidden" for="received"
-                >Latest text shared by desktop</label
-              >
-              <textarea
-                id="received"
-                readonly
-                spellcheck="false"
-                placeholder="Nothing shared since the desktop started. Copy new text on Linux, or share it explicitly from the owner controls."
-              ></textarea>
-              <div class="text-meta">
-                <span id="received-at">Waiting for shared text</span
-                ><label class="live-toggle"
-                  ><input id="live-view" type="checkbox" checked /> Live
-                  view</label
-                >
-              </div>
-              <div class="actions">
-                <button id="clear-button" type="button" class="quiet">
-                  Clear this view</button
-                ><button
-                  id="copy-button"
-                  type="button"
-                  class="primary"
-                  disabled
-                >
-                  Copy to this device
-                </button>
-              </div>
-              <p class="fine-print">
-                Only text shared after startup is shown. The desktop’s
-                pre-existing clipboard and saved history are not exposed.
-              </p>
-            </section>
-          </div>
-          <div class="session-row">
-            <span id="session-label">Connected browser</span
-            ><button id="disconnect-button" type="button" class="text-button">
-              Disconnect this browser
-            </button>
-          </div>
-        </section>
-
-        <section
-          id="owner-panel"
-          class="card owner-card"
-          hidden
-          aria-labelledby="owner-title"
-        >
-          <div class="card-heading">
+          <section
+            id="connect-panel"
+            class="card connect-card"
+            aria-labelledby="connect-title"
+          >
             <div>
-              <p class="eyebrow">DESKTOP OWNER / LOCAL CONTROLS</p>
-              <h2 id="owner-title">A small, trusted circle.</h2>
+              <p class="eyebrow">ONE-TIME INVITE</p>
+              <h2 id="connect-title">Make this browser yours.</h2>
+              <p>
+                Scan an invite QR from the desktop controls, or paste its link
+                below. Only connect to a desktop you trust.
+              </p>
             </div>
-            <button id="capture-button" type="button" class="secondary">
-              Share current desktop clipboard
-            </button>
-          </div>
-          <p>
-            Connected browsers can see newly shared text and write to your
-            desktop until they expire or you revoke them. Create invites only
-            for devices you control.
-          </p>
-          <div id="https-help" class="setup-guide" hidden>
-            <h3>Connect a phone with trusted HTTPS</h3>
-            <p>
-              Stop the daemon, create a certificate for your LAN address, then
-              restart with browser access enabled:
+            <form id="connect-form">
+              <label for="invite-code">Invite link or code</label>
+              <input
+                id="invite-code"
+                type="password"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Paste the desktop invite"
+                required
+              />
+              <label for="browser-name">Name this browser</label>
+              <input
+                id="browser-name"
+                autocomplete="off"
+                maxlength="64"
+                value="Phone browser"
+                required
+              />
+              <button id="connect-button" type="submit" class="primary">
+                Connect browser <span aria-hidden="true">↗</span>
+              </button>
+            </form>
+            <p class="fine-print">
+              On the desktop? Open the private owner link printed by
+              <code>qlipbod start --web</code>. Reopen that link after reloading
+              this tab.
             </p>
-            <pre>
+          </section>
+
+          <section id="workspace" hidden aria-label="Clipboard workspace">
+            <div id="paused-banner" class="notice warning" hidden>
+              Desktop sync is paused. Sending and receiving are blocked until
+              the desktop resumes.
+            </div>
+            <div class="workspace-grid">
+              <section class="card clipboard-card" aria-labelledby="send-title">
+                <div class="card-heading">
+                  <div>
+                    <p class="eyebrow">01 / FROM THIS DEVICE</p>
+                    <h2 id="send-title">Send to desktop</h2>
+                  </div>
+                  <span class="direction" aria-hidden="true">↗</span>
+                </div>
+                <p class="card-description">
+                  Paste something, check it, then send. Your browser clipboard
+                  is never read automatically.
+                </p>
+                <label class="visually-hidden" for="draft"
+                  >Text to send to desktop</label
+                >
+                <textarea
+                  id="draft"
+                  spellcheck="false"
+                  maxlength="1000000"
+                  placeholder="A link, a note, that thing you wanted to keep…"
+                ></textarea>
+                <div class="text-meta">
+                  <span id="draft-size">0 bytes</span
+                  ><span>Text only · 1 MB limit</span>
+                </div>
+                <div class="actions">
+                  <button id="paste-button" type="button" class="secondary">
+                    Paste from this device</button
+                  ><button
+                    id="send-button"
+                    type="button"
+                    class="primary"
+                    disabled
+                  >
+                    Send text <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+                <p class="fine-print">
+                  Review before sending. Browsers cannot reliably identify
+                  passwords, OTPs, or sensitive clipboard content.
+                </p>
+              </section>
+
+              <section
+                class="card clipboard-card received-card"
+                aria-labelledby="received-title"
+              >
+                <div class="card-heading">
+                  <div>
+                    <p class="eyebrow">02 / FROM YOUR DESKTOP</p>
+                    <h2 id="received-title">Ready when you are</h2>
+                  </div>
+                  <span class="direction" aria-hidden="true">↙</span>
+                </div>
+                <p class="card-description">
+                  New shared text appears here while this tab is visible. Tap
+                  Copy when you want it on this device.
+                </p>
+                <label class="visually-hidden" for="received"
+                  >Latest text shared by desktop</label
+                >
+                <textarea
+                  id="received"
+                  readonly
+                  spellcheck="false"
+                  placeholder="Nothing shared since the desktop started. Copy new text on Linux, or share it explicitly from the owner controls."
+                ></textarea>
+                <div class="text-meta">
+                  <span id="received-at">Waiting for shared text</span
+                  ><label class="live-toggle"
+                    ><input id="live-view" type="checkbox" checked /> Live
+                    view</label
+                  >
+                </div>
+                <div class="actions">
+                  <button id="clear-button" type="button" class="quiet">
+                    Clear this view</button
+                  ><button
+                    id="copy-button"
+                    type="button"
+                    class="primary"
+                    disabled
+                  >
+                    Copy to this device
+                  </button>
+                </div>
+                <p class="fine-print">
+                  Only text shared after startup is shown. The desktop’s
+                  pre-existing clipboard and saved history are not exposed.
+                </p>
+              </section>
+            </div>
+            <div class="session-row">
+              <span id="session-label">Connected browser</span
+              ><button id="disconnect-button" type="button" class="text-button">
+                Disconnect this browser
+              </button>
+            </div>
+          </section>
+        </main>
+
+        <main id="owner-main" class="owner-main" hidden>
+          <header class="mobile-owner-bar">
+            <a href="#top" class="brand" aria-label="Qlipbod overview">
+              <img src="/icon.svg" width="30" height="30" alt="" />
+              <span>qlipbod</span>
+            </a>
+            <span data-connection class="status" role="status"
+              >Not connected</span
+            >
+          </header>
+
+          <div id="owner-paused-banner" class="notice warning" hidden>
+            Synchronization is paused. Sending, receiving, and capturing the
+            desktop clipboard are blocked until you resume the daemon.
+          </div>
+
+          <section
+            id="page-overview"
+            class="owner-page"
+            data-page="overview"
+            aria-labelledby="overview-title"
+          >
+            <header class="page-heading">
+              <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h1 id="overview-title">Your sync circle.</h1>
+                <p class="page-lede">
+                  The desktop is the hub. Everything here stays on your local
+                  network.
+                </p>
+              </div>
+              <span class="pill" id="overview-sync-pill">Active</span>
+            </header>
+
+            <section class="hero" aria-labelledby="hero-title">
+              <div>
+                <p class="eyebrow hero-eyebrow">DESKTOP SYNC</p>
+                <h2 id="hero-title">Ready for what you copy.</h2>
+                <p id="hero-copy" class="hero-copy">
+                  Send, receive, and review shared text between this desktop
+                  and the devices you trust.
+                </p>
+                <div class="hero-actions">
+                  <button
+                    type="button"
+                    class="primary hero-primary"
+                    data-owner-page="clipboard"
+                  >
+                    Open clipboard
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary hero-secondary"
+                    data-owner-page="devices"
+                  >
+                    Manage devices
+                  </button>
+                </div>
+              </div>
+              <div class="hero-status" aria-hidden="true">
+                <span class="hero-orbit"></span>
+                <span class="hero-dot"></span>
+                <span class="hero-device"></span>
+              </div>
+            </section>
+
+            <div class="stats-grid" aria-label="Sync summary">
+              <div class="stat">
+                <span class="stat-label">TRUSTED DEVICES</span>
+                <strong id="overview-trusted-count">0</strong>
+                <small>Paired with this desktop</small>
+              </div>
+              <div class="stat">
+                <span class="stat-label">CONNECTED NOW</span>
+                <strong id="overview-connected-count">0</strong>
+                <small>Active secure sessions</small>
+              </div>
+              <div class="stat">
+                <span class="stat-label">SAVED CLIPS</span>
+                <strong id="overview-history-count">0</strong>
+                <small id="overview-retention-summary">Kept for 30 days</small>
+              </div>
+              <div class="stat">
+                <span class="stat-label">SENSITIVE SYNC</span>
+                <strong id="overview-sensitive-state">Off</strong>
+                <small>Passwords and secret copies</small>
+              </div>
+            </div>
+
+            <div class="layout2">
+              <section class="panel" aria-labelledby="overview-recent-title">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">RECENT CLIPS</p>
+                    <h2 id="overview-recent-title">Last things shared</h2>
+                  </div>
+                  <button
+                    type="button"
+                    class="text-button"
+                    data-owner-page="clipboard"
+                  >
+                    View clipboard
+                  </button>
+                </div>
+                <ul id="overview-recent-list" class="clip-list"></ul>
+              </section>
+
+              <section class="panel" aria-labelledby="overview-devices-title">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">TRUSTED DEVICES</p>
+                    <h2 id="overview-devices-title">Your circle</h2>
+                  </div>
+                  <button
+                    type="button"
+                    class="text-button"
+                    data-owner-page="devices"
+                  >
+                    Manage devices
+                  </button>
+                </div>
+                <ul
+                  id="overview-device-list"
+                  class="clip-list compact-list"
+                ></ul>
+              </section>
+            </div>
+          </section>
+
+          <section
+            id="page-clipboard"
+            class="owner-page"
+            data-page="clipboard"
+            hidden
+            aria-labelledby="clipboard-title"
+          >
+            <header class="page-heading">
+              <div>
+                <p class="eyebrow">CLIPBOARD</p>
+                <h1 id="clipboard-title">What gets shared.</h1>
+                <p class="page-lede">
+                  Review before sending. Saved clips stay on this desktop and
+                  remain editable by you.
+                </p>
+              </div>
+            </header>
+
+            <div class="layout2 clipboard-layout">
+              <section class="panel composer-panel" aria-labelledby="owner-send-title">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">SEND FROM THIS DESKTOP</p>
+                    <h2 id="owner-send-title">Write or capture a clip</h2>
+                  </div>
+                  <button
+                    id="capture-button"
+                    type="button"
+                    class="secondary"
+                  >
+                    Share current desktop clipboard
+                  </button>
+                </div>
+                <p class="panel-note">
+                  Anything sent here writes to the Linux clipboard and forwards
+                  to connected trusted devices. You can also share what is
+                  already on the desktop clipboard explicitly.
+                </p>
+                <label class="visually-hidden" for="owner-draft"
+                  >Text to send from this desktop</label
+                >
+                <textarea
+                  id="owner-draft"
+                  spellcheck="false"
+                  maxlength="1000000"
+                  placeholder="A link, a note, a snippet to forward…"
+                ></textarea>
+                <div class="text-meta">
+                  <span id="owner-draft-size">0 bytes</span
+                  ><span>Text only · 1 MB limit</span>
+                </div>
+                <div class="actions">
+                  <button
+                    id="owner-paste-button"
+                    type="button"
+                    class="secondary"
+                  >
+                    Paste from this browser</button
+                  ><button
+                    id="owner-send-button"
+                    type="button"
+                    class="primary"
+                    disabled
+                  >
+                    Send clip <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
+                <p class="fine-print">
+                  Pasting reads this browser’s clipboard only after you choose
+                  it. The text is placed in the draft first.
+                </p>
+              </section>
+
+              <section class="panel history-panel" aria-labelledby="history-title">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">SAVED HISTORY</p>
+                    <h2 id="history-title">Clipboard history</h2>
+                  </div>
+                  <button
+                    id="clear-history-button"
+                    type="button"
+                    class="text-button danger-text"
+                    disabled
+                  >
+                    Clear all history
+                  </button>
+                </div>
+                <p id="history-retention-note" class="panel-note">
+                  History is stored locally in plaintext and kept for 30 days.
+                </p>
+                <div class="filter-row">
+                  <label class="visually-hidden" for="history-search"
+                    >Search saved clips</label
+                  >
+                  <input
+                    id="history-search"
+                    type="search"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Search non-sensitive clips"
+                  />
+                </div>
+                <div
+                  class="filter-chips"
+                  role="group"
+                  aria-label="Filter clipboard history"
+                >
+                  <button
+                    type="button"
+                    class="chip"
+                    data-history-filter="all"
+                    aria-pressed="true"
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-history-filter="text"
+                    aria-pressed="false"
+                  >
+                    Text
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-history-filter="code"
+                    aria-pressed="false"
+                  >
+                    Code
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-history-filter="protected"
+                    aria-pressed="false"
+                  >
+                    Protected
+                  </button>
+                </div>
+                <ul id="history-list" class="history-list"></ul>
+              </section>
+            </div>
+          </section>
+
+          <section
+            id="page-devices"
+            class="owner-page"
+            data-page="devices"
+            hidden
+            aria-labelledby="devices-title"
+          >
+            <header class="page-heading">
+              <div>
+                <p class="eyebrow">DEVICES</p>
+                <h1 id="devices-title">A small, trusted circle.</h1>
+                <p class="page-lede">
+                  Paired native devices sync directly with this desktop. Phone
+                  browsers connect through the HTTPS companion below.
+                </p>
+              </div>
+            </header>
+
+            <div class="layout2">
+              <section class="panel" aria-labelledby="trusted-devices-title">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">NATIVE PAIRING</p>
+                    <h2 id="trusted-devices-title">Trusted devices</h2>
+                  </div>
+                  <button
+                    id="refresh-devices-button"
+                    type="button"
+                    class="text-button"
+                  >
+                    Refresh
+                  </button>
+                </div>
+                <p class="panel-note">
+                  Removing trust stops future sync with that device. It must
+                  pair again before clips can travel in either direction.
+                </p>
+                <ul id="trusted-device-list" class="device-list"></ul>
+              </section>
+
+              <section
+                id="owner-panel"
+                class="panel owner-card"
+                aria-labelledby="owner-title"
+              >
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">BROWSER COMPANION</p>
+                    <h2 id="owner-title">Browser access</h2>
+                  </div>
+                </div>
+                <p class="panel-note">
+                  Connected browsers can see newly shared text and write to
+                  your desktop until they expire or you revoke them. Create
+                  invites only for devices you control.
+                </p>
+                <div id="https-help" class="setup-guide" hidden>
+                  <h3>Connect a phone with trusted HTTPS</h3>
+                  <p>
+                    Stop the daemon, create a certificate for your LAN address,
+                    then restart with browser access enabled:
+                  </p>
+                  <pre>
 qlipbod browser-init --host &lt;DESKTOP-LAN-IP&gt;
 qlipbod start --web --web-bind 0.0.0.0 --web-host &lt;DESKTOP-LAN-IP&gt;</pre
-            >
-            <p>
-              Securely transfer the public <code>web/browser-ca.crt</code> to
-              your phone and explicitly install it as a trusted CA. Verify the
-              fingerprint printed by the desktop. Never transfer the private
-              <code>.p12</code> or password file. Trusting a CA is a security
-              decision, not a permission to click past warnings.
-            </p>
-          </div>
-          <div class="invite-toolbar">
-            <div>
-              <button id="create-invite-button" type="button" class="primary">
-                Create phone invite</button
-              ><button id="download-ca-button" type="button" class="quiet">
-                Download public CA
-              </button>
+                  >
+                  <p>
+                    Securely transfer the public <code>web/browser-ca.crt</code>
+                    to your phone and explicitly install it as a trusted CA.
+                    Verify the fingerprint printed by the desktop. Never
+                    transfer the private <code>.p12</code> or password file.
+                    Trusting a CA is a security decision, not a permission to
+                    click past warnings.
+                  </p>
+                </div>
+                <div class="invite-toolbar">
+                  <div>
+                    <button
+                      id="create-invite-button"
+                      type="button"
+                      class="primary"
+                    >
+                      Create phone invite</button
+                    ><button
+                      id="download-ca-button"
+                      type="button"
+                      class="quiet"
+                    >
+                      Download public CA
+                    </button>
+                  </div>
+                  <span class="fine-print"
+                    >Single use · Expires in 5 minutes · Sessions last 7
+                    days</span
+                  >
+                </div>
+                <div id="invite-panel" class="invite-panel" hidden>
+                  <img
+                    id="invite-qr"
+                    alt="Scan this QR code on your own phone to open its one-time invite"
+                    width="224"
+                    height="224"
+                  />
+                  <div>
+                    <h3>Scan. Trust. Connect.</h3>
+                    <p>
+                      After trusting this desktop’s CA on your phone, scan this
+                      code and tap Connect browser. Do not share this invite
+                      publicly.
+                    </p>
+                    <label for="invite-link">One-time invite link</label
+                    ><input
+                      id="invite-link"
+                      readonly
+                      autocomplete="off"
+                      spellcheck="false"
+                    /><button
+                      id="copy-invite-button"
+                      type="button"
+                      class="secondary"
+                    >
+                      Copy invite link
+                    </button>
+                    <p id="invite-expiry" class="fine-print"></p>
+                  </div>
+                </div>
+                <div class="trusted-heading">
+                  <h3>Connected browsers</h3>
+                  <button
+                    id="refresh-clients-button"
+                    type="button"
+                    class="text-button"
+                  >
+                    Refresh list
+                  </button>
+                </div>
+                <ul id="client-list" class="client-list"></ul>
+              </section>
             </div>
-            <span class="fine-print"
-              >Single use · Expires in 5 minutes · Sessions last 7 days</span
-            >
-          </div>
-          <div id="invite-panel" class="invite-panel" hidden>
-            <img
-              id="invite-qr"
-              alt="Scan this QR code on your own phone to open its one-time invite"
-              width="224"
-              height="224"
-            />
-            <div>
-              <h3>Scan. Trust. Connect.</h3>
-              <p>
-                After trusting this desktop’s CA on your phone, scan this code
-                and tap Connect browser. Do not share this invite publicly.
-              </p>
-              <label for="invite-link">One-time invite link</label
-              ><input
-                id="invite-link"
-                readonly
-                autocomplete="off"
-                spellcheck="false"
-              /><button id="copy-invite-button" type="button" class="secondary">
-                Copy invite link
-              </button>
-              <p id="invite-expiry" class="fine-print"></p>
+          </section>
+
+          <section
+            id="page-settings"
+            class="owner-page"
+            data-page="settings"
+            hidden
+            aria-labelledby="settings-title"
+          >
+            <header class="page-heading">
+              <div>
+                <p class="eyebrow">SETTINGS</p>
+                <h1 id="settings-title">Make it yours.</h1>
+                <p class="page-lede">
+                  Privacy, history, and appearance choices for this desktop
+                  companion.
+                </p>
+              </div>
+            </header>
+
+            <div class="settings-stack">
+              <section class="panel settingrow" aria-labelledby="appearance-title">
+                <div>
+                  <p class="eyebrow">APPEARANCE</p>
+                  <h2 id="appearance-title">Theme</h2>
+                  <p class="panel-note">
+                    Choose light or dark, or follow the system setting. This
+                    preference stays in this browser.
+                  </p>
+                </div>
+                <label class="visually-hidden" for="owner-theme-select"
+                  >Appearance</label
+                >
+                <select id="owner-theme-select" class="theme-select">
+                  <option value="system">System</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </section>
+
+              <section class="panel settingrow" aria-labelledby="sensitive-title">
+                <div>
+                  <p class="eyebrow">PRIVACY</p>
+                  <h2 id="sensitive-title">Sync passwords and secret copies</h2>
+                  <p class="panel-note" id="sync-sensitive-note">
+                    Off by default. When off, clips marked sensitive by the
+                    platform stay on this device. Turning this on lets those
+                    protected clips travel to every paired device.
+                  </p>
+                </div>
+                <label class="switch">
+                  <input
+                    id="sync-sensitive-toggle"
+                    type="checkbox"
+                    role="switch"
+                    aria-label="Sync passwords and secret copies"
+                  />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="switch-label" id="sync-sensitive-state-label"
+                    >Off</span
+                  >
+                </label>
+              </section>
+
+              <section class="panel settingrow" aria-labelledby="retention-title">
+                <div>
+                  <p class="eyebrow">HISTORY</p>
+                  <h2 id="retention-title">History retention</h2>
+                  <p class="panel-note">
+                    Timestamped history is saved locally in plaintext on this
+                    desktop. Older clips are pruned when the retention window
+                    is reached.
+                  </p>
+                </div>
+                <div class="setting-control">
+                  <label class="visually-hidden" for="retention-select"
+                    >History retention period</label
+                  >
+                  <select id="retention-select" class="theme-select">
+                    <option value="7">7 days</option>
+                    <option value="30">30 days</option>
+                    <option value="90">90 days</option>
+                    <option value="forever">Forever</option>
+                  </select>
+                  <button
+                    id="retention-save-button"
+                    type="button"
+                    class="secondary"
+                  >
+                    Save retention
+                  </button>
+                </div>
+              </section>
+
+              <section class="panel" aria-labelledby="owner-access-title">
+                <p class="eyebrow">LOCAL OWNER ACCESS</p>
+                <h2 id="owner-access-title">This tab is the owner console</h2>
+                <p class="panel-note">
+                  Owner controls work only from the loopback address printed by
+                  the daemon. The token stays in this tab’s memory and is
+                  removed from the address bar. Reopen the current terminal
+                  link after reloading. Do not share it or paste it into
+                  another page.
+                </p>
+                <p class="fine-print">
+                  Connected phone browsers keep revocable, expiring sessions;
+                  they never receive owner controls or access to saved history.
+                </p>
+              </section>
             </div>
-          </div>
-          <div class="trusted-heading">
-            <h3>Connected browsers</h3>
-            <button
-              id="refresh-clients-button"
-              type="button"
-              class="text-button"
-            >
-              Refresh list
+          </section>
+
+          <nav
+            id="owner-bottom-nav"
+            class="bottom-nav"
+            aria-label="Owner sections"
+          >
+            <button type="button" data-owner-page="overview">
+              <span class="bottom-dot" aria-hidden="true"></span>Overview
+            </button>
+            <button type="button" data-owner-page="clipboard">
+              <span class="bottom-dot" aria-hidden="true"></span>Clipboard
+            </button>
+            <button type="button" data-owner-page="devices">
+              <span class="bottom-dot" aria-hidden="true"></span>Devices
+            </button>
+            <button type="button" data-owner-page="settings">
+              <span class="bottom-dot" aria-hidden="true"></span>Settings
+            </button>
+          </nav>
+        </main>
+
+        <footer id="site-footer">
+          <span class="footer-dot" aria-hidden="true"></span>
+          <p>
+            Foreground + manual by design. Clipboard access may need permission.
+            A browser cannot replace native background clipboard monitoring.
+          </p>
+          <span class="footer-label">LOCAL FIRST. ALWAYS EXPLICIT.</span>
+        </footer>
+      </div>
+
+      <div id="confirm-backdrop" class="modalback" hidden>
+        <div
+          class="modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-title"
+          aria-describedby="confirm-message"
+        >
+          <h2 id="confirm-title">Confirm</h2>
+          <p id="confirm-message"></p>
+          <div class="modal-actions">
+            <button id="confirm-cancel" type="button" class="secondary">
+              Cancel
+            </button>
+            <button id="confirm-accept" type="button" class="primary">
+              Confirm
             </button>
           </div>
-          <ul id="client-list" class="client-list"></ul>
-        </section>
-      </main>
-      <footer>
-        <span class="footer-dot" aria-hidden="true"></span>
-        <p>
-          Foreground + manual by design. Clipboard access may need permission. A
-          browser cannot replace native background clipboard monitoring.
-        </p>
-        <span class="footer-label">LOCAL FIRST. ALWAYS EXPLICIT.</span>
-      </footer>
+        </div>
+      </div>
     </div>
   </body>
 </html>

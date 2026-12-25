@@ -1,0 +1,4 @@
+--------- beginning of main
+12-21 13:42:08.243 I/Qlipbod (27766): debug:dump running=true port=36205 paired=1 connections=1 copyListening=true paused=false status=listening error=-
+12-21 13:42:08.269 I/Qlipbod (27766): debug:connection eff67c52d6d5 connected 48s ago
+12-21 13:42:08.270 I/Qlipbod (27766): debug:paired 2439d0349fcc14b3f9c597a2149260f7 (eff67c52d6d5…)

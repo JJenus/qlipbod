@@ -79,6 +79,17 @@ class BrowserHttpsTest {
                 assertEquals(401, call(remote, "/api/pair", "POST", body).statusCode(), "invite is single-use")
                 assertEquals(200, call(remote, "/api/session", cookie = cookie).statusCode())
                 assertEquals(403, call(remote, "/api/clients", cookie = cookie).statusCode())
+                listOf("/api/overview", "/api/devices", "/api/history", "/api/settings").forEach {
+                    assertEquals(403, call(remote, it, cookie = cookie).statusCode(), "$it is owner-only")
+                }
+                listOf(
+                    "/api/history/delete", "/api/history/clear", "/api/devices/revoke",
+                    "/api/settings/sensitive", "/api/settings/retention",
+                ).forEach {
+                    assertEquals(403, call(remote, it, "POST", "{}", cookie = cookie).statusCode(), "$it is owner-only")
+                }
+                assertEquals(401, call(remote, "/api/overview", token = web.ownerToken).statusCode(), "owner token is loopback-only")
+                assertEquals(200, call(web.ownerOrigin, "/api/overview", token = web.ownerToken).statusCode())
                 assertEquals(403, call(remote, "/api/capture", "POST", cookie = cookie).statusCode())
                 assertEquals(403, call(remote, "/api/clipboard", cookie = cookie, requestOrigin = "https://attacker.example").statusCode())
                 assertEquals(401, call(web.ownerOrigin, "/api/clipboard", cookie = cookie).statusCode(), "a browser cookie is not an owner capability")
