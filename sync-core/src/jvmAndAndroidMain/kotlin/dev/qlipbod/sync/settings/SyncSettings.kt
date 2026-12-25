@@ -9,6 +9,9 @@ import java.io.File
  *
  * [syncSensitive] is off by default: clips the platform marks as secret (password managers, one-time codes) stay on the
  * device (plan §10.4). Turning it on is an explicit decision to let those clips travel to every paired device.
+ *
+ * [engineeringMode] is off by default and exposes technical identifiers/diagnostics only inside the app's engineering
+ * screen (ui-architecture §8).
  */
 class SyncSettings(
     private val file: File,
@@ -16,6 +19,8 @@ class SyncSettings(
 ) {
     @Volatile private var cachedSensitive = false
     @Volatile private var loadedAt = Long.MIN_VALUE
+    @Volatile private var cachedEngineeringMode = false
+    @Volatile private var loadedEngineeringAt = Long.MIN_VALUE
 
     /** Whether clips marked sensitive by the platform may be synced. Default false; also false when the file is unreadable. */
     val syncSensitive: Boolean
@@ -28,14 +33,36 @@ class SyncSettings(
             return cachedSensitive
         }
 
+    /** Whether technical details and diagnostics are shown. Default false; also false when the file is unreadable. */
+    val engineeringMode: Boolean
+        get() {
+            val now = nowMillis()
+            if (loadedEngineeringAt == Long.MIN_VALUE || now - loadedEngineeringAt >= CACHE_MILLIS || now < loadedEngineeringAt) {
+                cachedEngineeringMode = read()[KEY_ENGINEERING_MODE] == "true"
+                loadedEngineeringAt = now
+            }
+            return cachedEngineeringMode
+        }
+
     @Synchronized
     fun setSyncSensitive(enabled: Boolean) {
-        val values = read().toMutableMap()
-        values[KEY_SYNC_SENSITIVE] = enabled.toString()
-        file.parentFile?.mkdirs()
-        SecureFiles.write(file, values.entries.joinToString("") { "${it.key}=${it.value}\n" })
+        write(KEY_SYNC_SENSITIVE, enabled)
         cachedSensitive = enabled
         loadedAt = nowMillis()
+    }
+
+    @Synchronized
+    fun setEngineeringMode(enabled: Boolean) {
+        write(KEY_ENGINEERING_MODE, enabled)
+        cachedEngineeringMode = enabled
+        loadedEngineeringAt = nowMillis()
+    }
+
+    private fun write(key: String, value: Boolean) {
+        val values = read().toMutableMap()
+        values[key] = value.toString()
+        file.parentFile?.mkdirs()
+        SecureFiles.write(file, values.entries.joinToString("") { "${it.key}=${it.value}\n" })
     }
 
     private fun read(): Map<String, String> = runCatching {
@@ -50,5 +77,6 @@ class SyncSettings(
         const val FILE_NAME = "settings.properties"
         const val CACHE_MILLIS = 1_000L
         private const val KEY_SYNC_SENSITIVE = "syncSensitive"
+        private const val KEY_ENGINEERING_MODE = "engineeringMode"
     }
 }

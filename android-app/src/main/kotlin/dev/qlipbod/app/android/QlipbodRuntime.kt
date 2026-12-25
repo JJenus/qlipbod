@@ -53,6 +53,8 @@ object QlipbodRuntime {
         val lastSentAt: Long? = null,
         val status: String = "stopped",
         val error: String? = null,
+        val engineeringMode: Boolean = false,
+        val logLines: List<String> = emptyList(),
     )
 
     private val io = Executors.newCachedThreadPool()
@@ -172,6 +174,8 @@ object QlipbodRuntime {
                         paired = trust.all().map { p -> "${p.label} (${p.fingerprint.hex.take(12)}…)" },
                         status = "starting",
                         error = null,
+                        engineeringMode = settings.engineeringMode,
+                        logLines = if (settings.engineeringMode) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
                     )
                 }
                 io.execute {
@@ -220,6 +224,7 @@ object QlipbodRuntime {
         val copyListening = appContext?.let { ClipboardCopyAccessibilityService.isEnabled(it) } ?: false
         val paired = d?.trustStore?.all()?.map { p -> "${p.label} (${p.fingerprint.hex.take(12)}…)" } ?: emptyList()
         val connections = d?.let { daemonConnections(it) } ?: emptyList()
+        val engineeringEnabled = appContext?.let { SyncSettings(settingsFile(it)).engineeringMode } ?: false
         update {
             it.copy(
                 running = r != null,
@@ -230,6 +235,8 @@ object QlipbodRuntime {
                 paired = paired,
                 pairedDevices = d?.trustStore?.all()?.map { p -> PairedDevice(p.label, p.fingerprint.hex) } ?: emptyList(),
                 connections = connections,
+                engineeringMode = engineeringEnabled,
+                logLines = if (engineeringEnabled) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
             )
         }
         onChange()
@@ -442,6 +449,7 @@ object QlipbodRuntime {
     /** About seven minutes of backoff, then stop knocking on an address from a network we are no longer on. */
     private const val REMEMBERED_DIAL_MAX_FAILURES = 20
     private const val PAIR_RETRY_PAUSE_MS = 700L
+    private const val ENGINEERING_LOG_LINES = 80
 
     /** True when Android will not put the app to sleep in the background (the biggest cause of "sync just stops"). */
     fun isBatteryExempt(context: Context): Boolean = runCatching {
@@ -505,6 +513,20 @@ object QlipbodRuntime {
     fun setSyncSensitive(context: Context, enabled: Boolean) {
         SyncSettings(settingsFile(context)).setSyncSensitive(enabled)
         AppLog.i("settings:sync-sensitive", if (enabled) "on" else "off")
+    }
+
+    /** Whether the engineering screen is enabled; kept in shared SyncSettings so the daemon and app agree. */
+    fun engineeringMode(context: Context): Boolean = SyncSettings(settingsFile(context)).engineeringMode
+
+    fun setEngineeringMode(context: Context, enabled: Boolean) {
+        SyncSettings(settingsFile(context)).setEngineeringMode(enabled)
+        AppLog.i("settings:engineering-mode", if (enabled) "on" else "off")
+        update {
+            it.copy(
+                engineeringMode = enabled,
+                logLines = if (enabled) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
+            )
+        }
     }
 
     /** The service may still be inside `DaemonRuntime.start()`; wait briefly instead of dropping the first dial. */

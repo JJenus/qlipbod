@@ -49,4 +49,28 @@ class SyncSettingsTest {
         assertTrue(text.contains("syncSensitive=true"))
         assertEquals(1, Regex("syncSensitive=").findAll(text).count())
     }
+
+    @Test
+    fun `engineering mode is off by default and persists across instances`() {
+        val f = file()
+        assertFalse(SyncSettings(f).engineeringMode)
+        SyncSettings(f).setEngineeringMode(true)
+        assertTrue(SyncSettings(f).engineeringMode)
+        assertTrue(f.readText().contains("engineeringMode=true"))
+        SyncSettings(f).setEngineeringMode(false)
+        assertFalse(SyncSettings(f).engineeringMode)
+    }
+
+    @Test
+    fun `engineering mode and sensitive sync do not overwrite each other`() {
+        val f = file()
+        val settings = SyncSettings(f)
+        settings.setSyncSensitive(true)
+        settings.setEngineeringMode(true)
+        val reloaded = SyncSettings(f)
+        assertTrue(reloaded.syncSensitive)
+        assertTrue(reloaded.engineeringMode)
+        SyncSettings(f).setEngineeringMode(false)
+        assertTrue(SyncSettings(f).syncSensitive)
+    }
 }

@@ -95,6 +95,13 @@ class MainActivity : ComponentActivity() {
                         },
                         onBatterySettings = { openBatterySettings() },
                         onSensitiveSyncChange = { enabled -> confirmSensitiveSync(enabled) },
+                        onEngineeringModeChange = { enabled ->
+                            QlipbodRuntime.setEngineeringMode(this@MainActivity, enabled)
+                            refresh()
+                        },
+                        onEngineeringConnect = ::manualConnect,
+                        onEngineeringProbe = ::probeNetwork,
+                        onShareDiagnostics = ::shareDiagnostics,
                     )
                 }
             }
@@ -374,6 +381,57 @@ class MainActivity : ComponentActivity() {
 
     private fun render() {
         composeSnapshot = QlipbodRuntime.snapshot()
+    }
+
+    /** Dial a paired computer directly from engineering mode when discovery cannot find it. */
+    private fun manualConnect(hostText: String, portText: String) {
+        val host = hostText.trim()
+        val port = portText.trim().toIntOrNull()
+        if (host.isEmpty() || port == null || port !in 1..65535) {
+            toast("Enter a host and a port from 1 to 65535")
+            return
+        }
+        toast("Connecting to $host:$port")
+        QlipbodRuntime.connect(host, port) { renderOnMain() }
+    }
+
+    /** Run the network probe off the main thread so each per-network connect timeout cannot stall the UI. */
+    private fun probeNetwork(hostText: String, portText: String) {
+        val host = hostText.trim()
+        val port = portText.trim().toIntOrNull()
+        if (host.isEmpty() || port == null || port !in 1..65535) {
+            toast("Enter a host and a port from 1 to 65535")
+            return
+        }
+        toast("Probing $host:$port…")
+        Thread {
+            NetDiag.probe(applicationContext, host, port)
+            renderOnMain()
+        }.apply { isDaemon = true }.start()
+    }
+
+    /** Share the engineering snapshot and recent payload-free app log lines through the system share sheet. */
+    private fun shareDiagnostics() {
+        val s = QlipbodRuntime.snapshot()
+        val report = buildString {
+            appendLine("Qlipbod Android diagnostics")
+            appendLine("running=${s.running} status=${s.status} paused=${s.paused}")
+            appendLine("port=${s.port} fingerprint=${s.fingerprint}")
+            appendLine("copyListening=${s.copyListening} engineeringMode=${s.engineeringMode}")
+            appendLine("paired=${s.pairedDevices.size}")
+            s.pairedDevices.forEach { appendLine("- ${it.label} fp=${it.fingerprintHex}") }
+            appendLine("connections=${s.connections.size}")
+            s.connections.forEach { appendLine("- $it") }
+            appendLine("log=${s.logLines.size} lines")
+            s.logLines.forEach { appendLine(it) }
+        }
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "Qlipbod diagnostics")
+            putExtra(Intent.EXTRA_TEXT, report)
+        }
+        runCatching { startActivity(Intent.createChooser(send, "Share diagnostics")) }
+            .onFailure { toast("Could not share diagnostics") }
     }
 
     private fun confirmSensitiveSync(enabled: Boolean) {

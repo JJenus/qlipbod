@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -42,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -65,6 +67,7 @@ import dev.qlipbod.app.android.ui.components.SettingRow
 import dev.qlipbod.app.android.ui.components.StatTile
 import dev.qlipbod.app.android.ui.components.StatusPill
 import dev.qlipbod.app.android.ui.components.QlipbodButton
+import dev.qlipbod.app.android.ui.engineering.EngineeringScreen
 import dev.qlipbod.app.android.ui.state.Health
 import dev.qlipbod.app.android.ui.state.UiStateMapper
 import dev.qlipbod.app.android.ui.theme.QlipbodTheme
@@ -90,8 +93,24 @@ fun QlipbodApp(
     onCopyListening: () -> Unit,
     onBatterySettings: () -> Unit,
     onSensitiveSyncChange: (Boolean) -> Unit,
+    onEngineeringModeChange: (Boolean) -> Unit,
+    onEngineeringConnect: (host: String, port: String) -> Unit,
+    onEngineeringProbe: (host: String, port: String) -> Unit,
+    onShareDiagnostics: () -> Unit,
 ) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    var engineeringOpen by rememberSaveable { mutableStateOf(false) }
+    if (snapshot.engineeringMode && engineeringOpen) {
+        EngineeringScreen(
+            state = UiStateMapper.engineering(snapshot),
+            onBack = { engineeringOpen = false },
+            onRefreshLog = onRefresh,
+            onConnect = onEngineeringConnect,
+            onProbe = onEngineeringProbe,
+            onShareDiagnostics = onShareDiagnostics,
+        )
+        return
+    }
     val tabs = AppTab.entries
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     Scaffold(
@@ -134,7 +153,20 @@ fun QlipbodApp(
                     AppTab.Overview -> OverviewScreen(snapshot, deviceName, onStart, onStop, onRefresh, onPauseToggle, onManualSync, onScanPair, onNearbyPair)
                     AppTab.Clipboard -> ClipboardScreen(snapshot, onManualSync)
                     AppTab.Devices -> DevicesScreen(snapshot, onScanPair, onNearbyPair, onManageDevices)
-                    AppTab.Settings -> SettingsScreen(snapshot, sensitiveSyncEnabled, batteryExempt, onPauseToggle, onCopyListening, onBatterySettings, onSensitiveSyncChange, onStart, onStop)
+                    AppTab.Settings -> SettingsScreen(
+                        s = snapshot,
+                        sensitiveSyncEnabled = sensitiveSyncEnabled,
+                        batteryExempt = batteryExempt,
+                        engineeringMode = snapshot.engineeringMode,
+                        onPauseToggle = onPauseToggle,
+                        onCopyListening = onCopyListening,
+                        onBatterySettings = onBatterySettings,
+                        onSensitiveSyncChange = onSensitiveSyncChange,
+                        onEngineeringModeChange = onEngineeringModeChange,
+                        onOpenEngineering = { engineeringOpen = true },
+                        onStart = onStart,
+                        onStop = onStop,
+                    )
                 }
             }
         }
@@ -286,10 +318,13 @@ private fun SettingsScreen(
     s: QlipbodRuntime.Snapshot,
     sensitiveSyncEnabled: Boolean,
     batteryExempt: Boolean,
+    engineeringMode: Boolean,
     onPauseToggle: () -> Unit,
     onCopyListening: () -> Unit,
     onBatterySettings: () -> Unit,
     onSensitiveSyncChange: (Boolean) -> Unit,
+    onEngineeringModeChange: (Boolean) -> Unit,
+    onOpenEngineering: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
 ) {
@@ -320,6 +355,19 @@ private fun SettingsScreen(
             Switch(checked = sensitiveSyncEnabled, onCheckedChange = onSensitiveSyncChange)
         }
         Text("Off by default. Enabling this sends matching secret copies to every paired computer.", color = QlipbodTheme.colors.muted, fontSize = 11.sp)
+    }
+    Panel {
+        SectionHeader("About")
+        SettingRow(Icons.Outlined.Info, "Engineering mode", "Show fingerprints, addresses, ports, the live log, and diagnostics.")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (engineeringMode) "On" else "Off", Modifier.weight(1f), color = QlipbodTheme.colors.muted, fontSize = 12.sp)
+            Switch(checked = engineeringMode, onCheckedChange = onEngineeringModeChange)
+        }
+        Text("Off by default. Technical details stay out of the normal screens until you turn this on.", color = QlipbodTheme.colors.muted, fontSize = 11.sp)
+        if (engineeringMode) {
+            Spacer(Modifier.height(10.dp))
+            ActionButton("Open engineering mode", Icons.Outlined.Settings, onOpenEngineering, Modifier.fillMaxWidth(), secondary = true)
+        }
     }
     if (s.error != null) {
         Panel { SectionHeader("Service error"); Text(s.error, color = QlipbodTheme.colors.danger) }

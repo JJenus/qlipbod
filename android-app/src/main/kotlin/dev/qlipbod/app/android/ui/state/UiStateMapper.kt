@@ -2,6 +2,8 @@ package dev.qlipbod.app.android.ui.state
 
 import dev.qlipbod.app.android.QlipbodRuntime
 import dev.qlipbod.app.android.Requirements
+import dev.qlipbod.app.android.ui.engineering.EngineeringPairedUi
+import dev.qlipbod.app.android.ui.engineering.EngineeringUi
 
 /**
  * Turns runtime and permission state into plain, testable UI words and models (ui-architecture §5.4, §7).
@@ -54,6 +56,23 @@ object UiStateMapper {
             error = snapshot.error,
         )
     }
+
+    /**
+     * Technical view for `ui.engineering` only (ui-architecture §5.10, §8). This is deliberately the only mapper
+     * function that copies fingerprints, ports, raw connection text, and logs into a UI model.
+     */
+    fun engineering(snapshot: QlipbodRuntime.Snapshot): EngineeringUi = EngineeringUi(
+        running = snapshot.running,
+        status = snapshot.status,
+        paused = snapshot.paused,
+        listeningPort = snapshot.port.takeIf { it > 0 },
+        fingerprint = snapshot.fingerprint.takeIf { it.isNotBlank() && it != "not initialized" },
+        copyListening = snapshot.copyListening,
+        paired = snapshot.pairedDevices.map { EngineeringPairedUi(it.label, it.fingerprintHex) },
+        connections = snapshot.connections,
+        logLines = snapshot.logLines,
+        error = snapshot.error,
+    )
 
     fun setup(items: List<Requirements.Item>): SetupUi {
         val requirements = items.map { item ->

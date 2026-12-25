@@ -32,6 +32,14 @@ object AppLog {
     /** Shorten a fingerprint for display and logs; the full value is a trust anchor, not a secret, but is noisy. */
     fun fp(hex: String): String = hex.take(12)
 
+    /** Newest [limit] lines of the rolling log, for the engineering screen only. */
+    fun recentLines(limit: Int = 100): List<String> {
+        val target = file ?: return emptyList()
+        return runCatching {
+            if (!target.isFile) emptyList() else target.readLines().takeLast(limit.coerceAtLeast(0))
+        }.getOrDefault(emptyList())
+    }
+
     fun i(event: String, detail: String = "") = write(Log.INFO, "I", event, detail)
 
     fun w(event: String, detail: String = "") = write(Log.WARN, "W", event, detail)

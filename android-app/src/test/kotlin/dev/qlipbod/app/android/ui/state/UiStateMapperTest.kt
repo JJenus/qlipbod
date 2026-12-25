@@ -152,4 +152,47 @@ class UiStateMapperTest {
         assertFalse(ui.allAllowed)
         assertTrue(ui.requirements.isEmpty())
     }
+
+    @Test
+    fun `engineering exposes the technical identifiers and live log`() {
+        val ui = UiStateMapper.engineering(
+            QlipbodRuntime.Snapshot(
+                running = true,
+                fingerprint = fp,
+                port = 4343,
+                paused = true,
+                copyListening = true,
+                pairedDevices = listOf(QlipbodRuntime.PairedDevice("Work laptop", fp)),
+                connections = listOf("${fp.take(12)} connected 10s ago"),
+                status = "listening",
+                error = "dial failed",
+                logLines = listOf("service:listening port=4343", "pair:ok fp=abababababab"),
+            ),
+        )
+
+        assertTrue(ui.running)
+        assertEquals("listening", ui.status)
+        assertTrue(ui.paused)
+        assertEquals(4343, ui.listeningPort)
+        assertEquals(fp, ui.fingerprint)
+        assertTrue(ui.copyListening)
+        assertEquals("Work laptop", ui.paired.single().label)
+        assertEquals(fp, ui.paired.single().fingerprint)
+        assertEquals(listOf("${fp.take(12)} connected 10s ago"), ui.connections)
+        assertEquals(2, ui.logLines.size)
+        assertEquals("dial failed", ui.error)
+    }
+
+    @Test
+    fun `engineering omits an uninitialized fingerprint and a stopped port`() {
+        val ui = UiStateMapper.engineering(QlipbodRuntime.Snapshot())
+
+        assertFalse(ui.running)
+        assertEquals("stopped", ui.status)
+        assertNull(ui.listeningPort)
+        assertNull(ui.fingerprint)
+        assertTrue(ui.paired.isEmpty())
+        assertTrue(ui.connections.isEmpty())
+        assertTrue(ui.logLines.isEmpty())
+    }
 }
