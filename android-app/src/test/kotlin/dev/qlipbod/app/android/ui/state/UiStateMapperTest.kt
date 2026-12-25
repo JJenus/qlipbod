@@ -195,4 +195,90 @@ class UiStateMapperTest {
         assertTrue(ui.connections.isEmpty())
         assertTrue(ui.logLines.isEmpty())
     }
+
+    @Test
+    fun `clipboard maps recent items with safe sources and relative times`() {
+        val ui = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(
+                fingerprint = fp,
+                port = 4343,
+                history = listOf(
+                    QlipbodRuntime.HistoryClip("Meeting notes", "This phone", true, now - 120_000, false),
+                    QlipbodRuntime.HistoryClip("git status", "Work laptop", false, now - 300_000, false),
+                    QlipbodRuntime.HistoryClip("old link", "Paired computer", false, now - 3_600_000, false),
+                ),
+            ),
+            nowMillis = now,
+        )
+
+        assertEquals(3, ui.entries.size)
+        assertEquals("Meeting notes", ui.entries[0].content)
+        assertEquals("This phone · 2 min ago", ui.entries[0].metadata)
+        assertFalse(ui.entries[0].isProtected)
+        assertEquals("git status", ui.entries[1].content)
+        assertEquals("Received from Work laptop · 5 min ago", ui.entries[1].metadata)
+        assertEquals("Received from Paired computer · 1 h ago", ui.entries[2].metadata)
+        assertNull(ui.error)
+        assertFalse(ui.toString().contains(fp))
+        assertFalse(ui.toString().contains("4343"))
+    }
+
+    @Test
+    fun `clipboard masks sensitive entries even if runtime contains their content`() {
+        val ui = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(
+                history = listOf(
+                    QlipbodRuntime.HistoryClip("sensitive-example", "Work laptop", false, now - 3_600_000, true),
+                ),
+            ),
+            nowMillis = now,
+        )
+
+        val entry = ui.entries.single()
+        assertTrue(entry.isProtected)
+        assertEquals("••••••••••••••••••••", entry.content)
+        assertEquals("Sensitive · Preview hidden · 1 h ago", entry.metadata)
+        assertFalse(ui.toString().contains("sensitive-example"))
+    }
+
+    @Test
+    fun `clipboard uses an honest empty state and notice when no items exist`() {
+        val ui = UiStateMapper.clipboard(QlipbodRuntime.Snapshot(), nowMillis = now)
+
+        assertTrue(ui.entries.isEmpty())
+        assertEquals("No clipboard history yet", ui.emptyTitle)
+        assertEquals(
+            "Copy something on this phone or receive a clip from a paired computer to see it here.",
+            ui.emptyDescription,
+        )
+        assertTrue(ui.notice.contains("not available yet"))
+        assertFalse(ui.notice.contains("durable", ignoreCase = true))
+        assertNull(ui.error)
+    }
+
+    @Test
+    fun `clipboard reports missing timestamps and sources honestly`() {
+        val ui = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(
+                history = listOf(
+                    QlipbodRuntime.HistoryClip("from phone", "This phone", true, null, false),
+                    QlipbodRuntime.HistoryClip("from computer", "", false, null, false),
+                ),
+            ),
+            nowMillis = now,
+        )
+
+        assertEquals("This phone · Time unavailable", ui.entries[0].metadata)
+        assertEquals("Received from Paired computer · Time unavailable", ui.entries[1].metadata)
+    }
+
+    @Test
+    fun `clipboard keeps a runtime error for the notice banner`() {
+        val ui = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(error = "History could not be loaded."),
+            nowMillis = now,
+        )
+
+        assertEquals("History could not be loaded.", ui.error)
+    }
 }

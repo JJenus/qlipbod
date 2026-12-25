@@ -191,4 +191,24 @@ class SyncDaemonTest {
             daemon.close()
         }
     }
+
+    @Test
+    fun `recent history is newest first and respects the requested limit`() {
+        val clipboard = FakeClipboard("boot")
+        val daemon = newTestDaemon("alpha", clipboard, trustFor("alpha", "beta"))
+        try {
+            daemon.engine.onPeerMessage(
+                trustedPeer("beta"),
+                SyncEvent(origin = DeviceId("beta"), sequence = 1, payload = "from computer"),
+            )
+            clipboard.value = "from phone"
+            assertTrue(daemon.poll())
+
+            assertEquals(listOf("from phone", "from computer"), daemon.recentHistory().map { it.payload })
+            assertEquals(listOf("from phone"), daemon.recentHistory(1).map { it.payload })
+            assertTrue(daemon.recentHistory(0).isEmpty())
+        } finally {
+            daemon.close()
+        }
+    }
 }

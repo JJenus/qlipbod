@@ -19,8 +19,8 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary + live connection health, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
-| Tests | **135 core + 129 Linux + 15 Android unit**; latest run: no failures or skips |
-| Android app | Auto sync via copy-event focus probe + foreground service; scan-to-pair QR, `qlipbod://pair` link, mDNS (NSD) auto-reconnect and remembered addresses; sensitive clips never sync; `Manual sync` is the only explicit resend; technical details (fingerprints, ports, live log, manual connect, network probe, diagnostics share) live behind the off-by-default `Engineering mode` switch in Settings; builds and unit-tests in CI, on-device runbook in `docs/seamless-sync-plan.md` |
+| Tests | **135 core + 130 Linux + 20 Android unit**; latest run: no failures or skips |
+| Android app | Auto sync via copy-event focus probe + foreground service; scan-to-pair QR, `qlipbod://pair` link, mDNS (NSD) auto-reconnect and remembered addresses; sensitive clips never sync; `Manual sync` is the only explicit resend; Clipboard tab shows recent core/runtime history with sensitive previews masked, without search, retention, or deletion controls; technical details (fingerprints, ports, live log, manual connect, network probe, diagnostics share) live behind the off-by-default `Engineering mode` switch in Settings; builds and unit-tests in CI, on-device runbook in `docs/seamless-sync-plan.md` |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
 peers together. Existing certificates/fingerprint pins survive; new pairings also bind

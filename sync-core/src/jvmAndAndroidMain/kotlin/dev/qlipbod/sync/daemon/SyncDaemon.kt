@@ -204,6 +204,10 @@ class SyncDaemon(
     @Synchronized
     fun sharedClip(): SharedClip? = if (isSyncPaused()) null else latestShared
 
+    /** Thread-safe read of recent synced clips for owner-facing snapshots (plan §7, §13). Newest first. */
+    @Synchronized
+    fun recentHistory(limit: Int = 50): List<SyncEvent> = engine.history.recent(limit)
+
     /** An explicit, authenticated user action is local input, not a forged paired-device event (§14). */
     @Synchronized
     fun publishManualClip(text: String) {

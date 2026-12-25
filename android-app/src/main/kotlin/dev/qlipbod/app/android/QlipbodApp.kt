@@ -68,6 +68,7 @@ import dev.qlipbod.app.android.ui.components.StatTile
 import dev.qlipbod.app.android.ui.components.StatusPill
 import dev.qlipbod.app.android.ui.components.QlipbodButton
 import dev.qlipbod.app.android.ui.engineering.EngineeringScreen
+import dev.qlipbod.app.android.ui.screens.clipboard.ClipboardScreen
 import dev.qlipbod.app.android.ui.state.Health
 import dev.qlipbod.app.android.ui.state.UiStateMapper
 import dev.qlipbod.app.android.ui.theme.QlipbodTheme
@@ -151,7 +152,10 @@ fun QlipbodApp(
             ) {
                 when (tabs[selected]) {
                     AppTab.Overview -> OverviewScreen(snapshot, deviceName, onStart, onStop, onRefresh, onPauseToggle, onManualSync, onScanPair, onNearbyPair)
-                    AppTab.Clipboard -> ClipboardScreen(snapshot, onManualSync)
+                    AppTab.Clipboard -> ClipboardScreen(
+                        state = UiStateMapper.clipboard(snapshot),
+                        onManualSync = onManualSync,
+                    )
                     AppTab.Devices -> DevicesScreen(snapshot, onScanPair, onNearbyPair, onManageDevices)
                     AppTab.Settings -> SettingsScreen(
                         s = snapshot,
@@ -265,24 +269,6 @@ private fun OverviewScreen(
         Spacer(Modifier.height(12.dp))
         ActionButton("Scan QR code", Icons.Outlined.Computer, onScanPair, Modifier.fillMaxWidth())
         TextButton(onClick = onNearbyPair) { Text("Pair nearby with a PIN") }
-    }
-}
-
-@Composable
-private fun ClipboardScreen(s: QlipbodRuntime.Snapshot, onManualSync: () -> Unit) {
-    PageHeader("YOUR CLIPS", "Clipboard", "The latest item received by this phone.")
-    Panel {
-        if (s.lastReceived.isNullOrBlank()) {
-            EmptyState(title = "No received clipboard item", description = "When a paired computer sends a clipboard item, the latest received item will show here.")
-        } else {
-            ClipRow(
-                content = s.lastReceived,
-                metadata = s.lastReceivedAt?.let { java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it)) } ?: "Received on this phone",
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        ActionButton("Re-sync current clipboard", Icons.Outlined.Refresh, onManualSync, Modifier.fillMaxWidth())
-        Text("This view currently shows the latest received item, not a searchable or retained history.", color = QlipbodTheme.colors.muted, fontSize = 11.sp)
     }
 }
 

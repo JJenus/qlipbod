@@ -74,6 +74,38 @@ object UiStateMapper {
         error = snapshot.error,
     )
 
+    /**
+     * Clipboard history for the normal UI (ui-architecture §11 stage 10, §12.4). Shows the recent
+     * items currently available from core/runtime history and never claims durable retention,
+     * search, filters, or deletion. Sensitive previews are always masked (§5.10).
+     */
+    fun clipboard(
+        snapshot: QlipbodRuntime.Snapshot,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): ClipboardUi {
+        val entries = snapshot.history.map { clip ->
+            val time = clip.sentAtMillis?.let { relativeTime(it, nowMillis) } ?: "Time unavailable"
+            val source = clip.sourceLabel.trim().ifEmpty { "Paired computer" }
+            val metadata = when {
+                clip.sensitive -> "Sensitive · Preview hidden · $time"
+                clip.fromThisDevice -> "This phone · $time"
+                else -> "Received from $source · $time"
+            }
+            ClipboardEntryUi(
+                content = if (clip.sensitive) SENSITIVE_CLIP_PREVIEW else clip.content,
+                metadata = metadata,
+                isProtected = clip.sensitive,
+            )
+        }
+        return ClipboardUi(
+            entries = entries,
+            emptyTitle = "No clipboard history yet",
+            emptyDescription = "Copy something on this phone or receive a clip from a paired computer to see it here.",
+            notice = "Shows recent items from clipboard sync. Search, filters, retention controls, and deleting items are not available yet.",
+            error = snapshot.error,
+        )
+    }
+
     fun setup(items: List<Requirements.Item>): SetupUi {
         val requirements = items.map { item ->
             SetupRequirementUi(
@@ -101,6 +133,8 @@ object UiStateMapper {
             exitLabel = "Exit",
         )
     }
+
+    private const val SENSITIVE_CLIP_PREVIEW = "••••••••••••••••••••"
 
     private fun relativeTime(epochMillis: Long, nowMillis: Long): String {
         val seconds = ((nowMillis - epochMillis).coerceAtLeast(0)) / 1000

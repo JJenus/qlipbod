@@ -52,3 +52,22 @@ data class SetupUi(
     val notice: String,
     val exitLabel: String,
 )
+
+/** One row in the normal-UI clipboard history; sensitive previews are replaced before rendering. */
+data class ClipboardEntryUi(
+    val content: String,
+    val metadata: String,
+    val isProtected: Boolean,
+)
+
+/**
+ * Normal-UI clipboard history model. It has no fingerprint, address, port, or device ID field
+ * and describes only what the app can honestly show from current runtime history (§5.10, §12.4).
+ */
+data class ClipboardUi(
+    val entries: List<ClipboardEntryUi>,
+    val emptyTitle: String,
+    val emptyDescription: String,
+    val notice: String,
+    val error: String?,
+)

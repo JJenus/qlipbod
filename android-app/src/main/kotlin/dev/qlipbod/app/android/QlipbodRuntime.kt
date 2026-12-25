@@ -39,6 +39,18 @@ import java.util.concurrent.atomic.AtomicReference
 object QlipbodRuntime {
     data class PairedDevice(val label: String, val fingerprintHex: String)
 
+    /**
+     * One owner-facing history item. [sourceLabel] is always a friendly, safe phrase resolved
+     * from trust; [content] is empty for sensitive entries so a preview can never leak it.
+     */
+    data class HistoryClip(
+        val content: String,
+        val sourceLabel: String,
+        val fromThisDevice: Boolean,
+        val sentAtMillis: Long?,
+        val sensitive: Boolean,
+    )
+
     data class Snapshot(
         val running: Boolean = false,
         val fingerprint: String = "not initialized",
@@ -55,6 +67,7 @@ object QlipbodRuntime {
         val error: String? = null,
         val engineeringMode: Boolean = false,
         val logLines: List<String> = emptyList(),
+        val history: List<HistoryClip> = emptyList(),
     )
 
     private val io = Executors.newCachedThreadPool()
@@ -103,7 +116,14 @@ object QlipbodRuntime {
                 val clipboard = object : dev.qlipbod.sync.clipboard.ClipboardAdapter by adapter {
                     override fun write(text: String) {
                         adapter.write(text)
-                        update { it.copy(lastReceived = text, lastReceivedAt = System.currentTimeMillis(), status = "received clip") }
+                        update {
+                            it.copy(
+                                lastReceived = text,
+                                lastReceivedAt = System.currentTimeMillis(),
+                                status = "received clip",
+                                history = daemon?.let(::historyClips) ?: it.history,
+                            )
+                        }
                         onChange()
                     }
                 }
@@ -176,6 +196,7 @@ object QlipbodRuntime {
                         error = null,
                         engineeringMode = settings.engineeringMode,
                         logLines = if (settings.engineeringMode) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
+                        history = historyClips(d),
                     )
                 }
                 io.execute {
@@ -237,6 +258,7 @@ object QlipbodRuntime {
                 connections = connections,
                 engineeringMode = engineeringEnabled,
                 logLines = if (engineeringEnabled) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
+                history = if (d != null) historyClips(d) else it.history,
             )
         }
         onChange()
@@ -261,7 +283,14 @@ object QlipbodRuntime {
                 after != before -> after
                 else -> "copy observed"
             }
-            update { it.copy(status = status, error = null, lastSentAt = if (sent) System.currentTimeMillis() else it.lastSentAt) }
+            update {
+                it.copy(
+                    status = status,
+                    error = null,
+                    lastSentAt = if (sent) System.currentTimeMillis() else it.lastSentAt,
+                    history = historyClips(d),
+                )
+            }
             onChange()
         }
     }
@@ -299,7 +328,7 @@ object QlipbodRuntime {
                 update {
                     it.copy(
                         lastSentAt = System.currentTimeMillis(), status = "manual sync (${text.length} chars)",
-                        error = null,
+                        error = null, history = historyClips(d),
                     )
                 }
             }.onFailure { e ->
@@ -450,6 +479,7 @@ object QlipbodRuntime {
     private const val REMEMBERED_DIAL_MAX_FAILURES = 20
     private const val PAIR_RETRY_PAUSE_MS = 700L
     private const val ENGINEERING_LOG_LINES = 80
+    private const val HISTORY_LIMIT = 50
 
     /** True when Android will not put the app to sleep in the background (the biggest cause of "sync just stops"). */
     fun isBatteryExempt(context: Context): Boolean = runCatching {
@@ -587,6 +617,28 @@ object QlipbodRuntime {
             val short = s.fingerprint.take(12)
             val last = s.lastActivityEpochMillis?.let { " last=${age(it)} ago" } ?: ""
             "$short connected ${age(s.connectedSinceEpochMillis)} ago$last"
+        }
+    }
+
+    /**
+     * Copies recent core history into safe UI state without exposing device IDs or fingerprints.
+     * Sensitive payloads are dropped here as well as masked by the mapper (§5.10, §12.4).
+     */
+    private fun historyClips(d: SyncDaemon): List<HistoryClip> {
+        val labelsByDevice = d.trustStore.all().mapNotNull { peer ->
+            val id = peer.deviceId ?: return@mapNotNull null
+            val label = peer.label.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            id to label
+        }.toMap()
+        return runCatching { d.recentHistory(HISTORY_LIMIT) }.getOrDefault(emptyList()).map { event ->
+            val fromThisDevice = event.origin == d.identity.deviceId
+            HistoryClip(
+                content = if (event.sensitive) "" else event.payload,
+                sourceLabel = if (fromThisDevice) "This phone" else labelsByDevice[event.origin] ?: "Paired computer",
+                fromThisDevice = fromThisDevice,
+                sentAtMillis = event.sentAtMillis,
+                sensitive = event.sensitive,
+            )
         }
     }
 
