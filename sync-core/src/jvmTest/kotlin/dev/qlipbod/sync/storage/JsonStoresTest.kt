@@ -127,4 +127,24 @@ class JsonStoresTest {
         // Production diagnostics must never echo clip content back to the terminal.
         assertTrue(!report.reason.contains("hunter2"))
     }
+
+    @Test
+    fun `history deletion, clearing, and pruning persist to disk`() {
+        val file = tempFile("history-mutations")
+        fun history() = ClipHistory(capacity = 50, storage = JsonHistoryStorage(file))
+        val history = history()
+        history.record(SyncEvent(origin = DeviceId("a"), sequence = 1, payload = "deleted", sentAtMillis = 50L))
+        history.record(SyncEvent(origin = DeviceId("a"), sequence = 2, payload = "keep", sentAtMillis = 500L))
+        history.record(SyncEvent(origin = DeviceId("b"), sequence = 3, payload = "unknown age"))
+        history.record(SyncEvent(origin = DeviceId("b"), sequence = 4, payload = "stale", sentAtMillis = 100L))
+
+        assertTrue(history.delete(DeviceId("a"), 1))
+        assertEquals(listOf("stale", "unknown age", "keep"), history().recent().map { it.payload })
+
+        assertEquals(1, history().pruneBefore(300L), "pruning must remove timestamped old entries after reload")
+        assertEquals(setOf("keep", "unknown age"), history().recent().map { it.payload }.toSet())
+
+        assertEquals(2, history().clear())
+        assertEquals(0, history().size())
+    }
 }

@@ -53,11 +53,29 @@ data class SetupUi(
     val exitLabel: String,
 )
 
+enum class ClipboardFilter { All, Text, Code, Protected }
+
+enum class ClipboardEntryKind { Text, Code, Protected }
+
 /** One row in the normal-UI clipboard history; sensitive previews are replaced before rendering. */
 data class ClipboardEntryUi(
     val content: String,
     val metadata: String,
     val isProtected: Boolean,
+    val entryId: String = "",
+    val kind: ClipboardEntryKind = ClipboardEntryKind.Text,
+)
+
+data class ClipboardFilterOptionUi(
+    val filter: ClipboardFilter,
+    val label: String,
+    val selected: Boolean,
+)
+
+data class RetentionOptionUi(
+    val days: Int?,
+    val label: String,
+    val selected: Boolean,
 )
 
 /**
@@ -70,4 +88,12 @@ data class ClipboardUi(
     val emptyDescription: String,
     val notice: String,
     val error: String?,
+    val query: String = "",
+    val filter: ClipboardFilter = ClipboardFilter.All,
+    val filterOptions: List<ClipboardFilterOptionUi> = emptyList(),
+    val totalCount: Int = entries.size,
+    val canClearHistory: Boolean = entries.isNotEmpty() || totalCount > 0,
+    val isFilteredEmpty: Boolean = false,
+    val retentionLabel: String = "",
+    val retentionOptions: List<RetentionOptionUi> = emptyList(),
 )

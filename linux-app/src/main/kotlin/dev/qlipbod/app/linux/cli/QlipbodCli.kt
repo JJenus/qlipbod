@@ -148,6 +148,7 @@ object QlipbodCli {
                 onNotice = { out("qlipbod: $it") },
                 winnerStorage = JsonWinnerStorage(File(command.dataDir, "winner.json")),
                 allowSensitive = { syncSettings.syncSensitive },
+                historyRetentionDays = { syncSettings.historyRetentionDays },
             )
             if (syncSettings.syncSensitive) out("qlipbod: sync-sensitive is ON: copies marked secret WILL sync (qlipbod settings sync-sensitive off to stop)")
             ownedDaemon = daemon

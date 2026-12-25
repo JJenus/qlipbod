@@ -95,6 +95,15 @@ class MainActivity : ComponentActivity() {
                         },
                         onBatterySettings = { openBatterySettings() },
                         onSensitiveSyncChange = { enabled -> confirmSensitiveSync(enabled) },
+                        onHistoryRetentionChange = { days ->
+                            QlipbodRuntime.setHistoryRetentionDays(this@MainActivity, days) { renderOnMain() }
+                        },
+                        onDeleteHistoryEntry = { entryId ->
+                            QlipbodRuntime.deleteHistoryEntry(entryId) { renderOnMain() }
+                        },
+                        onClearHistory = {
+                            QlipbodRuntime.clearHistory { renderOnMain() }
+                        },
                         onEngineeringModeChange = { enabled ->
                             QlipbodRuntime.setEngineeringMode(this@MainActivity, enabled)
                             refresh()

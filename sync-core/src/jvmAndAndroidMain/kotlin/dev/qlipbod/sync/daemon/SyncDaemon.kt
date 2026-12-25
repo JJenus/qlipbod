@@ -6,6 +6,7 @@ import dev.qlipbod.sync.engine.EventSink
 import dev.qlipbod.sync.engine.MonotonicClock
 import dev.qlipbod.sync.engine.SyncEngine
 import dev.qlipbod.sync.history.ClipHistory
+import dev.qlipbod.sync.identity.DeviceId
 import dev.qlipbod.sync.identity.LocalIdentity
 import dev.qlipbod.sync.protocol.SyncEvent
 import dev.qlipbod.sync.trust.TrustedPeer
@@ -56,6 +57,10 @@ class SyncDaemon(
     private val deadAfterMs: Long = 45_000,
     /** Kill switch, and what tests use to emulate a peer without heartbeats. */
     heartbeatsEnabled: Boolean = true,
+    /** Days timestamped history stays on this device; null means forever (never prune). */
+    private val historyRetentionDays: () -> Int? = { null },
+    /** Wall-clock seam for history retention and status stamps. */
+    private val nowMillis: () -> Long = System::currentTimeMillis,
 ) : AutoCloseable {
     private val heartbeatsOn = heartbeatsEnabled
     private val heartbeatTimer = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { task ->
@@ -92,12 +97,12 @@ class SyncDaemon(
         clock = clock,
         history = history,
         winnerStorage = winnerStorage,
-        nowMillis = { System.currentTimeMillis() },
+        nowMillis = nowMillis,
         eventSink = EventSink { event ->
             connections.values.filter { it.isOpen }.forEach { connection ->
                 runCatching { connection.send(event) }
                     .onSuccess {
-                        val now = System.currentTimeMillis()
+                        val now = nowMillis()
                         val key = connection.peer.fingerprint.hex
                         lastActivity[key] = now
                         lastSentAt[key] = now
@@ -164,7 +169,9 @@ class SyncDaemon(
      */
     @Synchronized
     fun poll(): Boolean {
-        if (closed || refreshPolicy() || observedPause) return false
+        if (closed) return false
+        pruneHistory()
+        if (refreshPolicy() || observedPause) return false
         val value = readClipboard() ?: return false
         if (value == lastSeen) return false
         val echoOfOurOwnWrite = value == lastWritten
@@ -206,7 +213,37 @@ class SyncDaemon(
 
     /** Thread-safe read of recent synced clips for owner-facing snapshots (plan §7, §13). Newest first. */
     @Synchronized
-    fun recentHistory(limit: Int = 50): List<SyncEvent> = engine.history.recent(limit)
+    fun recentHistory(limit: Int = 50): List<SyncEvent> {
+        pruneHistory()
+        return engine.history.recent(limit)
+    }
+
+    /** Case-insensitive history search; sensitive payloads are never searched (§12.4). Newest first. */
+    @Synchronized
+    fun searchHistory(query: String, limit: Int = 50): List<SyncEvent> {
+        pruneHistory()
+        return engine.history.search(query, limit)
+    }
+
+    /** Delete one history entry by its ordering key; false when absent. */
+    @Synchronized
+    fun deleteHistory(origin: DeviceId, sequence: Long): Boolean = engine.history.delete(origin, sequence)
+
+    /** Clear all saved history entries; returns how many were removed. */
+    @Synchronized
+    fun clearHistory(): Int = engine.history.clear()
+
+    /**
+     * Remove timestamped history older than the configured retention window. Entries without a
+     * timestamp are kept because their age is unknown; null/non-positive retention means forever.
+     */
+    @Synchronized
+    fun pruneHistory(): Int {
+        val days = historyRetentionDays() ?: return 0
+        if (days <= 0) return 0
+        val cutoff = nowMillis() - days.toLong() * MILLIS_PER_DAY
+        return engine.history.pruneBefore(cutoff)
+    }
 
     /** An explicit, authenticated user action is local input, not a forged paired-device event (§14). */
     @Synchronized
@@ -252,7 +289,8 @@ class SyncDaemon(
 
     @Synchronized
     private fun receive(peer: TrustedPeer, event: SyncEvent) {
-        val receivedAt = System.currentTimeMillis()
+        pruneHistory()
+        val receivedAt = nowMillis()
         val key = peer.fingerprint.hex
         lastActivity[key] = receivedAt
         lastReceivedAt[key] = receivedAt
@@ -303,7 +341,7 @@ class SyncDaemon(
         }
         existing?.close()
         connections[key] = connection
-        connectedSince[key] = System.currentTimeMillis()
+        connectedSince[key] = nowMillis()
         // One heartbeat at connect time tells a new peer we speak it; a peer without support just rejects the event.
         if (heartbeatsOn) runCatching { connection.send(dev.qlipbod.sync.protocol.Heartbeat.event(identity.deviceId)) }
         return connection
@@ -358,4 +396,8 @@ class SyncDaemon(
     }
 
     private fun readClipboard(): String? = runCatching { clipboard.read() }.getOrNull()
+
+    private companion object {
+        const val MILLIS_PER_DAY = 86_400_000L
+    }
 }

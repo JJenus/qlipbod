@@ -19,8 +19,8 @@ manual phone↔desktop text sharing without a phone app. Design authority:
 | Discovery/recovery | JmDNS, manual IP fallback, bounded reconnect/backoff/jitter, session deduplication |
 | CLI/packaging | Pairing listener, devices, unpair, pause/resume, state summary + live connection health, doctor, systemd user unit |
 | Browser companion | Foreground/manual text sharing; separate LAN HTTPS, single-use QR invites, revocable sessions |
-| Tests | **135 core + 130 Linux + 20 Android unit**; latest run: no failures or skips |
-| Android app | Auto sync via copy-event focus probe + foreground service; scan-to-pair QR, `qlipbod://pair` link, mDNS (NSD) auto-reconnect and remembered addresses; sensitive clips never sync; `Manual sync` is the only explicit resend; Clipboard tab shows recent core/runtime history with sensitive previews masked, without search, retention, or deletion controls; technical details (fingerprints, ports, live log, manual connect, network probe, diagnostics share) live behind the off-by-default `Engineering mode` switch in Settings; builds and unit-tests in CI, on-device runbook in `docs/seamless-sync-plan.md` |
+| Tests | **145 core + 134 Linux + 25 Android unit**; latest run: no failures or skips |
+| Android app | Auto sync via copy-event focus probe + foreground service; scan-to-pair QR, `qlipbod://pair` link, mDNS (NSD) auto-reconnect and remembered addresses; sensitive clips never sync; `Manual sync` is the only explicit resend; Clipboard tab shows persisted local history with search, Text/Code/Protected filters, masked sensitive previews, per-item delete, confirmation before clear-all, and a retention selector (`7 days`, `30 days`, `90 days`, `Forever`) in Settings; technical details (fingerprints, ports, live log, manual connect, network probe, diagnostics share) live behind the off-by-default `Engineering mode` switch in Settings; builds and unit-tests in CI, on-device runbook in `docs/seamless-sync-plan.md` |
 
 **Compatibility:** v2 is a wire-breaking security and ordering upgrade. Upgrade both
 peers together. Existing certificates/fingerprint pins survive; new pairings also bind
@@ -141,9 +141,14 @@ clipboard prompts, and home-screen installation still need physical-device valid
 - Sensitive-flagged clips are excluded by the engine, including incoming events.
   **Linux cannot reliably identify all password-manager/OTP copies. Pause before
   copying secrets.** Encryption alone does not decide which clips should be synced.
-- Local history contains up to 50 **plaintext** clips. State files are owner-only on
-  POSIX systems and replaced atomically. There is no encryption at rest or history UI.
-  To clear history, stop the daemon and remove only `history.json`; keep identity,
+- Local history contains up to 50 **plaintext** clips in `history.json`; state files are
+  owner-only on POSIX systems and replaced atomically, and there is no encryption at rest.
+  Timestamped entries older than the retention window are pruned automatically (default
+  **30 days**; Android Settings offers **7 days / 30 days / 90 days / Forever**, and the
+  Linux daemon reads the same `settings.properties` key; entries without a timestamp are kept). The Android
+  Clipboard tab can delete one item or clear all history after confirmation; sensitive
+  previews are masked and hidden content is never matched by search. Linux has no history
+  UI yet: to clear it, stop the daemon and remove only `history.json`; keep identity,
   trust, the sequence counter, and `winner.json`. Do not delete the whole state directory casually.
 - Identity corruption fails explicitly instead of silently generating a new identity.
   Corrupt `trust.json`/`history.json` still loads empty so the daemon boots, but the
@@ -205,7 +210,9 @@ limits still make this the least reliable link.
 Tests cover certificate replay refusal, real mutual TLS, matching/mismatched PINs,
 PAKE wire initiation, clock persistence, alternating/concurrent copies, echo expiry,
 native event subscriptions, subprocess deadlines, reconnect, handshake isolation, corrupt-state
-quarantine/recovery reporting, live-status freshness/staleness, and per-peer connect/last-clip stamps. X11 and multicast integration tests are
+quarantine/recovery reporting, live-status freshness/staleness, per-peer connect/last-clip stamps,
+and clipboard history persistence/search/delete/clear/prune plus retention and Android
+search/filter/masking/empty states. X11 and multicast integration tests are
 environment-gated: always inspect skipped counts rather than treating a green build as
 proof that hardware-dependent tests ran.
 

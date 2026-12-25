@@ -213,11 +213,13 @@ class UiStateMapperTest {
 
         assertEquals(3, ui.entries.size)
         assertEquals("Meeting notes", ui.entries[0].content)
-        assertEquals("This phone · 2 min ago", ui.entries[0].metadata)
+        assertEquals("Text · This phone · 2 min ago", ui.entries[0].metadata)
+        assertEquals(ClipboardEntryKind.Text, ui.entries[0].kind)
         assertFalse(ui.entries[0].isProtected)
         assertEquals("git status", ui.entries[1].content)
-        assertEquals("Received from Work laptop · 5 min ago", ui.entries[1].metadata)
-        assertEquals("Received from Paired computer · 1 h ago", ui.entries[2].metadata)
+        assertEquals("Code · Received from Work laptop · 5 min ago", ui.entries[1].metadata)
+        assertEquals(ClipboardEntryKind.Code, ui.entries[1].kind)
+        assertEquals("Text · Received from Paired computer · 1 h ago", ui.entries[2].metadata)
         assertNull(ui.error)
         assertFalse(ui.toString().contains(fp))
         assertFalse(ui.toString().contains("4343"))
@@ -236,8 +238,9 @@ class UiStateMapperTest {
 
         val entry = ui.entries.single()
         assertTrue(entry.isProtected)
+        assertEquals(ClipboardEntryKind.Protected, entry.kind)
         assertEquals("••••••••••••••••••••", entry.content)
-        assertEquals("Sensitive · Preview hidden · 1 h ago", entry.metadata)
+        assertEquals("Protected · Preview hidden · 1 h ago", entry.metadata)
         assertFalse(ui.toString().contains("sensitive-example"))
     }
 
@@ -251,8 +254,13 @@ class UiStateMapperTest {
             "Copy something on this phone or receive a clip from a paired computer to see it here.",
             ui.emptyDescription,
         )
-        assertTrue(ui.notice.contains("not available yet"))
+        assertTrue(ui.notice.contains("plaintext"))
+        assertTrue(ui.notice.contains("Retention: 30 days"))
+        assertFalse(ui.notice.contains("not available yet"))
         assertFalse(ui.notice.contains("durable", ignoreCase = true))
+        assertEquals(0, ui.totalCount)
+        assertFalse(ui.canClearHistory)
+        assertFalse(ui.isFilteredEmpty)
         assertNull(ui.error)
     }
 
@@ -268,8 +276,8 @@ class UiStateMapperTest {
             nowMillis = now,
         )
 
-        assertEquals("This phone · Time unavailable", ui.entries[0].metadata)
-        assertEquals("Received from Paired computer · Time unavailable", ui.entries[1].metadata)
+        assertEquals("Text · This phone · Time unavailable", ui.entries[0].metadata)
+        assertEquals("Text · Received from Paired computer · Time unavailable", ui.entries[1].metadata)
     }
 
     @Test
@@ -280,5 +288,163 @@ class UiStateMapperTest {
         )
 
         assertEquals("History could not be loaded.", ui.error)
+    }
+
+    @Test
+    fun `clipboard search is case-insensitive and never matches hidden sensitive content`() {
+        val ui = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(
+                history = listOf(
+                    QlipbodRuntime.HistoryClip("Meeting notes: REVIEW deployment", "This phone", true, now, false),
+                    QlipbodRuntime.HistoryClip("review password policy", "Work laptop", false, now - 60_000, false),
+                    QlipbodRuntime.HistoryClip("hunter2-secret", "Work laptop", false, now - 120_000, true),
+                ),
+            ),
+            nowMillis = now,
+            query = "Review",
+        )
+
+        assertEquals(
+            listOf("Meeting notes: REVIEW deployment", "review password policy"),
+            ui.entries.map { it.content },
+        )
+        assertEquals(3, ui.totalCount)
+        assertTrue(ui.canClearHistory)
+
+        val secretSearch = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(
+                history = listOf(
+                    QlipbodRuntime.HistoryClip("hunter2-secret", "Work laptop", false, now, true),
+                ),
+            ),
+            nowMillis = now,
+            query = "hunter2",
+        )
+        assertTrue(secretSearch.entries.isEmpty(), "sensitive payloads are excluded from search")
+        assertTrue(secretSearch.isFilteredEmpty)
+        assertEquals("No matching clipboard items", secretSearch.emptyTitle)
+        assertEquals(
+            "Try a different search. Sensitive entries are never searched by content.",
+            secretSearch.emptyDescription,
+        )
+    }
+
+    @Test
+    fun `clipboard filters separate text code and protected entries`() {
+        val snapshot = QlipbodRuntime.Snapshot(
+            history = listOf(
+                QlipbodRuntime.HistoryClip("Meeting notes", "This phone", true, now, false),
+                QlipbodRuntime.HistoryClip("git status --short", "This phone", true, now - 60_000, false),
+                QlipbodRuntime.HistoryClip("secret-value", "Work laptop", false, now - 120_000, true),
+            ),
+        )
+
+        val text = UiStateMapper.clipboard(snapshot, nowMillis = now, filter = ClipboardFilter.Text)
+        assertEquals(listOf("Meeting notes"), text.entries.map { it.content })
+        assertEquals(3, text.totalCount)
+        assertTrue(text.filterOptions.single { it.selected }.filter == ClipboardFilter.Text)
+
+        val code = UiStateMapper.clipboard(snapshot, nowMillis = now, filter = ClipboardFilter.Code)
+        assertEquals(listOf("git status --short"), code.entries.map { it.content })
+        assertEquals(ClipboardEntryKind.Code, code.entries.single().kind)
+
+        val protected = UiStateMapper.clipboard(snapshot, nowMillis = now, filter = ClipboardFilter.Protected)
+        val protectedEntry = protected.entries.single()
+        assertTrue(protectedEntry.isProtected)
+        assertEquals(ClipboardEntryKind.Protected, protectedEntry.kind)
+        assertEquals("••••••••••••••••••••", protectedEntry.content)
+        assertFalse(protected.toString().contains("secret-value"))
+
+        val all = UiStateMapper.clipboard(snapshot, nowMillis = now, filter = ClipboardFilter.All)
+        assertEquals(
+            listOf("All items", "Text", "Code", "Protected"),
+            all.filterOptions.map { it.label },
+        )
+        assertTrue(all.filterOptions.first().selected)
+    }
+
+    @Test
+    fun `clipboard filtered-empty state reports why nothing matches`() {
+        val snapshot = QlipbodRuntime.Snapshot(
+            history = listOf(
+                QlipbodRuntime.HistoryClip("Meeting notes", "This phone", true, now, false),
+            ),
+        )
+
+        val filterOnly = UiStateMapper.clipboard(snapshot, nowMillis = now, filter = ClipboardFilter.Code)
+        assertTrue(filterOnly.entries.isEmpty())
+        assertTrue(filterOnly.isFilteredEmpty)
+        assertTrue(filterOnly.canClearHistory, "clearing remains available while hidden items exist")
+        assertEquals(1, filterOnly.totalCount)
+        assertEquals("No matching clipboard items", filterOnly.emptyTitle)
+        assertEquals("No items match this filter. Try another filter.", filterOnly.emptyDescription)
+
+        val searchAndFilter = UiStateMapper.clipboard(
+            snapshot,
+            nowMillis = now,
+            query = "meeting",
+            filter = ClipboardFilter.Code,
+        )
+        assertEquals(
+            "Try a different search or filter. Sensitive entries are never searched by content.",
+            searchAndFilter.emptyDescription,
+        )
+    }
+
+    @Test
+    fun `clipboard retention options cover the reference choices and label forever honestly`() {
+        assertEquals(
+            listOf("7 days", "30 days", "90 days", "Forever"),
+            UiStateMapper.retentionOptions(30).map { it.label },
+        )
+        assertTrue(UiStateMapper.retentionOptions(30).single { it.selected }.days == 30)
+        assertTrue(UiStateMapper.retentionOptions(null).single { it.selected }.days == null)
+        assertEquals(listOf(7, 30, 90, null), UiStateMapper.retentionOptions(90).map { it.days })
+
+        val seven = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(historyRetentionDays = 7),
+            nowMillis = now,
+        )
+        assertEquals("7 days", seven.retentionLabel)
+        assertTrue(seven.notice.contains("Retention: 7 days"))
+
+        val forever = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(historyRetentionDays = null),
+            nowMillis = now,
+        )
+        assertEquals("Forever", forever.retentionLabel)
+        assertTrue(forever.notice.contains("Retention: Forever"))
+        assertEquals(
+            listOf("7 days", "30 days", "90 days", "Forever"),
+            forever.retentionOptions.map { it.label },
+        )
+    }
+
+    @Test
+    fun `clipboard carries opaque entry ids without leaking technical identifiers`() {
+        val ui = UiStateMapper.clipboard(
+            QlipbodRuntime.Snapshot(
+                fingerprint = fp,
+                port = 4343,
+                history = listOf(
+                    QlipbodRuntime.HistoryClip(
+                        content = "Meeting notes",
+                        sourceLabel = "Work laptop",
+                        fromThisDevice = false,
+                        sentAtMillis = now,
+                        sensitive = false,
+                        entryId = "0123456789abcdef",
+                    ),
+                ),
+            ),
+            nowMillis = now,
+        )
+
+        assertEquals("0123456789abcdef", ui.entries.single().entryId)
+        val rendered = ui.toString()
+        assertFalse(rendered.contains(fp))
+        assertFalse(rendered.contains("4343"))
+        assertFalse(rendered.contains("origin", ignoreCase = true))
+        assertFalse(rendered.contains("sequence", ignoreCase = true))
     }
 }

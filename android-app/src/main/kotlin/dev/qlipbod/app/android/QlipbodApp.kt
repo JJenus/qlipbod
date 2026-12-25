@@ -1,5 +1,6 @@
 package dev.qlipbod.app.android
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -57,6 +59,7 @@ import dev.qlipbod.app.android.ui.components.ClipRow
 import dev.qlipbod.app.android.ui.components.DeviceRow
 import dev.qlipbod.app.android.ui.components.EmptyState
 import dev.qlipbod.app.android.ui.components.Eyebrow
+import dev.qlipbod.app.android.ui.components.FilterChip
 import dev.qlipbod.app.android.ui.components.NoticeBanner
 import dev.qlipbod.app.android.ui.components.NoticeTone
 import dev.qlipbod.app.android.ui.components.PageHeader
@@ -69,6 +72,7 @@ import dev.qlipbod.app.android.ui.components.StatusPill
 import dev.qlipbod.app.android.ui.components.QlipbodButton
 import dev.qlipbod.app.android.ui.engineering.EngineeringScreen
 import dev.qlipbod.app.android.ui.screens.clipboard.ClipboardScreen
+import dev.qlipbod.app.android.ui.state.ClipboardFilter
 import dev.qlipbod.app.android.ui.state.Health
 import dev.qlipbod.app.android.ui.state.UiStateMapper
 import dev.qlipbod.app.android.ui.theme.QlipbodTheme
@@ -94,6 +98,9 @@ fun QlipbodApp(
     onCopyListening: () -> Unit,
     onBatterySettings: () -> Unit,
     onSensitiveSyncChange: (Boolean) -> Unit,
+    onHistoryRetentionChange: (Int?) -> Unit,
+    onDeleteHistoryEntry: (String) -> Unit,
+    onClearHistory: () -> Unit,
     onEngineeringModeChange: (Boolean) -> Unit,
     onEngineeringConnect: (host: String, port: String) -> Unit,
     onEngineeringProbe: (host: String, port: String) -> Unit,
@@ -101,6 +108,8 @@ fun QlipbodApp(
 ) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var engineeringOpen by rememberSaveable { mutableStateOf(false) }
+    var clipboardQuery by rememberSaveable { mutableStateOf("") }
+    var clipboardFilterName by rememberSaveable { mutableStateOf(ClipboardFilter.All.name) }
     if (snapshot.engineeringMode && engineeringOpen) {
         EngineeringScreen(
             state = UiStateMapper.engineering(snapshot),
@@ -152,10 +161,22 @@ fun QlipbodApp(
             ) {
                 when (tabs[selected]) {
                     AppTab.Overview -> OverviewScreen(snapshot, deviceName, onStart, onStop, onRefresh, onPauseToggle, onManualSync, onScanPair, onNearbyPair)
-                    AppTab.Clipboard -> ClipboardScreen(
-                        state = UiStateMapper.clipboard(snapshot),
-                        onManualSync = onManualSync,
-                    )
+                    AppTab.Clipboard -> {
+                        val filter = ClipboardFilter.entries.firstOrNull { it.name == clipboardFilterName }
+                            ?: ClipboardFilter.All
+                        ClipboardScreen(
+                            state = UiStateMapper.clipboard(
+                                snapshot,
+                                query = clipboardQuery,
+                                filter = filter,
+                            ),
+                            onManualSync = onManualSync,
+                            onQueryChange = { clipboardQuery = it },
+                            onFilterChange = { clipboardFilterName = it.name },
+                            onDeleteEntry = onDeleteHistoryEntry,
+                            onClearHistory = onClearHistory,
+                        )
+                    }
                     AppTab.Devices -> DevicesScreen(snapshot, onScanPair, onNearbyPair, onManageDevices)
                     AppTab.Settings -> SettingsScreen(
                         s = snapshot,
@@ -166,6 +187,7 @@ fun QlipbodApp(
                         onCopyListening = onCopyListening,
                         onBatterySettings = onBatterySettings,
                         onSensitiveSyncChange = onSensitiveSyncChange,
+                        onHistoryRetentionChange = onHistoryRetentionChange,
                         onEngineeringModeChange = onEngineeringModeChange,
                         onOpenEngineering = { engineeringOpen = true },
                         onStart = onStart,
@@ -309,6 +331,7 @@ private fun SettingsScreen(
     onCopyListening: () -> Unit,
     onBatterySettings: () -> Unit,
     onSensitiveSyncChange: (Boolean) -> Unit,
+    onHistoryRetentionChange: (Int?) -> Unit,
     onEngineeringModeChange: (Boolean) -> Unit,
     onOpenEngineering: () -> Unit,
     onStart: () -> Unit,
@@ -341,6 +364,33 @@ private fun SettingsScreen(
             Switch(checked = sensitiveSyncEnabled, onCheckedChange = onSensitiveSyncChange)
         }
         Text("Off by default. Enabling this sends matching secret copies to every paired computer.", color = QlipbodTheme.colors.muted, fontSize = 11.sp)
+    }
+    Panel {
+        SectionHeader("Clipboard & history")
+        val retentionOptions = UiStateMapper.retentionOptions(s.historyRetentionDays)
+        val currentRetention = retentionOptions.firstOrNull { it.selected }?.label ?: "Forever"
+        SettingRow(Icons.Outlined.History, "History retention", currentRetention)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            retentionOptions.forEach { option ->
+                FilterChip(
+                    label = option.label,
+                    selected = option.selected,
+                    onClick = { onHistoryRetentionChange(option.days) },
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Clipboard history is stored locally on this phone in plaintext. Older saved items are removed automatically after the retention period. Sensitive previews stay hidden.",
+            color = QlipbodTheme.colors.muted,
+            fontSize = 11.sp,
+        )
     }
     Panel {
         SectionHeader("About")

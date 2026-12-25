@@ -27,6 +27,8 @@ fun ClipRow(
     metadata: String,
     modifier: Modifier = Modifier,
     isProtected: Boolean = false,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    iconDescription: String? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -37,8 +39,9 @@ fun ClipRow(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    if (isProtected) Icons.Outlined.Lock else Icons.Outlined.ContentCopy,
-                    contentDescription = if (isProtected) "Protected clipboard item" else "Clipboard item",
+                    icon ?: if (isProtected) Icons.Outlined.Lock else Icons.Outlined.ContentCopy,
+                    contentDescription = iconDescription
+                        ?: if (isProtected) "Protected clipboard item" else "Clipboard item",
                     tint = QlipbodTheme.colors.neutralFg,
                 )
             }

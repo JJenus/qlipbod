@@ -97,18 +97,23 @@ internal fun newTestDaemon(
     heartbeatIntervalMs: Long = 15_000,
     deadAfterMs: Long = 45_000,
     heartbeatsEnabled: Boolean = true,
+    history: ClipHistory = ClipHistory(capacity = 10, storage = MemHistoryStorage()),
+    historyRetentionDays: () -> Int? = { null },
+    nowMillis: () -> Long = System::currentTimeMillis,
 ): SyncDaemon =
     SyncDaemon(
         identity = TestIdentity(seed),
         trustStore = trustStore,
         clock = dev.qlipbod.sync.engine.InMemoryMonotonicClock(),
-        history = ClipHistory(capacity = 10, storage = MemHistoryStorage()),
+        history = history,
         clipboard = clipboard,
         recordDiagnostics = true,
         allowSensitive = allowSensitive,
         heartbeatIntervalMs = heartbeatIntervalMs,
         deadAfterMs = deadAfterMs,
         heartbeatsEnabled = heartbeatsEnabled,
+        historyRetentionDays = historyRetentionDays,
+        nowMillis = nowMillis,
     )
 
 /**
@@ -133,6 +138,8 @@ internal fun newWireDaemon(
     heartbeatIntervalMs: Long = 15_000,
     deadAfterMs: Long = 45_000,
     heartbeatsEnabled: Boolean = true,
+    historyRetentionDays: () -> Int? = { null },
+    nowMillis: () -> Long = System::currentTimeMillis,
 ): SyncDaemon =
     SyncDaemon(
         identity = id,
@@ -145,4 +152,6 @@ internal fun newWireDaemon(
         heartbeatIntervalMs = heartbeatIntervalMs,
         deadAfterMs = deadAfterMs,
         heartbeatsEnabled = heartbeatsEnabled,
+        historyRetentionDays = historyRetentionDays,
+        nowMillis = nowMillis,
     )

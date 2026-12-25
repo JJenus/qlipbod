@@ -73,4 +73,59 @@ class SyncSettingsTest {
         SyncSettings(f).setEngineeringMode(false)
         assertTrue(SyncSettings(f).syncSensitive)
     }
+
+    @Test
+    fun `history retention defaults to 30 days and persists selections including forever`() {
+        val f = file()
+        assertEquals(SyncSettings.DEFAULT_HISTORY_RETENTION_DAYS, SyncSettings(f).historyRetentionDays)
+        assertEquals(30, SyncSettings(f).historyRetentionDays)
+
+        SyncSettings(f).setHistoryRetentionDays(7)
+        assertEquals(7, SyncSettings(f).historyRetentionDays)
+        assertTrue(f.readText().contains("historyRetentionDays=7"))
+
+        SyncSettings(f).setHistoryRetentionDays(90)
+        assertEquals(90, SyncSettings(f).historyRetentionDays)
+
+        SyncSettings(f).setHistoryRetentionDays(null)
+        assertEquals(null, SyncSettings(f).historyRetentionDays)
+        assertTrue(f.readText().contains("historyRetentionDays=forever"))
+    }
+
+    @Test
+    fun `history retention rejects non-positive days and falls back to 30 for invalid stored values`() {
+        val f = file()
+        val settings = SyncSettings(f)
+        kotlin.test.assertFailsWith<IllegalArgumentException> { settings.setHistoryRetentionDays(0) }
+        kotlin.test.assertFailsWith<IllegalArgumentException> { settings.setHistoryRetentionDays(-1) }
+        f.writeText("historyRetentionDays=0\n")
+        assertEquals(30, SyncSettings(f).historyRetentionDays)
+        f.writeText("historyRetentionDays=banana\n")
+        assertEquals(30, SyncSettings(f).historyRetentionDays)
+    }
+
+    @Test
+    fun `history retention persists independently from other settings`() {
+        val f = file()
+        val settings = SyncSettings(f)
+        settings.setSyncSensitive(true)
+        settings.setEngineeringMode(true)
+        settings.setHistoryRetentionDays(7)
+
+        val reloaded = SyncSettings(f)
+        assertEquals(7, reloaded.historyRetentionDays)
+        assertTrue(reloaded.syncSensitive)
+        assertTrue(reloaded.engineeringMode)
+    }
+
+    @Test
+    fun `a running reader sees a retention change after the cache window`() {
+        val f = file()
+        var now = 1_000L
+        val reader = SyncSettings(f) { now }
+        assertEquals(30, reader.historyRetentionDays)
+        SyncSettings(f).setHistoryRetentionDays(90)
+        now += SyncSettings.CACHE_MILLIS
+        assertEquals(90, reader.historyRetentionDays)
+    }
 }

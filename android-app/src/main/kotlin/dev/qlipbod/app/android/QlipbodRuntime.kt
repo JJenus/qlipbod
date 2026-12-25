@@ -5,6 +5,8 @@ import android.os.Looper
 import dev.qlipbod.sync.daemon.DaemonRuntime
 import dev.qlipbod.sync.daemon.SyncDaemon
 import dev.qlipbod.sync.crypto.Fingerprint
+import dev.qlipbod.sync.crypto.Hex
+import dev.qlipbod.sync.crypto.Sha256
 import dev.qlipbod.sync.discovery.DiscoveryStatus
 import dev.qlipbod.sync.pairing.PairingInvite
 import dev.qlipbod.sync.settings.SyncSettings
@@ -13,6 +15,7 @@ import java.net.Socket
 import dev.qlipbod.sync.pairing.PairingPeer
 import dev.qlipbod.sync.engine.SystemMonotonicClock
 import dev.qlipbod.sync.history.ClipHistory
+import dev.qlipbod.sync.identity.DeviceId
 import dev.qlipbod.sync.pairing.PairingFailedException
 import dev.qlipbod.sync.pairing.PairingTransport
 import dev.qlipbod.sync.storage.FileIdentityStorage
@@ -49,6 +52,8 @@ object QlipbodRuntime {
         val fromThisDevice: Boolean,
         val sentAtMillis: Long?,
         val sensitive: Boolean,
+        /** Opaque lookup token for row actions; never encodes an origin, device ID, or sequence visibly. */
+        val entryId: String = "",
     )
 
     data class Snapshot(
@@ -68,6 +73,7 @@ object QlipbodRuntime {
         val engineeringMode: Boolean = false,
         val logLines: List<String> = emptyList(),
         val history: List<HistoryClip> = emptyList(),
+        val historyRetentionDays: Int? = SyncSettings.DEFAULT_HISTORY_RETENTION_DAYS,
     )
 
     private val io = Executors.newCachedThreadPool()
@@ -77,6 +83,7 @@ object QlipbodRuntime {
     private var directoryLock: StateDirectoryLock? = null
     private var dataDir: File? = null
     private var appContext: Context? = null
+    @Volatile private var runtimeSettings: SyncSettings? = null
     private var androidClipboard: AndroidClipboard? = null
     private var knownAddresses: KnownAddresses? = null
     private var wifiBinder: WifiBinder? = null
@@ -110,6 +117,7 @@ object QlipbodRuntime {
                 val clock = SystemMonotonicClock(File(dir, "sequence"))
                 val winner = JsonWinnerStorage(File(dir, "winner.json"))
                 val settings = SyncSettings(File(dir, SyncSettings.FILE_NAME))
+                runtimeSettings = settings
                 val pauseFile = File(dir, "paused")
                 val policyFile = File(dir, "sync-policy")
                 val adapter = AndroidClipboard(app)
@@ -138,6 +146,7 @@ object QlipbodRuntime {
                     policyToken = { if (policyFile.exists()) policyFile.readText() else "" },
                     winnerStorage = winner,
                     allowSensitive = { settings.syncSensitive },
+                    historyRetentionDays = { settings.historyRetentionDays },
                     onNotice = { msg -> update { it.copy(status = msg) }; onChange() },
                 )
                 val holder = arrayOfNulls<DaemonRuntime>(1)
@@ -197,6 +206,7 @@ object QlipbodRuntime {
                         engineeringMode = settings.engineeringMode,
                         logLines = if (settings.engineeringMode) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
                         history = historyClips(d),
+                        historyRetentionDays = settings.historyRetentionDays,
                     )
                 }
                 io.execute {
@@ -245,7 +255,13 @@ object QlipbodRuntime {
         val copyListening = appContext?.let { ClipboardCopyAccessibilityService.isEnabled(it) } ?: false
         val paired = d?.trustStore?.all()?.map { p -> "${p.label} (${p.fingerprint.hex.take(12)}…)" } ?: emptyList()
         val connections = d?.let { daemonConnections(it) } ?: emptyList()
-        val engineeringEnabled = appContext?.let { SyncSettings(settingsFile(it)).engineeringMode } ?: false
+        val currentSettings = runtimeSettings ?: appContext?.let { SyncSettings(settingsFile(it)) }
+        val engineeringEnabled = currentSettings?.engineeringMode ?: false
+        val historyRetentionDays: Int? = if (currentSettings != null) {
+            currentSettings.historyRetentionDays
+        } else {
+            SyncSettings.DEFAULT_HISTORY_RETENTION_DAYS
+        }
         update {
             it.copy(
                 running = r != null,
@@ -259,6 +275,7 @@ object QlipbodRuntime {
                 engineeringMode = engineeringEnabled,
                 logLines = if (engineeringEnabled) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
                 history = if (d != null) historyClips(d) else it.history,
+                historyRetentionDays = historyRetentionDays,
             )
         }
         onChange()
@@ -480,6 +497,7 @@ object QlipbodRuntime {
     private const val PAIR_RETRY_PAUSE_MS = 700L
     private const val ENGINEERING_LOG_LINES = 80
     private const val HISTORY_LIMIT = 50
+    private const val MILLIS_PER_DAY = 86_400_000L
 
     /** True when Android will not put the app to sleep in the background (the biggest cause of "sync just stops"). */
     fun isBatteryExempt(context: Context): Boolean = runCatching {
@@ -537,19 +555,24 @@ object QlipbodRuntime {
 
     private fun settingsFile(context: Context) = File(context.applicationContext.filesDir, "qlipbod/${SyncSettings.FILE_NAME}")
 
+    /** Shared settings instance so daemon callbacks see app changes immediately (and writes update its cache). */
+    private fun settingsFor(context: Context): SyncSettings = synchronized(lock) {
+        runtimeSettings ?: SyncSettings(settingsFile(context)).also { runtimeSettings = it }
+    }
+
     /** Whether copies the OS marks sensitive (passwords, one-time codes) may sync. Off unless the user turned it on. */
-    fun syncSensitive(context: Context): Boolean = SyncSettings(settingsFile(context)).syncSensitive
+    fun syncSensitive(context: Context): Boolean = settingsFor(context).syncSensitive
 
     fun setSyncSensitive(context: Context, enabled: Boolean) {
-        SyncSettings(settingsFile(context)).setSyncSensitive(enabled)
+        settingsFor(context).setSyncSensitive(enabled)
         AppLog.i("settings:sync-sensitive", if (enabled) "on" else "off")
     }
 
     /** Whether the engineering screen is enabled; kept in shared SyncSettings so the daemon and app agree. */
-    fun engineeringMode(context: Context): Boolean = SyncSettings(settingsFile(context)).engineeringMode
+    fun engineeringMode(context: Context): Boolean = settingsFor(context).engineeringMode
 
     fun setEngineeringMode(context: Context, enabled: Boolean) {
-        SyncSettings(settingsFile(context)).setEngineeringMode(enabled)
+        settingsFor(context).setEngineeringMode(enabled)
         AppLog.i("settings:engineering-mode", if (enabled) "on" else "off")
         update {
             it.copy(
@@ -557,6 +580,148 @@ object QlipbodRuntime {
                 logLines = if (enabled) AppLog.recentLines(ENGINEERING_LOG_LINES) else emptyList(),
             )
         }
+    }
+
+    /**
+     * Delete one history row by its opaque [entryId]. The real ORIGIN/sequence lookup stays in runtime/core
+     * state and never enters the UI model (ui-architecture §5.10, §12.4).
+     */
+    fun deleteHistoryEntry(entryId: String, onChange: () -> Unit = {}) {
+        if (entryId.isBlank()) return
+        val d = daemon
+        io.execute {
+            if (d != null) {
+                val match = runCatching {
+                    d.recentHistory(HISTORY_LIMIT).firstOrNull { historyEntryId(it.origin, it.sequence) == entryId }
+                }.getOrNull()
+                val removed = if (match != null) {
+                    runCatching { d.deleteHistory(match.origin, match.sequence) }.getOrDefault(false)
+                } else {
+                    false
+                }
+                update {
+                    it.copy(
+                        status = if (removed) "clipboard item deleted" else "clipboard item is no longer available",
+                        error = null,
+                        history = historyClips(d),
+                    )
+                }
+                onChange()
+                return@execute
+            }
+            waitForPendingClose()
+            val dir = dataDir
+            val removed = if (dir != null) {
+                runCatching {
+                    val stored = ClipHistory(capacity = HISTORY_LIMIT, storage = JsonHistoryStorage(File(dir, "history.json")))
+                    val event = stored.recent(HISTORY_LIMIT).firstOrNull { historyEntryId(it.origin, it.sequence) == entryId }
+                    if (event != null) stored.delete(event.origin, event.sequence) else false
+                }.getOrDefault(false)
+            } else {
+                false
+            }
+            update {
+                it.copy(
+                    status = if (removed) "clipboard item deleted" else "clipboard item is no longer available",
+                    error = null,
+                    history = if (removed) it.history.filterNot { clip -> clip.entryId == entryId } else it.history,
+                )
+            }
+            onChange()
+        }
+    }
+
+    /** Clear saved clipboard history, whether the daemon is running or stopped. */
+    fun clearHistory(onChange: () -> Unit = {}) {
+        val d = daemon
+        io.execute {
+            if (d != null) {
+                val removed = runCatching { d.clearHistory() }.getOrDefault(0)
+                update {
+                    it.copy(
+                        status = if (removed > 0) "clipboard history cleared" else "clipboard history was already empty",
+                        error = null,
+                        history = historyClips(d),
+                    )
+                }
+            } else {
+                waitForPendingClose()
+                val dir = dataDir
+                val removed = if (dir != null) {
+                    runCatching {
+                        ClipHistory(capacity = HISTORY_LIMIT, storage = JsonHistoryStorage(File(dir, "history.json"))).clear()
+                    }.getOrDefault(0)
+                } else {
+                    0
+                }
+                update {
+                    val hadEntries = it.history.isNotEmpty()
+                    it.copy(
+                        status = if (removed > 0 || hadEntries) "clipboard history cleared" else "clipboard history was already empty",
+                        error = null,
+                        history = emptyList(),
+                    )
+                }
+            }
+            onChange()
+        }
+    }
+
+    /** Persist history retention days (null = forever) and prune right away when the daemon is active. */
+    fun setHistoryRetentionDays(context: Context, days: Int?, onChange: () -> Unit = {}) {
+        if (days != null && days <= 0) return
+        io.execute {
+            val settings = settingsFor(context)
+            settings.setHistoryRetentionDays(days)
+            val d = daemon
+            if (d != null) {
+                runCatching { d.pruneHistory() }
+                update {
+                    it.copy(
+                        status = "history retention updated",
+                        error = null,
+                        historyRetentionDays = days,
+                        history = historyClips(d),
+                    )
+                }
+            } else {
+                waitForPendingClose()
+                val dir = dataDir
+                if (dir != null) {
+                    runCatching {
+                        val stored = ClipHistory(capacity = HISTORY_LIMIT, storage = JsonHistoryStorage(File(dir, "history.json")))
+                        pruneStoredHistory(stored, days)
+                    }
+                }
+                update {
+                    it.copy(
+                        status = "history retention updated",
+                        error = null,
+                        historyRetentionDays = days,
+                        history = pruneHistoryClips(it.history, days),
+                    )
+                }
+            }
+            AppLog.i("settings:history-retention", days?.let { "$it days" } ?: "forever")
+            onChange()
+        }
+    }
+
+    private fun waitForPendingClose() {
+        val pending = synchronized(lock) { closing }
+        runCatching { pending?.get(5, java.util.concurrent.TimeUnit.SECONDS) }
+    }
+
+    private fun pruneStoredHistory(history: ClipHistory, days: Int?) {
+        if (days == null || days <= 0) return
+        val cutoff = System.currentTimeMillis() - days.toLong() * MILLIS_PER_DAY
+        history.pruneBefore(cutoff)
+    }
+
+    private fun pruneHistoryClips(clips: List<HistoryClip>, days: Int?): List<HistoryClip> {
+        if (days == null || days <= 0) return clips
+        val cutoff = System.currentTimeMillis() - days.toLong() * MILLIS_PER_DAY
+        return clips.filter { clip -> clip.sentAtMillis?.let { it < cutoff } != true }
     }
 
     /** The service may still be inside `DaemonRuntime.start()`; wait briefly instead of dropping the first dial. */
@@ -638,9 +803,14 @@ object QlipbodRuntime {
                 fromThisDevice = fromThisDevice,
                 sentAtMillis = event.sentAtMillis,
                 sensitive = event.sensitive,
+                entryId = historyEntryId(event.origin, event.sequence),
             )
         }
     }
+
+    /** Opaque row token; the origin and sequence cannot be read back out of the short hash. */
+    private fun historyEntryId(origin: DeviceId, sequence: Long): String =
+        Hex.encode(Sha256.digest("clip-history:${origin.value}:$sequence".encodeToByteArray())).take(16)
 
     private fun age(epochMs: Long): String = "${((System.currentTimeMillis() - epochMs).coerceAtLeast(0)) / 1000}s"
 

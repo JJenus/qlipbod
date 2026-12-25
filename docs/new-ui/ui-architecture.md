@@ -154,12 +154,17 @@ connect, the network probe and diagnostics export. Because it is a separate pack
    mode, so those lines show the device type only.
 2. **Pairing form** asks for a device name and a typed code. The real flow is scan, nearby computer, or a code, and the name is
    taken from the computer. The modal is redesigned in the same style (QR first), not copied.
-3. **Clipboard history** screen needs history on the phone. Core keeps a short history; a stored, searchable, deletable history
-   with retention is new work. Phase it after the core screens.
+3. **Clipboard history** screen needs history on the phone. Core keeps a short history; stage 11 added the
+   separately tested expansion: persisted `history.json` (bounded at 50), case-insensitive search that never
+   matches sensitive payloads, per-item delete, clear, timestamped retention pruning (default 30 days; 7 / 30 /
+   90 days or Forever), and an Android Clipboard tab with search, Text/Code/Protected filters, masked sensitive
+   previews, delete/clear confirmation, and a Settings retention selector. Still open: no Linux history UI
+   and no encryption at rest for local plaintext history.
 4. **Stats**: "Clipboard history 128" and "Pending changes" need real sources (history count; an outbox that does not exist).
    Proposed: show Trusted devices, Last sync, and History only once history exists; drop Pending changes.
-5. **Settings pages** contain controls the app does not have (retention, exclusions). The real settings are: sync passwords and
-   secret copies (off by default), start after restart, background permission status, notifications, send-from-anywhere tile/share.
+5. **Settings pages** contain controls the app does not have (exclusions; retention is now wired in Settings →
+   Clipboard & history). The real settings are: sync passwords and secret copies (off by default), history
+   retention, start after restart, background permission status, notifications, send-from-anywhere tile/share.
    Controls marked "Not wired" in the design are hidden until they exist.
 6. **Revoke trust** copy says credentials are invalidated. Today unpair removes trust and closes the connection; wording follows
    what happens.
@@ -184,7 +189,7 @@ link carried in the URL fragment so the secret never reaches a server.
 - **Unit tests**: `UiStateMapper` is pure and fully tested; components get previews, screens get state-driven previews.
 - **Order, one commit each**: (1) `tokens.json` generator and generated files, with the CI drift check; (2) theme and type;
   (3) components and previews; (4) navigation scaffold; (5) Overview; (6) Devices and pairing sheet; (7) Settings and details;
-  (8) setup/permission screen restyled; (9) engineering mode move; (10) Clipboard history screen backed by the currently available core/runtime history; expand persistence/search/retention only as a separately tested capability.
+  (8) setup/permission screen restyled; (9) engineering mode move; (10) Clipboard history screen backed by the currently available core/runtime history; (11) Clipboard history expansion (persistence, search, filters, delete/clear, retention) backed by tested core/runtime state.
 - Each step keeps the app working: the old screens stay until their replacement ships.
 
 ## 12. Approved decisions
@@ -195,6 +200,9 @@ These decisions were supplied by the project owner and are implementation constr
 2. **Theme:** dark and light ship together; dark is the default.
 3. **Device identity:** derive the initial displayed device name from the computer/device peer name. Do not invent phone-side rename behaviour or a protocol change.
 4. **Clipboard:** include History in the core screens now. Display the copied content currently available from runtime/core history; until persistence is configured, the current copied item may appear in History. Use an honest empty state when there is no item. Do not claim durable history, search, retention, or deletion.
+   *Amended by stage 11:* history now persists locally in plaintext and supports search, filters, per-item
+   delete, confirmed clear-all, and configurable retention backed by tested core/runtime state; sensitive
+   previews stay hidden and sensitive payloads are never searched. The UI states the local plaintext storage.
 5. **Desktop:** reuse the reference HTML/CSS in the existing browser companion and extend its local server API. Do not build a native desktop GUI now.
 
 ## 13. Testing constraints
