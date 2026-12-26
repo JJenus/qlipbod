@@ -1,0 +1,6 @@
+qlipbod: asking the running daemon to open the pairing window
+qlipbod: scan this QR code with the Qlipbod phone app (valid 120 seconds; it needs 29 terminal rows, enlarge the window if it looks cut off)
+qlipbod: no camera? open this link on the phone: qlipbod://pair?REDACTED
+qlipbod: pairing on 10.0.2.2 port 4344; waiting for the phone...
+qlipbod: if the phone cannot connect, check that both are on the same network and that the firewall allows TCP 4344 and 4343 (ufw: sudo ufw allow 4344/tcp)
+qlipbod: paired with 67e0d8c2a11ce7312ee61ec7c6714e57 (62d31301657d8fa32bbee7229de276cfb90cd8e071211e56fae07a9f0f06c7cf); the phone connects on its own
