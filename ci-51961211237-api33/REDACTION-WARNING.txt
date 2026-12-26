@@ -1,0 +1,1 @@
+a pairing secret survived redaction; removed the files that held it

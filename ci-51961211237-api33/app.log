@@ -1,0 +1,45 @@
+2026-12-26T14:34:18.224Z I service:start sdk=33 batteryExempt=true
+2026-12-26T14:34:18.909Z I service:remembered addresses=0 paired=0
+2026-12-26T14:34:18.915Z I net:bind-wifi bound=true
+2026-12-26T14:34:18.939Z I service:listening port=45427 fp=fe3bf537a60b
+2026-12-26T14:34:18.951Z I net:available initial
+2026-12-26T14:34:18.959Z I nsd:browse-started _clipsync._tcp
+2026-12-26T14:34:19.631Z I nsd:registered name=Clipsync-71c3ee975fff3e0aa3e2e5146793feab port=45427
+2026-12-26T14:34:22.366Z I debug:pair fp=0616d8b4255a addresses=1
+2026-12-26T14:34:22.367Z I pair:start device=4d77214d6b51734a fp=0616d8b4255a addresses=1
+2026-12-26T14:34:22.751Z I pair:ok fp=0616d8b4255a address=10.0.2.2:4343
+2026-12-26T14:34:22.752Z I conn:dial address=10.0.2.2:4343
+2026-12-26T14:34:29.406Z I debug:dump running=true port=45427 paired=1 connections=1 copyListening=true paused=false status=received clip error=-
+2026-12-26T14:34:29.413Z I debug:connection 0616d8b4255a connected 6s ago last=0s ago
+2026-12-26T14:34:29.415Z I debug:paired runnervmee2he (0616d8b4255a…)
+2026-12-26T14:34:29.416Z I clip:watch-fired
+2026-12-26T14:34:30.046Z I clip:watch-fired
+2026-12-26T14:34:32.294Z I debug:copy chars=26
+2026-12-26T14:34:32.351Z I clip:watch-fired
+2026-12-26T14:34:32.922Z I clip:watch-fired
+2026-12-26T14:34:37.033Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-26T14:34:37.614Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-26T14:34:51.527Z I service:start sdk=33 batteryExempt=true
+2026-12-26T14:34:51.660Z I service:remembered addresses=1 paired=1
+2026-12-26T14:34:51.682Z I net:bind-wifi bound=true
+2026-12-26T14:34:51.752Z I service:listening port=42589 fp=fe3bf537a60b
+2026-12-26T14:34:51.778Z I nsd:browse-started _clipsync._tcp
+2026-12-26T14:34:51.836Z I net:available initial
+2026-12-26T14:34:52.345Z I nsd:registered name=Clipsync-71c3ee975fff3e0aa3e2e5146793feab port=42589
+2026-12-26T14:35:18.832Z I debug:pair fp=0616d8b4255a addresses=1
+2026-12-26T14:35:18.846Z I pair:start device=4d77214d6b51734a fp=0616d8b4255a addresses=1
+2026-12-26T14:35:18.847Z W pair:expired
+2026-12-26T14:35:26.885Z I debug:pair fp=0616d8b4255a addresses=1
+2026-12-26T14:35:26.893Z I pair:start device=4d77214d6b51734a fp=0616d8b4255a addresses=1
+2026-12-26T14:35:27.243Z W pair:attempt-failed address=10.0.2.2 round=1 reason=pairing authentication failed
+2026-12-26T14:35:27.246Z W pair:failed pairing authentication failed
+2026-12-26T14:35:30.821Z I debug:pair fp=0616d8b4255a addresses=1
+2026-12-26T14:35:30.822Z I pair:start device=4d77214d6b51734a fp=0616d8b4255a addresses=1
+2026-12-26T14:35:31.012Z I pair:ok fp=0616d8b4255a address=10.0.2.2:4343
+2026-12-26T14:35:31.014Z I conn:dial address=10.0.2.2:4343
+2026-12-26T14:35:34.897Z I debug:pair-pin host=10.0.2.2 port=4344
+2026-12-26T14:35:41.200Z I debug:pair fp=0616d8b4255a addresses=1
+2026-12-26T14:35:41.201Z I pair:start device=4d77214d6b51734a fp=0616d8b4255a addresses=1
+2026-12-26T14:35:41.332Z I pair:ok fp=0616d8b4255a address=10.0.2.2:4343
+2026-12-26T14:35:41.333Z I conn:dial address=10.0.2.2:4343
+2026-12-26T14:35:43.941Z I pair:unpaired fp=0616d8b4255a removed=true
