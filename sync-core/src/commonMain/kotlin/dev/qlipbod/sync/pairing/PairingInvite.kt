@@ -60,6 +60,13 @@ data class PairingInvite(
         label?.let { append("&n=").append(encode(it)) }
     }
 
+    /**
+     * The link a QR code carries: a page on the computer that opens the app or explains how to install it. Any camera app can
+     * open it, unlike the app-only link. The invite travels in the URL fragment, which a browser never sends to a server; the
+     * host in the URL is only where the page is served and is never trusted (the addresses in the invite are used).
+     */
+    fun toJoinUrl(host: String, port: Int): String = "http://$host:$port/join#" + toUri().removePrefix(PREFIX)
+
     /** Never print the secret by accident (logs, exception messages, test reports). */
     override fun toString(): String =
         "PairingInvite(device=$deviceId, fingerprint=${fingerprintHex.take(12)}…, addresses=$addresses, " +
@@ -81,7 +88,8 @@ data class PairingInvite(
 
         /** Parse and fully validate a scanned or opened link. Unknown extra keys are ignored for forward compatibility. */
         fun parse(link: String, allowLoopback: Boolean = false): PairingInvite {
-            val text = link.trim()
+            val trimmed = link.trim()
+            val text = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) fromJoinUrl(trimmed) else trimmed
             if (text.length > MAX_LINK_LENGTH) throw InvalidPairingInviteException("pairing link is too long")
             if (!text.startsWith(PREFIX)) throw InvalidPairingInviteException("not a qlipbod pairing link")
             val values = HashMap<String, String>()
@@ -117,6 +125,13 @@ data class PairingInvite(
                 throw InvalidPairingInviteException("the pairing link points at an address that cannot be a computer on your network")
             }
             return invite
+        }
+
+        private fun fromJoinUrl(url: String): String {
+            val marker = "/join#"
+            val at = url.indexOf(marker)
+            if (at < 0) throw InvalidPairingInviteException("not a qlipbod join link")
+            return PREFIX + url.substring(at + marker.length)
         }
 
         private fun isUnusableTarget(address: String, allowLoopback: Boolean): Boolean {

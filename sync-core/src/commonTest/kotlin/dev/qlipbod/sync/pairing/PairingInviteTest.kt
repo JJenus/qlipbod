@@ -140,4 +140,20 @@ class PairingInviteTest {
         PairingInvite.parse(uri.replace("192.168.1.20", "203.0.113.9")) // public addresses on a LAN stay allowed
         PairingInvite.parse(uri.replace("192.168.1.20", "127.0.0.1"), allowLoopback = true)
     }
+
+    @Test
+    fun `a join page URL carries the same invite in its fragment and parses back to it`() {
+        val original = invite()
+        val url = original.toJoinUrl("192.168.1.20", 4345)
+        assertTrue(url.startsWith("http://192.168.1.20:4345/join#v=1&"))
+        assertEquals(original, PairingInvite.parse(url))
+        assertEquals(original, PairingInvite.parse(url.replace("http://", "https://")))
+    }
+
+    @Test
+    fun `a URL that is not a join link, or has no invite, is rejected`() {
+        assertFailsWith<InvalidPairingInviteException> { PairingInvite.parse("http://192.168.1.20:4345/other#v=1") }
+        assertFailsWith<InvalidPairingInviteException> { PairingInvite.parse("http://192.168.1.20:4345/join") }
+        assertFailsWith<InvalidPairingInviteException> { PairingInvite.parse("http://192.168.1.20:4345/join#v=1&id=x") }
+    }
 }
