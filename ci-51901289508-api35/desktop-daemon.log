@@ -1,0 +1,23 @@
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 44ff07587684f059f517ab0728eac772 (993bb27ea1b0689c75fd3dd2a6c6169aff8a94919aafdf89aa815c5a2c8431b7)
+qlipbod: found unpaired device 937da9aa0beabe2f7e1eec59caf57e16; not connecting (pair it first)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 937da9aa0beabe2f7e1eec59caf57e16 (d85e26a826ef77db5362ef5f115f39734296c844ea788fb4b1117dc25fca135c)
+qlipbod: clip received seq=2 origin=937da9aa0bea… sentAt=1798262222052 deltaMs=32 receivedAt=1798262222084
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See https://www.slf4j.org/codes.html#noProviders for further details.
+qlipbod: clipboard mode: native events
+qlipbod: listening for sync on 0.0.0.0:4343 as 44ff07587684f059f517ab0728eac772 (993bb27ea1b0689c75fd3dd2a6c6169aff8a94919aafdf89aa815c5a2c8431b7)
+qlipbod: found paired device 937da9aa0beabe2f7e1eec59caf57e16 (d85e26a826ef77db5362ef5f115f39734296c844ea788fb4b1117dc25fca135c); checking compatible connection
+qlipbod: found paired device 937da9aa0beabe2f7e1eec59caf57e16 (d85e26a826ef77db5362ef5f115f39734296c844ea788fb4b1117dc25fca135c); checking compatible connection
+qlipbod: clip received seq=3 origin=937da9aa0bea… sentAt=1798262255871 deltaMs=43 receivedAt=1798262255914
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 937da9aa0beabe2f7e1eec59caf57e16 (d85e26a826ef77db5362ef5f115f39734296c844ea788fb4b1117dc25fca135c)
+qlipbod: pairing window open on port 4344 for 120 seconds
+qlipbod: paired with 937da9aa0beabe2f7e1eec59caf57e16 (d85e26a826ef77db5362ef5f115f39734296c844ea788fb4b1117dc25fca135c)
+XIO:  fatal IO error 0 (Success) on X server ":99"
+      after 12 requests (12 known processed) with 0 events remaining.
