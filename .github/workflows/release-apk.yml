@@ -1,0 +1,32 @@
+name: Publish APK
+
+# Manual: builds the Android app and attaches it to a GitHub release as qlipbod.apk. The join page links to
+# https://github.com/JJenus/qlipbod/releases/latest/download/qlipbod.apk when the computer has no APK of its own.
+# The APK is debug-signed (installable by sideloading, not for Google Play).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v0.1.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :android-app:assembleDebug --no-daemon --console=plain
+      - run: cp android-app/build/outputs/apk/debug/android-app-debug.apk qlipbod.apk
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${{ inputs.tag }}" qlipbod.apk --title "Qlipbod ${{ inputs.tag }}" --notes "Debug-signed Android build for sideloading. Allow installs from your browser when Android asks."

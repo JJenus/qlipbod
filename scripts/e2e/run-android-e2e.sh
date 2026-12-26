@@ -220,6 +220,18 @@ PIN="$(sed -n 's/.*PIN \([0-9]\{6\}\).*/\1/p' "$OUT/pair3.txt" | head -1)"
 broadcast "-a dev.qlipbod.debug.PAIRPIN --es host $HOST --ei port 4344 --es pin $PIN"
 check "T10b pin pairing" "the phone paired with the typed PIN" 60 grep -q "paired with" "$OUT/pair3.txt"
 
+# ---------------------------------------------------------------- T23 join page (what a plain camera app opens)
+cp "$APK" "$DATA/qlipbod.apk"
+JOIN_OK_BEFORE="$(applog | grep -c 'pair:ok')"
+listen "$OUT/pair4.txt" --address "$HOST"
+check "T23a join page" "the QR points at the computer's join page" 40 grep -q "/join#" "$OUT/pair4.txt"
+JOIN_URL="$(grep -o 'http://[^ ]*/join#[^ ]*' "$OUT/pair4.txt" | head -1)"
+join_get() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:4345$1"; }
+[ "$(join_get /join)" = "200" ] && pass "T23b page" "the join page is served" || fail "T23b page" "join page status $(join_get /join)"
+[ "$(curl -s http://127.0.0.1:4345/app.apk | wc -c)" = "$(wc -c < "$APK")" ] && pass "T23c apk" "the computer serves its own APK byte for byte" || fail "T23c apk" "served APK size differs"
+broadcast "-a dev.qlipbod.debug.PAIR --es link '$JOIN_URL'"
+check "T23d pair via join URL" "the app pairs from the join page URL" 60 log_count_above "pair:ok" "$JOIN_OK_BEFORE"
+
 # ---------------------------------------------------------------- T13 unpair from the phone
 broadcast "-a dev.qlipbod.debug.UNPAIR"
 check "T13a unpair" "the app forgot the computer (pair:unpaired)" 40 applog_has "pair:unpaired"

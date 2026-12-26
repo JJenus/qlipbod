@@ -24,10 +24,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Scan-to-pair link. Deliberately not BROWSABLE: a web page must not be able to open a pairing prompt. -->
+            <!-- Scan-to-pair link. BROWSABLE so the computer's join page can open the app; opening it only shows the confirmation dialog, nothing is paired without a tap. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="qlipbod" android:host="pair" />
             </intent-filter>
         </activity>
