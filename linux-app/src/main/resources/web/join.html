@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Connect with Qlipbod</title>
+<link rel="stylesheet" href="/tokens.css">
+<style>
+  body{margin:0;background:var(--color-background,#f7f8fa);color:var(--color-ink,#202534);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:440px;margin:0 auto;padding:28px 18px 40px}
+  .card{background:var(--color-surface,#fff);border:1px solid var(--color-line,#e8ebf0);border-radius:16px;padding:20px;margin-bottom:14px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}h2{font-size:16px;margin:0 0 8px}
+  p{margin:0 0 12px;color:var(--color-muted,#7c8595)}
+  .btn{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:14px;background:var(--color-accent,#514bd8);color:#fff;margin-top:12px}
+  .btn.s{background:var(--color-accent-soft,#f0efff);color:var(--color-accent,#514bd8)}
+  .step{display:flex;gap:12px;margin:12px 0}.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--color-accent-soft,#f0efff);color:var(--color-accent,#514bd8);display:grid;place-items:center;font-weight:700;font-size:13px}
+  .note{background:var(--color-warning-bg,#fff5e4);color:var(--color-warning,#9a6718);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="title">Connect with Qlipbod</h1>
+    <p id="sub">Opening your invite…</p>
+    <p class="note" id="notInstalled" hidden>Qlipbod isn’t installed on this phone yet. Install it below, then come back to this page.</p>
+    <div id="android" hidden>
+      <a class="btn" id="open" href="#">Open Qlipbod</a>
+      <a class="btn s" id="direct" href="#">Button did nothing? Try this link</a>
+    </div>
+    <p id="ios" hidden>Qlipbod isn’t available for iPhone yet. Open this page on an Android phone.</p>
+    <p id="other" hidden>Open this page on your Android phone: scan the code on your computer with the phone’s camera.</p>
+    <p id="broken" hidden>This link is incomplete. Scan the code on your computer again.</p>
+  </div>
+  <div class="card" id="install" hidden>
+    <h2>Don’t have Qlipbod yet?</h2>
+    <div class="step"><span class="n">1</span><div><b>Download</b><br><span id="size">The app comes straight from your computer.</span><a class="btn" id="download" href="/app.apk">Download Qlipbod</a></div></div>
+    <div class="step"><span class="n">2</span><div><b>Install</b><br><span>Open the downloaded file. If Android asks, allow installs from this browser.</span></div></div>
+    <div class="step"><span class="n">3</span><div><b>Come back here</b><br><span>Then tap “Open Qlipbod” above. You’ll be asked to confirm before anything is connected.</span></div></div>
+  </div>
+</main>
+<script src="/join.js"></script>
+</body>
+</html>

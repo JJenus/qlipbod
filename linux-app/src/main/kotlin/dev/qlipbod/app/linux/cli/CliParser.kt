@@ -42,6 +42,8 @@ sealed interface CliCommand {
         val qr: Boolean = true,
         /** IPv4 addresses to put in the scan-to-pair link instead of the detected LAN ones (several NICs, VPNs, emulators). */
         val addresses: List<String> = emptyList(),
+        /** Port of the HTTP join page shown while a pairing window is open (0 turns it off). */
+        val joinPort: Int = QlipbodDefaults.JOIN_PORT,
     ) : CliCommand
 
     data class BrowserInit(val hosts: List<String>, val dataDir: File) : CliCommand
@@ -135,6 +137,7 @@ private fun parsePair(args: List<String>): CliCommand {
     var pairingPort = QlipbodDefaults.PAIRING_PORT
     var syncPort = QlipbodDefaults.SYNC_PORT
     var qr = true
+    var joinPort = QlipbodDefaults.JOIN_PORT
     val addresses = mutableListOf<String>()
     var dataDir = defaultDataDir()
     val tokens = args.drop(1).iterator()
@@ -145,14 +148,16 @@ private fun parsePair(args: List<String>): CliCommand {
             "--sync-port" -> syncPort = requirePort(tokens, flag)
             "--no-qr" -> qr = false
             "--address" -> addresses += requireValue(tokens, flag)
+            "--join-port" -> joinPort = requireValue(tokens, flag).toIntOrNull()?.takeIf { it in 0..65535 }
+                ?: throw CliError("pair: --join-port expects a port from 0 to 65535 (0 turns the join page off)")
             "--data-dir" -> dataDir = File(requireValue(tokens, flag))
             else -> throw CliError("pair: unknown option '$flag'")
         }
     }
-    if (!listen && (!qr || syncPort != QlipbodDefaults.SYNC_PORT || addresses.isNotEmpty())) {
-        throw CliError("pair: --no-qr, --sync-port and --address only apply to 'pair --listen'")
+    if (!listen && (!qr || syncPort != QlipbodDefaults.SYNC_PORT || addresses.isNotEmpty() || joinPort != QlipbodDefaults.JOIN_PORT)) {
+        throw CliError("pair: --no-qr, --sync-port, --address and --join-port only apply to 'pair --listen'")
     }
-    return if (listen) CliCommand.PairListen(pin, pairingPort, dataDir, syncPort, qr, addresses.toList())
+    return if (listen) CliCommand.PairListen(pin, pairingPort, dataDir, syncPort, qr, addresses.toList(), joinPort)
         else CliCommand.Pair(checkNotNull(host), pin, pairingPort, dataDir)
 }
 
@@ -230,7 +235,7 @@ usage:
   qlipbod start [--port N] [--pairing-port N] [--poll-ms N] [--data-dir DIR]
                 [--connect HOST[:PORT]] [--web] [--web-port N] [--web-bind ADDRESS] [--web-host NAME]
   qlipbod pair <HOST> [--pin PIN] [--pairing-port N] [--data-dir DIR]
-  qlipbod pair --listen [--pin PIN | --no-qr] [--pairing-port N] [--sync-port N] [--address IP]... [--data-dir DIR]
+  qlipbod pair --listen [--pin PIN | --no-qr] [--pairing-port N] [--sync-port N] [--join-port N] [--address IP]... [--data-dir DIR]
   qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
   qlipbod unpair <FINGERPRINT> [--data-dir DIR]
   qlipbod settings [sync-sensitive on|off] [--data-dir DIR]

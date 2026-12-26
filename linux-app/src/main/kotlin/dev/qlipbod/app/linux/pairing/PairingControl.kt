@@ -1,5 +1,6 @@
 package dev.qlipbod.app.linux.pairing
 
+import dev.qlipbod.app.linux.web.JoinServer
 import dev.qlipbod.sync.identity.LocalIdentity
 import dev.qlipbod.sync.storage.SecureFiles
 import dev.qlipbod.sync.trust.TrustStore
@@ -37,6 +38,8 @@ internal object PairingControl {
         val nearby: Boolean = false,
         /** When the CLI wrote it; a daemon that finds an older request (it started later) must not act on it. */
         val issuedAtEpochSeconds: Long = System.currentTimeMillis() / 1000,
+        /** Port for the HTTP join page while a QR window is open; 0 means none. */
+        val joinPort: Int = 0,
     )
 
     private val random = SecureRandom()
@@ -52,7 +55,7 @@ internal object PairingControl {
     fun write(directory: File, request: Request) {
         SecureFiles.write(
             File(directory, REQUEST_FILE),
-            "id=${request.id}\nsecret=${request.secret}\nttl=${request.ttlSeconds}\nport=${request.pairingPort}\nnearby=${if (request.nearby) 1 else 0}\nissued=${request.issuedAtEpochSeconds}\n",
+            "id=${request.id}\nsecret=${request.secret}\nttl=${request.ttlSeconds}\nport=${request.pairingPort}\nnearby=${if (request.nearby) 1 else 0}\nissued=${request.issuedAtEpochSeconds}\njoin=${request.joinPort}\n",
         )
     }
 
@@ -64,10 +67,11 @@ internal object PairingControl {
         val ttl = values["ttl"]?.toIntOrNull()?.takeIf { it in MIN_TTL_SECONDS..MAX_TTL_SECONDS } ?: return null
         val port = values["port"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
         val issued = values["issued"]?.toLongOrNull()?.takeIf { it > 0 } ?: return null
-        return Request(id, secret, ttl, port, nearby = values["nearby"] == "1", issuedAtEpochSeconds = issued)
+        return Request(id, secret, ttl, port, nearby = values["nearby"] == "1", issuedAtEpochSeconds = issued,
+            joinPort = values["join"]?.toIntOrNull()?.takeIf { it in 0..65535 } ?: 0)
     }
 
-    fun writeResult(directory: File, id: String, status: String, fingerprint: String? = null, device: String? = null, detail: String? = null) {
+    fun writeResult(directory: File, id: String, status: String, fingerprint: String? = null, device: String? = null, detail: String? = null, join: String? = null) {
         fun clean(value: String) = value.replace('\n', ' ').replace('\r', ' ')
         val text = buildString {
             append("id=").append(clean(id)).append('\n')
@@ -75,6 +79,7 @@ internal object PairingControl {
             fingerprint?.let { append("fingerprint=").append(clean(it)).append('\n') }
             device?.let { append("device=").append(clean(it)).append('\n') }
             detail?.let { append("detail=").append(clean(it)).append('\n') }
+            join?.let { append("join=").append(clean(it)).append('\n') }
         }
         SecureFiles.write(File(directory, RESULT_FILE), text)
     }
@@ -195,7 +200,13 @@ internal class PairingControlServer(
         window = opened
         // The port is bound and listening from here on: the CLI waits for this before it shows a QR, so a phone that
         // scans instantly can never reach a window that is not open yet.
-        PairingControl.writeResult(directory, request.id, "open", detail = "port ${opened.port}")
+        // The join page (what a plain camera app opens) lives exactly as long as the window, and the CLI learns whether it started.
+        val wantsJoin = request.joinPort > 0 && !request.nearby
+        val join = if (wantsJoin) runCatching { JoinServer(request.joinPort, { File(directory, "qlipbod.apk").takeIf { it.isFile } }) }.getOrNull() else null
+        PairingControl.writeResult(
+            directory, request.id, "open", detail = "port ${opened.port}",
+            join = if (!wantsJoin) null else if (join != null) "ok" else "failed",
+        )
         val advert = if (request.nearby) runCatching { advertiser.advertise(identity, opened.port) }.getOrNull() else null
         notice("pairing window open on port ${opened.port} for ${request.ttlSeconds} seconds")
         try {
@@ -223,6 +234,7 @@ internal class PairingControlServer(
         } finally {
             window = null
             runCatching { advert?.close() }
+            runCatching { join?.close() }
             opened.close()
         }
     }

@@ -168,4 +168,13 @@ class CliParserTest {
         assertIs<CliCommand.Error>(parseCli(arrayOf("settings", "sync-sensitive", "maybe")))
         assertIs<CliCommand.Error>(parseCli(arrayOf("settings", "--wat")))
     }
+
+    @Test
+    fun `join-port is validated and only valid for pair listen`() {
+        val off = parseCli(arrayOf("pair", "--listen", "--join-port", "0"))
+        assertIs<CliCommand.PairListen>(off)
+        kotlin.test.assertEquals(0, off.joinPort)
+        assertIs<CliCommand.Error>(parseCli(arrayOf("pair", "--listen", "--join-port", "70000")))
+        assertIs<CliCommand.Error>(parseCli(arrayOf("pair", "192.168.1.20", "--join-port", "4400")))
+    }
 }

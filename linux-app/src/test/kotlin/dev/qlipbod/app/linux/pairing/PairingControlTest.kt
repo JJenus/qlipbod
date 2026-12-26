@@ -8,6 +8,8 @@ import dev.qlipbod.sync.pairing.PairingTransport
 import dev.qlipbod.sync.storage.SecureFiles
 import dev.qlipbod.sync.trust.TrustStore
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URI
 import java.util.concurrent.CopyOnWriteArrayList
 import java.net.ServerSocket
 import kotlin.io.path.createTempDirectory
@@ -209,5 +211,38 @@ class PairingControlTest {
         assertTrue(file.exists(), "another run's request must survive")
         PairingControl.deleteRequest(dir, "MINE")
         assertTrue(!file.exists())
+    }
+
+    @Test
+    fun `a QR window also serves the join page, reports it, and closes it with the window`() {
+        val dir = tempDir()
+        val port = freePort()
+        val joinPort = freePort()
+        PairingControlServer(dir, wireIdentity("desktop"), TrustStore(MemTrustStorage()), {}, pollMillis = 20).use { server ->
+            server.start()
+            PairingControl.write(dir, PairingControl.Request("REQJ", secret, 30, port, joinPort = joinPort))
+            val open = assertNotNull(PairingControl.awaitResult(dir, "REQJ", 10_000) { it == "open" || it == "failed" })
+            assertEquals("ok", open["join"])
+            val page = URI("http://127.0.0.1:$joinPort/join").toURL().openConnection() as HttpURLConnection
+            assertEquals(200, page.responseCode)
+            PairingTransport.initiator("127.0.0.1", port, wireIdentity("phone"), secret)
+            assertNotNull(PairingControl.awaitResult(dir, "REQJ", 10_000))
+            await(5_000) { runCatching { ServerSocket(joinPort).close() }.isSuccess } // the port is free again
+        }
+    }
+
+    @Test
+    fun `a busy join port does not stop the pairing window and is reported`() {
+        val dir = tempDir()
+        val port = freePort()
+        ServerSocket(0).use { taken ->
+            PairingControlServer(dir, wireIdentity("desktop"), TrustStore(MemTrustStorage()), {}, pollMillis = 20).use { server ->
+                server.start()
+                PairingControl.write(dir, PairingControl.Request("REQK", secret, 30, port, joinPort = taken.localPort))
+                val open = assertNotNull(PairingControl.awaitResult(dir, "REQK", 10_000) { it == "open" || it == "failed" })
+                assertEquals("open", open["status"])
+                assertEquals("failed", open["join"])
+            }
+        }
     }
 }

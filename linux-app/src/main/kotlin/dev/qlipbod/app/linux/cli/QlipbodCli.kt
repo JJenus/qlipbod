@@ -31,6 +31,7 @@ import dev.qlipbod.app.linux.pairing.PairingControl
 import dev.qlipbod.app.linux.pairing.PairingControlServer
 import dev.qlipbod.app.linux.pairing.PairingWindow
 import dev.qlipbod.app.linux.pairing.TerminalQr
+import dev.qlipbod.app.linux.web.JoinServer
 import dev.qlipbod.sync.identity.LocalIdentity
 import dev.qlipbod.sync.pairing.PairingInvite
 import dev.qlipbod.sync.settings.SyncSettings
@@ -315,8 +316,14 @@ object QlipbodCli {
         StateDirectoryLock.acquire(command.dataDir).use {
             val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
             PairingWindow(state.identity, state.trust, command.pairingPort, secret, INVITE_TTL_SECONDS * 1000L, retryOnFailure = true).use { window ->
-                showInvite(inviteFor(state.identity, addresses, command, window.port, secret), out)
-                reportOutcome(window.await(), out)
+                val join = if (command.joinPort > 0) runCatching { JoinServer(command.joinPort, { File(command.dataDir, "qlipbod.apk").takeIf { it.isFile } }) }.getOrNull() else null
+                try {
+                    val invite = inviteFor(state.identity, addresses, command, window.port, secret)
+                    showInvite(invite, join?.let { invite.toJoinUrl(invite.addresses.first(), it.port) }, command.joinPort, out)
+                    reportOutcome(window.await(), out)
+                } finally {
+                    join?.close()
+                }
             }
         }
 
@@ -326,12 +333,13 @@ object QlipbodCli {
         val invite = inviteFor(identity, addresses, command, command.pairingPort, secret)
         val id = PairingControl.newRequestId()
         PairingControl.clearResult(command.dataDir)
-        PairingControl.write(command.dataDir, PairingControl.Request(id, secret, INVITE_TTL_SECONDS, command.pairingPort))
+        PairingControl.write(command.dataDir, PairingControl.Request(id, secret, INVITE_TTL_SECONDS, command.pairingPort, joinPort = command.joinPort))
         return withRequestCleanup(command.dataDir, id) {
             out("qlipbod: asking the running daemon to open the pairing window")
             val opened = PairingControl.awaitResult(command.dataDir, id, WINDOW_OPEN_TIMEOUT_MS) { it == "open" || it == "failed" }
             if (opened == null || opened["status"] != "open") return@withRequestCleanup reportDaemonResult(opened, out)
-            showInvite(invite, out)
+            val joinUrl = if (opened["join"] == "ok") invite.toJoinUrl(invite.addresses.first(), command.joinPort) else null
+            showInvite(invite, joinUrl, command.joinPort, out)
             reportDaemonResult(PairingControl.awaitResult(command.dataDir, id, (INVITE_TTL_SECONDS + 15) * 1000L), out)
         }
     }
@@ -385,13 +393,19 @@ object QlipbodCli {
     private fun hostLabel(): String? = runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrNull()
         ?.filter { it.isLetterOrDigit() || it in "-_. " }?.take(24)?.takeIf { it.isNotEmpty() }
 
-    private fun showInvite(invite: PairingInvite, out: (String) -> Unit) {
-        val qr = TerminalQr.render(invite.toUri()).lines()
-        out("qlipbod: scan this QR code with the Qlipbod phone app (valid $INVITE_TTL_SECONDS seconds; it needs ${qr.size} terminal rows, enlarge the window if it looks cut off)")
+    /**
+     * The QR carries the join page URL when the page is up, so any camera app opens something useful even with no Qlipbod
+     * installed; otherwise it carries the app-only link. The `qlipbod://` link line is always printed (adb, no camera).
+     */
+    private fun showInvite(invite: PairingInvite, joinUrl: String?, joinPort: Int, out: (String) -> Unit) {
+        val qr = TerminalQr.render(joinUrl ?: invite.toUri()).lines()
+        out("qlipbod: scan this QR code with the phone's camera or the Qlipbod app (valid $INVITE_TTL_SECONDS seconds; it needs ${qr.size} terminal rows, enlarge the window if it looks cut off)")
         qr.forEach(out)
+        if (joinUrl != null) out("qlipbod: join page (opens the app, or helps install it): $joinUrl")
+        else if (joinPort > 0) out("qlipbod: the join page could not start on port $joinPort; the code opens the app directly (use --join-port to pick another)")
         out("qlipbod: no camera? open this link on the phone: ${invite.toUri()}")
         out("qlipbod: pairing on ${invite.addresses.joinToString()} port ${invite.pairingPort}; waiting for the phone...")
-        out("qlipbod: if the phone cannot connect, check that both are on the same network and that the firewall allows TCP ${invite.pairingPort} and ${invite.syncPort} (ufw: sudo ufw allow ${invite.pairingPort}/tcp)")
+        out("qlipbod: if the phone cannot connect, check that both are on the same network and that the firewall allows TCP ${invite.pairingPort}, ${invite.syncPort}${if (joinUrl != null) " and $joinPort" else ""} (ufw: sudo ufw allow ${invite.pairingPort}/tcp)")
     }
 
     private fun reportOutcome(outcome: PairingWindow.Outcome, out: (String) -> Unit): Int = when (outcome) {

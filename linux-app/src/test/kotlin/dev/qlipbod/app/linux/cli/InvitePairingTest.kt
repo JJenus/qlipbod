@@ -11,6 +11,8 @@ import dev.qlipbod.sync.pairing.PairingFailedException
 import dev.qlipbod.sync.pairing.PairingInvite
 import dev.qlipbod.sync.pairing.PairingTransport
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URI
 import java.net.ServerSocket
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
@@ -177,5 +179,20 @@ class InvitePairingTest {
         } finally {
             QlipbodCli.lanAddresses = original
         }
+    }
+
+    @Test
+    fun `the QR points at the join page, which is up while the window is open and carries the same invite`() = withLoopbackInvites {
+        val dir = tempDir()
+        val joinPort = ServerSocket(0).use { it.localPort }
+        val output = CopyOnWriteArrayList<String>()
+        val result = listenInBackground(CliCommand.PairListen(null, 0, dir, joinPort = joinPort), output)
+        val invite = awaitInvite(output)
+        val joinLine = output.first { it.contains("/join#") }
+        val joinUrl = Regex("http://\\S+/join#\\S+").find(joinLine)!!.value
+        assertEquals(invite, PairingInvite.parse(joinUrl, allowLoopback = true))
+        assertEquals(200, (URI("http://127.0.0.1:$joinPort/join").toURL().openConnection() as HttpURLConnection).responseCode)
+        PairingTransport.initiator(invite.addresses.first(), invite.pairingPort, wireIdentity("phone"), invite.secret)
+        assertEquals(0, result.get(10, TimeUnit.SECONDS))
     }
 }
