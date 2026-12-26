@@ -58,6 +58,8 @@ jobs:
         run: linux-app/build/install/linux-app/bin/linux-app help
       - name: Check bundled browser JavaScript syntax
         run: node --check linux-app/src/main/resources/web/app.js
+      - name: Join page script tests
+        run: node --check linux-app/src/main/resources/web/join.js && node --test linux-app/src/test/js/join.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
