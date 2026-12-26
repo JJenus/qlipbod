@@ -1,0 +1,54 @@
+2026-12-26T14:33:39.709Z I service:start sdk=35 batteryExempt=true
+2026-12-26T14:33:46.214Z I service:remembered addresses=0 paired=0
+2026-12-26T14:33:46.272Z I net:bind-wifi bound=true
+2026-12-26T14:33:47.487Z I nsd:registered name=Clipsync-a7a063c028ee0705c719368da48e37c2 port=37379
+2026-12-26T14:33:51.319Z I service:listening port=37379 fp=065a9913843e
+2026-12-26T14:33:51.502Z I net:available initial
+2026-12-26T14:33:51.541Z I nsd:browse-started _clipsync._tcp
+2026-12-26T14:33:51.667Z I nsd:found name=Clipsync-8da4d59fda7cf26f07df26552b699cdc
+2026-12-26T14:33:51.995Z I nsd:resolved name=Clipsync-8da4d59fda7cf26f07df26552b699cdc address=10.1.0.55:4343 fp=b3d0883515fc
+2026-12-26T14:33:51.998Z I conn:discovered-unpaired label=8da4d59fda7cf26f07df26552b699cdc
+2026-12-26T14:33:54.662Z I debug:pair fp=b3d0883515fc addresses=1
+2026-12-26T14:33:54.663Z I pair:start device=8da4d59fda7cf26f fp=b3d0883515fc addresses=1
+2026-12-26T14:33:55.527Z I pair:ok fp=b3d0883515fc address=10.0.2.2:4343
+2026-12-26T14:33:55.529Z I conn:dial address=10.0.2.2:4343
+2026-12-26T14:34:00.022Z I debug:dump running=true port=37379 paired=1 connections=1 copyListening=true paused=false status=paired runnervmee2he; connecting error=-
+2026-12-26T14:34:00.026Z I debug:connection b3d0883515fc connected 4s ago
+2026-12-26T14:34:00.027Z I debug:paired runnervmee2he (b3d0883515fc…)
+2026-12-26T14:34:00.105Z I clip:watch-fired
+2026-12-26T14:34:01.276Z I clip:watch-fired
+2026-12-26T14:34:03.810Z I debug:dump running=true port=37379 paired=1 connections=1 copyListening=true paused=false status=received clip error=-
+2026-12-26T14:34:03.810Z I debug:connection b3d0883515fc connected 7s ago last=3s ago
+2026-12-26T14:34:03.811Z I debug:paired runnervmee2he (b3d0883515fc…)
+2026-12-26T14:34:05.378Z I debug:copy chars=25
+2026-12-26T14:34:05.410Z I clip:watch-fired
+2026-12-26T14:34:06.437Z I clip:watch-fired
+2026-12-26T14:34:12.946Z W conn:dial-failed address=10.0.2.2:4343 reason=ConnectException
+2026-12-26T14:34:25.287Z I service:start sdk=35 batteryExempt=true
+2026-12-26T14:34:31.066Z I service:remembered addresses=1 paired=1
+2026-12-26T14:34:31.075Z I net:bind-wifi bound=true
+2026-12-26T14:34:32.028Z I nsd:registered name=Clipsync-a7a063c028ee0705c719368da48e37c2 port=44429
+2026-12-26T14:34:36.324Z I service:listening port=44429 fp=065a9913843e
+2026-12-26T14:34:36.428Z I nsd:browse-started _clipsync._tcp
+2026-12-26T14:34:36.430Z I nsd:found name=Clipsync-8da4d59fda7cf26f07df26552b699cdc
+2026-12-26T14:34:36.631Z I net:available initial
+2026-12-26T14:34:36.652Z I nsd:resolved name=Clipsync-8da4d59fda7cf26f07df26552b699cdc address=10.1.0.55:4343 fp=b3d0883515fc
+2026-12-26T14:34:36.742Z I conn:discovered-paired fp=b3d0883515fc address=10.1.0.55:4343
+2026-12-26T14:34:41.475Z I clip:watch-fired
+2026-12-26T14:34:42.905Z I debug:pair fp=b3d0883515fc addresses=1
+2026-12-26T14:34:42.912Z I pair:start device=8da4d59fda7cf26f fp=b3d0883515fc addresses=1
+2026-12-26T14:34:42.912Z W pair:expired
+2026-12-26T14:34:45.826Z I debug:pair fp=b3d0883515fc addresses=1
+2026-12-26T14:34:45.832Z I pair:start device=8da4d59fda7cf26f fp=b3d0883515fc addresses=1
+2026-12-26T14:34:46.665Z W pair:attempt-failed address=10.0.2.2 round=1 reason=pairing authentication failed
+2026-12-26T14:34:46.702Z W pair:failed pairing authentication failed
+2026-12-26T14:34:49.415Z I debug:pair fp=b3d0883515fc addresses=1
+2026-12-26T14:34:49.417Z I pair:start device=8da4d59fda7cf26f fp=b3d0883515fc addresses=1
+2026-12-26T14:34:49.977Z I pair:ok fp=b3d0883515fc address=10.0.2.2:4343
+2026-12-26T14:34:49.978Z I conn:dial address=10.0.2.2:4343
+2026-12-26T14:34:53.555Z I debug:pair-pin host=10.0.2.2 port=4344
+2026-12-26T14:35:00.360Z I debug:pair fp=b3d0883515fc addresses=1
+2026-12-26T14:35:00.375Z I pair:start device=8da4d59fda7cf26f fp=b3d0883515fc addresses=1
+2026-12-26T14:35:00.696Z I pair:ok fp=b3d0883515fc address=10.0.2.2:4343
+2026-12-26T14:35:00.697Z I conn:dial address=10.0.2.2:4343
+2026-12-26T14:35:03.118Z I pair:unpaired fp=b3d0883515fc removed=true
