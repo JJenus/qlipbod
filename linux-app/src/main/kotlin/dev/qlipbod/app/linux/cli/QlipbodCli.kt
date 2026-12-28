@@ -1,5 +1,6 @@
 package dev.qlipbod.app.linux.cli
 
+import dev.qlipbod.sync.pairing.PairingWindow
 import dev.qlipbod.sync.clipboard.ClipboardAdapter
 import dev.qlipbod.sync.daemon.DaemonRuntime
 import dev.qlipbod.sync.daemon.LiveStatus
@@ -29,10 +30,11 @@ import dev.qlipbod.app.linux.pairing.LanAddresses
 import dev.qlipbod.app.linux.pairing.PairingAdvertiser
 import dev.qlipbod.app.linux.pairing.PairingControl
 import dev.qlipbod.app.linux.pairing.PairingControlServer
-import dev.qlipbod.app.linux.pairing.PairingWindow
 import dev.qlipbod.app.linux.pairing.TerminalQr
 import dev.qlipbod.app.linux.web.JoinServer
 import dev.qlipbod.sync.identity.LocalIdentity
+import dev.qlipbod.sync.pairing.InvalidPairingInviteException
+import dev.qlipbod.sync.pairing.InviteJoiner
 import dev.qlipbod.sync.pairing.PairingInvite
 import dev.qlipbod.sync.settings.SyncSettings
 import dev.qlipbod.app.linux.web.BrowserCompanion
@@ -105,6 +107,7 @@ object QlipbodCli {
             is CliCommand.PairListen -> runListen(command, platform.newPairingAdvertiser(), out)
             is CliCommand.Control -> runControl(command, platform, out)
             is CliCommand.Settings -> runSettings(command, out)
+            is CliCommand.Join -> runJoin(command, out)
             is CliCommand.BrowserInit -> StateDirectoryLock.acquire(command.dataDir).use {
                 val directory = File(command.dataDir, "web")
                 BrowserTls.initialize(directory, command.hosts)
@@ -135,6 +138,7 @@ object QlipbodCli {
         var runtime: DaemonRuntime? = null
         var liveStatus: LiveStatusWriter? = null
         var pairingControl: PairingControlServer? = null
+        var runtimeForDial: DaemonRuntime? = null
         try {
             val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
             val syncSettings = SyncSettings(File(command.dataDir, SyncSettings.FILE_NAME))
@@ -153,7 +157,8 @@ object QlipbodCli {
             )
             if (syncSettings.syncSensitive) out("qlipbod: sync-sensitive is ON: copies marked secret WILL sync (qlipbod settings sync-sensitive off to stop)")
             ownedDaemon = daemon
-            pairingControl = PairingControlServer(command.dataDir, state.identity, state.trust, { out("qlipbod: $it") }, advertiser = platform.newPairingAdvertiser())
+            pairingControl = PairingControlServer(command.dataDir, state.identity, state.trust, { out("qlipbod: $it") }, advertiser = platform.newPairingAdvertiser(),
+                dial = { host, port -> runtimeForDial?.dial(DaemonRuntime.HostPort(host, port)) })
             command.webPort?.let { port ->
                 val bind = java.net.InetAddress.getByName(command.webBind)
                 val tls = if (!bind.isLoopbackAddress || command.webHost != null)
@@ -181,6 +186,7 @@ object QlipbodCli {
                     // A separate `status` process has no control channel; it reads this
                     // heartbeat instead of guessing (plan §13). Bound port is known here.
                     val started = checkNotNull(runtime) { "runtime must exist before start()" }
+                    runtimeForDial = started
                     pairingControl?.start()
                     liveStatus = LiveStatusWriter(
                         store = LiveStatusStore(File(command.dataDir, "runtime-status.json")),
@@ -276,6 +282,69 @@ object QlipbodCli {
         }
         return EXIT_OK
     }
+
+    /**
+     * `qlipbod join '<link>'`: pair with a phone that issued an invite (the reverse of `pair --listen`). The phone is the one
+     * waiting; this computer connects, proves it holds the one-time secret, and checks it reached the phone the link named.
+     * A running daemon does the exchange itself (it owns the identity and trust store) and dials the phone straight away.
+     */
+    internal fun runJoin(command: CliCommand.Join, out: (String) -> Unit): Int {
+        val invite = try {
+            PairingInvite.parse(command.link, allowLoopback = command.allowLoopback)
+        } catch (error: InvalidPairingInviteException) {
+            out("qlipbod: ${error.message}")
+            return EXIT_FAILURE
+        }
+        if (invite.isExpired(System.currentTimeMillis() / 1000, PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS)) {
+            out("qlipbod: that link has expired; open a new one on the phone")
+            return EXIT_FAILURE
+        }
+        return if (StateDirectoryLock.isHeld(command.dataDir)) joinViaDaemon(command, out) else joinLocally(command, invite, out)
+    }
+
+    private fun joinLocally(command: CliCommand.Join, invite: PairingInvite, out: (String) -> Unit): Int =
+        StateDirectoryLock.acquire(command.dataDir).use {
+            val state = QlipbodState.at(command.dataDir, quarantineNotice(out))
+            out("qlipbod: connecting to ${invite.label ?: "the phone"}...")
+            when (val result = InviteJoiner.join(invite, state.identity)) {
+                is InviteJoiner.Result.Paired -> {
+                    val label = invite.label ?: result.peer.deviceId.value
+                    state.trust.add(TrustedPeer(result.peer.fingerprint, label, System.currentTimeMillis(), result.peer.deviceId))
+                    out("qlipbod: paired with ${safeLabel(label)}. Start the daemon (qlipbod start) and it connects on its own; if multicast is blocked: qlipbod start --connect ${result.address}:${invite.syncPort}")
+                    EXIT_OK
+                }
+                is InviteJoiner.Result.Failed -> {
+                    out("qlipbod: ${friendlyJoinFailure(result)}")
+                    EXIT_FAILURE
+                }
+            }
+        }
+
+    private fun joinViaDaemon(command: CliCommand.Join, out: (String) -> Unit): Int {
+        val id = PairingControl.newRequestId()
+        PairingControl.clearResult(command.dataDir)
+        PairingControl.writeJoin(command.dataDir, PairingControl.JoinRequest(id, command.link, command.allowLoopback, System.currentTimeMillis() / 1000))
+        out("qlipbod: asking the running daemon to connect to the phone...")
+        return withRequestCleanup(command.dataDir, id) {
+            when (val result = PairingControl.awaitResult(command.dataDir, id, 45_000)) {
+                null -> {
+                    out("qlipbod: the running daemon did not answer; is it an older build? Stop it and run join again")
+                    EXIT_FAILURE
+                }
+                else -> if (result["status"] == "paired") {
+                    out("qlipbod: paired with ${safeLabel(result["device"] ?: "the phone")}; connecting")
+                    EXIT_OK
+                } else {
+                    out("qlipbod: ${result["detail"] ?: "joining failed"}")
+                    EXIT_FAILURE
+                }
+            }
+        }
+    }
+
+    private fun friendlyJoinFailure(result: InviteJoiner.Result.Failed): String =
+        if (result.unreachable) "could not reach the phone. Check that both are on the same Wi-Fi and the phone still shows the code (it is valid for 2 minutes)."
+        else "joining failed (${result.reason}); open a new code on the phone and try again"
 
     /** The addresses a scan-to-pair link advertises; a test seam so tests do not depend on the host's network. */
     internal var lanAddresses: () -> List<String> = { LanAddresses.ipv4() }

@@ -50,6 +50,9 @@ sealed interface CliCommand {
 
     data class Control(val action: String, val dataDir: File, val fingerprint: Fingerprint? = null) : CliCommand
 
+    /** Pair with a phone that issued an invite: `qlipbod join <link>`. [allowLoopback] exists for tests and the emulator. */
+    data class Join(val link: String, val dataDir: File, val allowLoopback: Boolean) : CliCommand
+
     /** Show or change a setting. `value` is null for a read-only query; `setting` is null to list all. */
     data class Settings(val setting: String?, val value: String?, val dataDir: File) : CliCommand
 
@@ -76,6 +79,7 @@ fun parseCli(args: Array<String>): CliCommand = try {
         args[0] == "browser-init" -> parseBrowserInit(args.drop(1))
         args[0] in setOf("status", "devices", "unpair", "pause", "resume", "doctor") -> parseControl(args.toList())
         args[0] == "settings" -> parseSettings(args.toList())
+        args[0] == "join" -> parseJoin(args.toList())
         else -> throw CliError("unknown command '${args[0]}'")
     }
 } catch (e: CliError) {
@@ -177,6 +181,24 @@ private fun parseControl(args: List<String>): CliCommand {
     return CliCommand.Control(action, dataDir, fingerprint)
 }
 
+private fun parseJoin(args: List<String>): CliCommand {
+    var dataDir = defaultDataDir()
+    var allowLoopback = false
+    var link: String? = null
+    val tokens = args.drop(1).iterator()
+    while (tokens.hasNext()) {
+        val token = tokens.next()
+        when {
+            token == "--data-dir" -> dataDir = File(requireValue(tokens, token))
+            token == "--allow-loopback" -> allowLoopback = true
+            token.startsWith("--") -> throw CliError("join: unknown option '$token'")
+            link == null -> link = token
+            else -> throw CliError("join: expected one link")
+        }
+    }
+    return CliCommand.Join(link ?: throw CliError("join: pass the link shown on the phone (qlipbod join '<link>')"), dataDir, allowLoopback)
+}
+
 private fun parseSettings(args: List<String>): CliCommand {
     var dataDir = defaultDataDir()
     val positional = mutableListOf<String>()
@@ -238,6 +260,7 @@ usage:
   qlipbod pair --listen [--pin PIN | --no-qr] [--pairing-port N] [--sync-port N] [--join-port N] [--address IP]... [--data-dir DIR]
   qlipbod status|devices|pause|resume|doctor [--data-dir DIR]
   qlipbod unpair <FINGERPRINT> [--data-dir DIR]
+  qlipbod join '<link from the phone>' [--data-dir DIR]
   qlipbod settings [sync-sensitive on|off] [--data-dir DIR]
   qlipbod browser-init --host <LAN IP or DNS name> [--host NAME] [--data-dir DIR]
   qlipbod help

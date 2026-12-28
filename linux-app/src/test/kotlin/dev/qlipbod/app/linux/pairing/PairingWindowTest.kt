@@ -1,5 +1,6 @@
 package dev.qlipbod.app.linux.pairing
 
+import dev.qlipbod.sync.pairing.PairingWindow
 import dev.qlipbod.app.linux.daemon.MemTrustStorage
 import dev.qlipbod.app.linux.daemon.wireIdentity
 import dev.qlipbod.sync.pairing.PairingFailedException

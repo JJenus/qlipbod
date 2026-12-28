@@ -1,5 +1,10 @@
 package dev.qlipbod.app.linux.pairing
 
+import dev.qlipbod.sync.pairing.InvalidPairingInviteException
+import dev.qlipbod.sync.pairing.InviteJoiner
+import dev.qlipbod.sync.pairing.PairingInvite
+import dev.qlipbod.sync.pairing.PairingWindow
+import dev.qlipbod.sync.trust.TrustedPeer
 import dev.qlipbod.app.linux.web.JoinServer
 import dev.qlipbod.sync.identity.LocalIdentity
 import dev.qlipbod.sync.storage.SecureFiles
@@ -20,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal object PairingControl {
     const val REQUEST_FILE = "pair-request.properties"
     const val RESULT_FILE = "pair-result.properties"
+    const val JOIN_FILE = "join-request.properties"
     const val MIN_TTL_SECONDS = 10
     const val MAX_TTL_SECONDS = 300
 
@@ -90,6 +96,24 @@ internal object PairingControl {
         if (parse(file)?.get("id") == id) runCatching { Files.deleteIfExists(file.toPath()) }
     }
 
+    /** `qlipbod join` against a running daemon: the daemon holds the identity and trust store, so it performs the exchange. */
+    data class JoinRequest(val id: String, val link: String, val allowLoopback: Boolean, val issuedAtEpochSeconds: Long)
+
+    fun writeJoin(directory: File, request: JoinRequest) {
+        SecureFiles.write(
+            File(directory, JOIN_FILE),
+            "id=${request.id}\nlink=${request.link}\nloopback=${if (request.allowLoopback) 1 else 0}\nissued=${request.issuedAtEpochSeconds}\n",
+        )
+    }
+
+    fun readJoin(file: File): JoinRequest? {
+        val values = parse(file) ?: return null
+        val id = values["id"]?.takeIf { ID.matches(it) } ?: return null
+        val link = values["link"]?.takeIf { it.isNotBlank() && it.length <= 1024 } ?: return null
+        val issued = values["issued"]?.toLongOrNull()?.takeIf { it > 0 } ?: return null
+        return JoinRequest(id, link, values["loopback"] == "1", issued)
+    }
+
     fun clearResult(directory: File) {
         runCatching { Files.deleteIfExists(File(directory, RESULT_FILE).toPath()) }
     }
@@ -136,6 +160,8 @@ internal class PairingControlServer(
     private val notice: (String) -> Unit,
     private val advertiser: PairingAdvertiser = PairingAdvertiser.None,
     private val pollMillis: Long = 250,
+    /** Connect to a device paired through `join` right away (the running daemon's dial). */
+    private val dial: (host: String, port: Int) -> Unit = { _, _ -> },
 ) : AutoCloseable {
     private val closed = AtomicBoolean(false)
     @Volatile private var window: PairingWindow? = null
@@ -168,12 +194,51 @@ internal class PairingControlServer(
         while (!closed.get()) {
             try {
                 if (requestFile.isFile) serve(requestFile)
+                val joinFile = File(directory, PairingControl.JOIN_FILE)
+                if (joinFile.isFile) serveJoin(joinFile)
                 Thread.sleep(pollMillis)
             } catch (_: InterruptedException) {
                 return
             } catch (error: Exception) {
                 notice("pairing control error: ${error.javaClass.simpleName}")
                 runCatching { Thread.sleep(1_000) }
+            }
+        }
+    }
+
+    private fun serveJoin(file: File) {
+        val request = PairingControl.readJoin(file)
+        runCatching { Files.deleteIfExists(file.toPath()) }
+        if (request == null) {
+            notice("ignored a malformed join request")
+            return
+        }
+        val age = System.currentTimeMillis() / 1000 - request.issuedAtEpochSeconds
+        if (age > PairingControl.MAX_REQUEST_AGE_SECONDS || age < -PairingControl.MAX_REQUEST_AGE_SECONDS) {
+            notice("ignored a stale join request (written ${age}s ago)")
+            return
+        }
+        val invite = try {
+            PairingInvite.parse(request.link, allowLoopback = request.allowLoopback)
+        } catch (error: InvalidPairingInviteException) {
+            PairingControl.writeResult(directory, request.id, "failed", detail = error.message ?: "invalid link")
+            return
+        }
+        if (invite.isExpired(System.currentTimeMillis() / 1000, PairingInvite.CLOCK_SKEW_TOLERANCE_SECONDS)) {
+            PairingControl.writeResult(directory, request.id, "failed", detail = "the link has expired; open a new one on the phone")
+            return
+        }
+        when (val result = InviteJoiner.join(invite, identity)) {
+            is InviteJoiner.Result.Paired -> {
+                val label = invite.label ?: result.peer.deviceId.value
+                trust.add(TrustedPeer(result.peer.fingerprint, label, System.currentTimeMillis(), result.peer.deviceId))
+                runCatching { dial(result.address, invite.syncPort) }
+                PairingControl.writeResult(directory, request.id, "paired", fingerprint = result.peer.fingerprint.hex, device = label)
+                notice("paired with $label (${result.peer.fingerprint.hex}); connecting")
+            }
+            is InviteJoiner.Result.Failed -> {
+                PairingControl.writeResult(directory, request.id, "failed", detail = result.reason)
+                notice("join failed: ${result.reason}")
             }
         }
     }

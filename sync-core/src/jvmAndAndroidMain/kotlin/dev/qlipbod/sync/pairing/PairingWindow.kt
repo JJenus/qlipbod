@@ -1,4 +1,4 @@
-package dev.qlipbod.app.linux.pairing
+package dev.qlipbod.sync.pairing
 
 import dev.qlipbod.sync.identity.LocalIdentity
 import dev.qlipbod.sync.pairing.PairingFailedException
@@ -16,7 +16,7 @@ import java.net.SocketTimeoutException
  * reveals nothing, so [retryOnFailure] keeps the window open for a stray bad scan; a short typed PIN gets
  * exactly one attempt. The port closes on success, expiry, or [close].
  */
-internal class PairingWindow(
+class PairingWindow(
     private val identity: LocalIdentity,
     private val trust: TrustStore,
     port: Int,

@@ -177,4 +177,14 @@ class CliParserTest {
         assertIs<CliCommand.Error>(parseCli(arrayOf("pair", "--listen", "--join-port", "70000")))
         assertIs<CliCommand.Error>(parseCli(arrayOf("pair", "192.168.1.20", "--join-port", "4400")))
     }
+
+    @Test
+    fun `join takes one link and the test-only loopback switch`() {
+        val ok = parseCli(arrayOf("join", "qlipbod://pair?v=1", "--allow-loopback", "--data-dir", "/tmp/x"))
+        assertIs<CliCommand.Join>(ok)
+        kotlin.test.assertTrue(ok.allowLoopback)
+        kotlin.test.assertFalse((parseCli(arrayOf("join", "x")) as CliCommand.Join).allowLoopback)
+        assertIs<CliCommand.Error>(parseCli(arrayOf("join")))
+        assertIs<CliCommand.Error>(parseCli(arrayOf("join", "a", "b")))
+    }
 }
