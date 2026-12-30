@@ -15,6 +15,7 @@ import dev.qlipbod.sync.pairing.PairingInvite
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.DUMP
  *   adb shell am broadcast -n dev.qlipbod.app.android/.DebugReceiver -a dev.qlipbod.debug.PAIR --es link '<qlipbod://pair?...>'
  *   ... -a dev.qlipbod.debug.COPY --es text 'hello'                 (as if the user copied text on the phone)
+ *   ... -a dev.qlipbod.debug.HOSTPAIR                              (phone issues an invite; link written to files/qlipbod/debug-invite.txt)
  *   ... -a dev.qlipbod.debug.UNPAIR                                (forget every paired computer)
  *   ... -a dev.qlipbod.debug.NETDIAG --es host 10.0.2.2 --ei port 4344   (why can this phone not reach that address?)
  *   ... -a dev.qlipbod.debug.PAIRPIN --es host 10.0.2.2 --ei port 4344 --es pin 123456   (typed-PIN pairing)
@@ -48,6 +49,15 @@ class DebugReceiver : BroadcastReceiver() {
                         .setPrimaryClip(ClipData.newPlainText("e2e", text))
                 }
                 QlipbodRuntime.acceptObservedClipboard(text)
+            }
+            ACTION_HOSTPAIR -> {
+                QlipbodRuntime.start(context)
+                QlipbodRuntime.startPhonePairing(context) {
+                    // Debug builds only: hand the invite to the emulator test through a file (the link holds a one-time secret).
+                    QlipbodRuntime.snapshot().phoneInviteLink?.let { link ->
+                        runCatching { java.io.File(context.filesDir, "qlipbod/debug-invite.txt").writeText(link) }
+                    }
+                }
             }
             ACTION_UNPAIR -> {
                 QlipbodRuntime.start(context)
@@ -93,5 +103,6 @@ class DebugReceiver : BroadcastReceiver() {
         const val ACTION_PAIRPIN = "dev.qlipbod.debug.PAIRPIN"
         const val ACTION_NETDIAG = "dev.qlipbod.debug.NETDIAG"
         const val ACTION_UNPAIR = "dev.qlipbod.debug.UNPAIR"
+        const val ACTION_HOSTPAIR = "dev.qlipbod.debug.HOSTPAIR"
     }
 }

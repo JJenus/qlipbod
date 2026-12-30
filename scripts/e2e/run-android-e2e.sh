@@ -237,5 +237,20 @@ broadcast "-a dev.qlipbod.debug.UNPAIR"
 check "T13a unpair" "the app forgot the computer (pair:unpaired)" 40 applog_has "pair:unpaired"
 check "T13b disconnected" "the connection to the forgotten computer was closed" 40 no_connection
 
+# ---------------------------------------------------------------- T24 phone-hosted pairing: the phone issues the invite, the computer joins
+adb shell run-as "$PKG" rm -f files/qlipbod/debug-invite.txt >/dev/null 2>&1
+broadcast "-a dev.qlipbod.debug.HOSTPAIR"
+invite_ready() { adb exec-out run-as "$PKG" cat files/qlipbod/debug-invite.txt 2>/dev/null | grep -q 'qlipbod://pair'; }
+check "T24a invite" "the phone opened an invite window" 60 invite_ready
+LINK_H="$(adb exec-out run-as "$PKG" cat files/qlipbod/debug-invite.txt 2>/dev/null | tr -d '\r\n')"
+PAIR_P="$(echo "$LINK_H" | sed -n 's/.*[?&]pp=\([0-9]*\).*/\1/p')"; SYNC_P="$(echo "$LINK_H" | sed -n 's/.*[?&]sp=\([0-9]*\).*/\1/p')"
+adb forward "tcp:$PAIR_P" "tcp:$PAIR_P" >/dev/null 2>&1; adb forward "tcp:$SYNC_P" "tcp:$SYNC_P" >/dev/null 2>&1
+LINK_L="$(echo "$LINK_H" | sed -E 's/([?&]a=)[^&]*/\1127.0.0.1/')"
+HOST_JOIN_MS="$(now_ms)"
+"$QLIPBOD" join "$LINK_L" --allow-loopback --data-dir "$DATA" > "$OUT/join1.txt" 2>&1
+grep -q "paired with" "$OUT/join1.txt" && pass "T24b join" "qlipbod join paired with the phone's invite" || fail "T24b join" "$(tail -1 "$OUT/join1.txt" | cut -c1-120)"
+check "T24c connected" "the computer connected to the phone it joined" 60 connected_since "$HOST_JOIN_MS"
+check "T24d phone side" "the phone recorded the hosted pairing" 20 applog_has "pair:hosted-ok"
+
 log "scenario finished"
 exit "$FAILED"

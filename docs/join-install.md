@@ -16,7 +16,18 @@ How it works:
   button redirects to `releases/latest/download/qlipbod.apk` on GitHub. The **Publish APK** workflow (manual) uploads that file.
 - Firewall: allow TCP 4345 as well as 4343 and 4344 (`ufw allow 4345/tcp`).
 
+## Phone-hosted pairing (the reverse direction)
+
+The phone can also invite a computer: **Overview, Invite a computer from this phone**. The phone opens a 2-minute pairing window and shows
+an address like `http://<phone>:4346/join#...`. Copy or share it to the computer and open it in a browser: the page (served by the phone,
+so it works with no internet) tells the computer how to install Qlipbod and shows the exact command, `qlipbod join 'qlipbod://pair?...'`.
+
+- `qlipbod join <link>` connects to the phone, proves it holds the one-time secret, checks it reached the phone the link named, trusts it,
+  and (with the daemon running) dials it at once. With the daemon stopped it pairs directly and prints how to start.
+- The phone trusts the computer the moment the exchange succeeds, like the computer-side `pair --listen`.
+- The link holds a secret: copying it marks the clipboard entry sensitive, so it is not synced to other computers unless you opted in.
+- No installer for the computer exists yet: the page points to the GitHub releases page and the build command. macOS and Windows are not available.
+
 Not covered yet:
-- A phone using Qlipbod to invite a **computer that has no app**: that needs the phone to host the pairing, which does not exist.
 - "Use in this browser for now" (a no-install fallback through the existing browser companion).
 - iPhone.
