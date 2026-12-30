@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onScanPair = { scanToPair() },
                         onNearbyPair = { showNearbyComputers() },
+                        onInviteComputer = { inviteComputer() },
                         onManageDevices = { showPairedComputers() },
                         onCopyListening = {
                             runCatching { startActivity(ClipboardCopyAccessibilityService.settingsIntent()) }
@@ -310,6 +311,57 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Lists computers with an open typed-PIN window; picking one asks only for the PIN. */
+    private var inviteDialog: AlertDialog? = null
+
+    /** The reverse of scanning a computer's QR: this phone waits, the computer joins (docs/join-install.md). */
+    private fun inviteComputer() {
+        QlipbodRuntime.startPhonePairing(this) { runOnUiThread { onInviteChanged() } }
+    }
+
+    private fun onInviteChanged() {
+        val snapshot = QlipbodRuntime.snapshot()
+        val url = snapshot.phoneInviteUrl
+        if (url == null) {
+            inviteDialog?.dismiss()
+            inviteDialog = null
+            if (snapshot.status.startsWith("a computer joined")) Toast.makeText(this, "Computer added", Toast.LENGTH_SHORT).show()
+            else snapshot.error?.let { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+            return
+        }
+        if (inviteDialog?.isShowing == true) return
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Invite a computer")
+            .setMessage("On the computer, open this address in a browser (send it there first). It works for 2 minutes; keep Qlipbod open.\n\n$url")
+            .setPositiveButton("Copy link", null)
+            .setNeutralButton("Share", null)
+            .setNegativeButton("Cancel invite", null)
+            .setOnDismissListener { inviteDialog = null }
+            .create()
+        dialog.show()
+        // Buttons that keep the dialog open, so the address stays visible while it is copied or shared.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { copyInvite(url) }
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            startActivity(
+                Intent.createChooser(
+                    Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url),
+                    "Send the link to your computer",
+                ),
+            )
+        }
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+            QlipbodRuntime.cancelPhonePairing { runOnUiThread { onInviteChanged() } }
+        }
+        inviteDialog = dialog
+    }
+
+    /** The link contains a one-time secret, so it is marked sensitive and never synced to other computers by accident. */
+    private fun copyInvite(text: String) {
+        val clip = android.content.ClipData.newPlainText("Qlipbod invite", text)
+        runCatching { clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) } }
+        (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(clip)
+        Toast.makeText(this, "Link copied", Toast.LENGTH_SHORT).show()
+    }
+
     private fun showNearbyComputers() {
         val browser = NsdPairBrowser(this)
         val labels = ArrayList<String>()

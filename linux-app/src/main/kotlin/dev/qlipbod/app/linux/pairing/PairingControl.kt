@@ -3,6 +3,7 @@ package dev.qlipbod.app.linux.pairing
 import dev.qlipbod.sync.pairing.InvalidPairingInviteException
 import dev.qlipbod.sync.pairing.InviteJoiner
 import dev.qlipbod.sync.pairing.PairingInvite
+import dev.qlipbod.sync.pairing.PairingSecrets
 import dev.qlipbod.sync.pairing.PairingWindow
 import dev.qlipbod.sync.trust.TrustedPeer
 import dev.qlipbod.app.linux.web.JoinServer
@@ -12,7 +13,6 @@ import dev.qlipbod.sync.trust.TrustStore
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
-import java.security.SecureRandom
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -31,7 +31,6 @@ internal object PairingControl {
 
     /** A request older than this is stale: the CLI has long given up, and its secret may be on screen. */
     const val MAX_REQUEST_AGE_SECONDS = 20L
-    private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
     private val ID = Regex("[A-Za-z0-9]{1,64}")
     private val SECRET = Regex("[A-Za-z0-9]{6,64}")
 
@@ -48,15 +47,10 @@ internal object PairingControl {
         val joinPort: Int = 0,
     )
 
-    private val random = SecureRandom()
-
     /** 20 base32 characters, about 100 bits: a failed guess cannot be turned into a win. */
-    fun newSecret(): String = randomText(20)
+    fun newSecret(): String = PairingSecrets.random(20)
 
-    fun newRequestId(): String = randomText(12)
-
-    private fun randomText(length: Int): String =
-        buildString { repeat(length) { append(ALPHABET[random.nextInt(ALPHABET.length)]) } }
+    fun newRequestId(): String = PairingSecrets.random(12)
 
     fun write(directory: File, request: Request) {
         SecureFiles.write(

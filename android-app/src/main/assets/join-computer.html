@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Connect this computer with Qlipbod</title>
+<style>
+  body{margin:0;background:#f7f8fa;color:#202534;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+  .card{background:#fff;border:1px solid #e8ebf0;border-radius:16px;padding:20px;margin-bottom:14px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}h2{font-size:16px;margin:0 0 8px}
+  p{margin:0 0 12px;color:#7c8595}.step{display:flex;gap:12px;margin:12px 0}
+  .n{flex:none;width:26px;height:26px;border-radius:50%;background:#f0efff;color:#514bd8;display:grid;place-items:center;font-weight:700;font-size:13px}
+  pre{background:#202534;color:#f0efff;border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+  button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:#514bd8;color:#fff;cursor:pointer}
+  .soft{background:#fff5e4;color:#9a6718;border-radius:10px;padding:10px 12px}
+  a{color:#514bd8}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="title">Connect this computer</h1>
+    <p id="sub">Follow the two steps below. The code works for 2 minutes and only while Qlipbod stays open on the phone.</p>
+    <p class="soft" id="broken" hidden>This link is incomplete. Open the invite on the phone again.</p>
+  </div>
+  <div class="card" id="steps" hidden>
+    <div class="step"><span class="n">1</span><div><b>Install Qlipbod on this computer</b>
+      <p>Already installed? Skip to step 2.</p>
+      <p><b>Linux:</b> download the latest release from <a href="https://github.com/JJenus/qlipbod/releases/latest" target="_blank" rel="noopener">github.com/JJenus/qlipbod/releases</a>, or build it: <code>./gradlew :linux-app:installDist</code>.</p>
+      <p><b>macOS and Windows:</b> not available yet.</p></div></div>
+    <div class="step"><span class="n">2</span><div><b>Run this command in a terminal</b>
+      <pre id="cmd"></pre>
+      <button id="copy" type="button">Copy command</button>
+      <p style="margin-top:10px">It connects to the phone and asks nothing else. Then run <code>qlipbod start</code> (if it is not already running).</p></div></div>
+  </div>
+</main>
+<script>
+(function () {
+  var query = location.hash.replace(/^#/, '');
+  var label = '', ok = false;
+  query.split('&').forEach(function (pair) {
+    var i = pair.indexOf('=');
+    if (i <= 0) return;
+    var key = pair.slice(0, i), value = pair.slice(i + 1);
+    if (key === 'k' || key === 'fp') ok = ok || true;
+    if (key === 'n') { try { label = decodeURIComponent(value.replace(/\+/g, '%20')); } catch (e) {} }
+  });
+  if (!ok) { document.getElementById('broken').hidden = false; return; }
+  document.getElementById('title').textContent = 'Connect this computer with ' + (label || 'your phone');
+  document.getElementById('steps').hidden = false;
+  var command = "qlipbod join 'qlipbod://pair?" + query.replace(/'/g, '') + "'";
+  document.getElementById('cmd').textContent = command;
+  document.getElementById('copy').addEventListener('click', function () {
+    var box = document.createElement('textarea');
+    box.value = command; document.body.appendChild(box); box.select();
+    try { document.execCommand('copy'); this.textContent = 'Copied'; } catch (e) { this.textContent = 'Select the command and copy it'; }
+    document.body.removeChild(box);
+  });
+})();
+</script>
+</body>
+</html>

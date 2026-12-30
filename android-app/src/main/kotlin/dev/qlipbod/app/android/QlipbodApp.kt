@@ -94,6 +94,7 @@ fun QlipbodApp(
     onManualSync: () -> Unit,
     onScanPair: () -> Unit,
     onNearbyPair: () -> Unit,
+    onInviteComputer: () -> Unit = {},
     onManageDevices: () -> Unit,
     onCopyListening: () -> Unit,
     onBatterySettings: () -> Unit,
@@ -160,7 +161,7 @@ fun QlipbodApp(
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 when (tabs[selected]) {
-                    AppTab.Overview -> OverviewScreen(snapshot, deviceName, onStart, onStop, onRefresh, onPauseToggle, onManualSync, onScanPair, onNearbyPair)
+                    AppTab.Overview -> OverviewScreen(snapshot, deviceName, onStart, onStop, onRefresh, onPauseToggle, onManualSync, onScanPair, onNearbyPair, onInviteComputer)
                     AppTab.Clipboard -> {
                         val filter = ClipboardFilter.entries.firstOrNull { it.name == clipboardFilterName }
                             ?: ClipboardFilter.All
@@ -221,6 +222,7 @@ private fun OverviewScreen(
     onManualSync: () -> Unit,
     onScanPair: () -> Unit,
     onNearbyPair: () -> Unit,
+    onInviteComputer: () -> Unit,
 ) {
     val ui = UiStateMapper.overview(s, deviceName)
     PageHeader("OVERVIEW", "Your devices", "Clipboard sync at a glance.")
@@ -291,6 +293,7 @@ private fun OverviewScreen(
         Spacer(Modifier.height(12.dp))
         ActionButton("Scan QR code", Icons.Outlined.Computer, onScanPair, Modifier.fillMaxWidth())
         TextButton(onClick = onNearbyPair) { Text("Pair nearby with a PIN") }
+        TextButton(onClick = onInviteComputer) { Text("Invite a computer from this phone") }
     }
 }
 

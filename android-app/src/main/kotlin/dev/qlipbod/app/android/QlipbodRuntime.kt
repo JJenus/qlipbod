@@ -74,6 +74,10 @@ object QlipbodRuntime {
         val logLines: List<String> = emptyList(),
         val history: List<HistoryClip> = emptyList(),
         val historyRetentionDays: Int? = SyncSettings.DEFAULT_HISTORY_RETENTION_DAYS,
+        /** Set while this phone waits for a computer to join (see [startPhonePairing]). The link carries a one-time secret. */
+        val phoneInviteUrl: String? = null,
+        val phoneInviteLink: String? = null,
+        val phoneInviteExpiresAt: Long = 0,
     )
 
     private val io = Executors.newCachedThreadPool()
@@ -87,6 +91,7 @@ object QlipbodRuntime {
     private var androidClipboard: AndroidClipboard? = null
     private var knownAddresses: KnownAddresses? = null
     private var wifiBinder: WifiBinder? = null
+    private var phoneSession: PhonePairingSession? = null
     private var closing: java.util.concurrent.Future<*>? = null
     private val snap = AtomicReference(Snapshot())
 
@@ -538,6 +543,61 @@ object QlipbodRuntime {
         knownAddresses?.all()
             ?.filter { e -> runCatching { d.trustStore.isTrusted(Fingerprint(e.fingerprintHex)) }.getOrDefault(false) }
             ?.forEach { e -> runCatching { r.dial(DaemonRuntime.HostPort(e.host, e.port)) } }
+    }
+
+    /**
+     * Invite a computer from this phone (the reverse of scanning its QR): opens a 2-minute pairing window and publishes a link the
+     * computer opens in a browser or passes to `qlipbod join`. Works for a computer that has no Qlipbod yet: the page tells it how to
+     * install and which command to run. Cancelled with [cancelPhonePairing] or when it ends.
+     */
+    fun startPhonePairing(context: Context, onChange: () -> Unit = {}) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            io.execute { startPhonePairing(context, onChange) }
+            return
+        }
+        start(context)
+        val d = daemon ?: run {
+            update { it.copy(status = "invite failed", error = "service is not running") }
+            onChange()
+            return
+        }
+        synchronized(lock) { phoneSession?.close(); phoneSession = null }
+        var syncPort = 0
+        repeat(50) { if (syncPort == 0) { syncPort = runtime?.boundPort ?: 0; if (syncPort == 0) Thread.sleep(100) } }
+        val session = PhonePairing.open(context, d, syncPort) { outcome -> onPhonePairingEnded(outcome, onChange) }
+        if (session == null) {
+            update { it.copy(status = "invite failed", error = "Connect this phone to Wi-Fi first, then try again.") }
+            onChange()
+            return
+        }
+        synchronized(lock) { phoneSession = session }
+        AppLog.i("pair:hosting", "syncPort=$syncPort")
+        update { it.copy(status = "waiting for a computer", error = null, phoneInviteUrl = session.joinUrl, phoneInviteLink = session.appLink, phoneInviteExpiresAt = session.expiresAtEpochSeconds) }
+        onChange()
+    }
+
+    fun cancelPhonePairing(onChange: () -> Unit = {}) {
+        synchronized(lock) { phoneSession?.close(); phoneSession = null }
+        update { it.copy(phoneInviteUrl = null, phoneInviteLink = null, phoneInviteExpiresAt = 0, status = "invite cancelled") }
+        onChange()
+    }
+
+    private fun onPhonePairingEnded(outcome: dev.qlipbod.sync.pairing.PairingWindow.Outcome, onChange: () -> Unit) {
+        synchronized(lock) { phoneSession = null }
+        val cleared = { s: Snapshot -> s.copy(phoneInviteUrl = null, phoneInviteLink = null, phoneInviteExpiresAt = 0) }
+        when (outcome) {
+            is dev.qlipbod.sync.pairing.PairingWindow.Outcome.Paired -> {
+                AppLog.i("pair:hosted-ok", "fp=${AppLog.fp(outcome.peer.fingerprint.hex)}")
+                update { cleared(it).copy(status = "a computer joined; connecting", error = null) }
+            }
+            is dev.qlipbod.sync.pairing.PairingWindow.Outcome.Expired -> {
+                AppLog.i("pair:hosted-expired", "failedAttempts=${outcome.failedAttempts}")
+                update { cleared(it).copy(status = "the invite expired", error = null) }
+            }
+            is dev.qlipbod.sync.pairing.PairingWindow.Outcome.Failed -> update { cleared(it).copy(status = "invite failed", error = outcome.reason) }
+            dev.qlipbod.sync.pairing.PairingWindow.Outcome.Closed -> update(cleared)
+        }
+        refresh(onChange)
     }
 
     /** Forget a paired computer: trust, remembered address, and any live connection (docs/seamless-sync-plan.md). */
