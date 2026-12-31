@@ -45,6 +45,9 @@ jobs:
               echo "Gradle build did not start."
             fi
             echo
+            echo "## Gradle failure detail"
+            sed -n '/What went wrong/,/Try:/p' gradle.log | head -40
+            echo
             echo "## Failing tests"
             python3 scripts/ci/failing-tests.py
             echo
